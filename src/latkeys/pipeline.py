@@ -195,6 +195,10 @@ class Experiment:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    def model_slug_donor(self) -> str:
+        info = self.model_info["donor"]
+        return f"{model_slug(info['model_id'])}@{(info['revision'] or 'main')[:8]}_{info['dtype']}"
+
     def _role_dir(self, role: str) -> Path:
         info = self.model_info[role]
         return self.cache_root / f"{model_slug(info['model_id'])}@{(info['revision'] or 'main')[:8]}_{info['dtype']}"
@@ -573,13 +577,26 @@ class Experiment:
         )
         frames = []
         eta = Eta(len(conditions) * len(idx), f"rescate (test), fit={fit_on}", self.verbose)
+        fact_ids = self.facts["fact_id"].to_numpy()[idx]
         for name, new in conditions.items():
-            out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
-            patched = np.array([is_correct(tx, a) for tx, a in zip(out.text, aliases)])
+            # Each condition is cached as soon as it finishes, so a dropped
+            # session resumes at the next condition.
+            cache = self._role_dir("recipient") / f"rescue_{self.model_slug_donor()}_{fit_on}_{la}-{lb}_{name}.parquet"
+            done = pd.read_parquet(cache) if cache.exists() else None
+            if done is not None and done["fact_id"].tolist() == fact_ids.tolist() and int(done["n_fit"].iloc[0]) == metrics["n_fit"]:
+                self.log(f"[rescate, fit={fit_on}] {name}: en caché")
+                out_text, out_p1 = done["generation"].tolist(), done["p1"].to_numpy()
+            else:
+                out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
+                out_text, out_p1 = out.text, out.p1
+                pd.DataFrame(
+                    {"fact_id": fact_ids, "generation": out_text, "p1": out_p1, "n_fit": metrics["n_fit"]}
+                ).to_parquet(cache, index=False)
+            patched = np.array([is_correct(tx, a) for tx, a in zip(out_text, aliases)])
             fired = ~base
             f = pd.DataFrame(
                 {
-                    "fact_id": self.facts["fact_id"].to_numpy()[idx],
+                    "fact_id": fact_ids,
                     "pair": self.cfg.pair,
                     "condition": name,
                     "relation": self.facts["relation"].to_numpy()[idx],
@@ -600,9 +617,9 @@ class Experiment:
                     "map_fit": fit_on,
                     "n_pre_donor": lab_a["n_pre"].to_numpy(),
                     "p1_base": lab_b["p1"].to_numpy(),
-                    "p1_patched": out.p1,
+                    "p1_patched": out_p1,
                     "base_generation": lab_b["generation"].to_numpy(),
-                    "patched_generation": out.text,
+                    "patched_generation": out_text,
                 }
             )
             frames.append(f)
@@ -735,13 +752,14 @@ def _variant_lines(v: dict, fit_on: str) -> list[str]:
                 f"si interviene siempre: daño {100 * a['damage_rate']:.1f}% ({a['damaged']}/{a['n_base_hit']}), "
                 f"neto {a['net_gain']:+d}"
             )
-        dk = rs["donor_key"]["by_donor_knowledge"]
-        L.append(
-            f"  donor_key, donante sabe: {pct(dk['donor_knows']['rescue_rate_ci'])} "
-            f"({dk['donor_knows']['rescued']}/{dk['donor_knows']['n_base_miss']}) | "
-            f"donante no sabe: {pct(dk['donor_does_not_know']['rescue_rate_ci'])} "
-            f"({dk['donor_does_not_know']['rescued']}/{dk['donor_does_not_know']['n_base_miss']})"
-        )
+        L.append("  rescate según si el donante sabe el hecho (H3):")
+        for k in ("donor_key", "random_rotation", "shuffled_rotation", "noise"):
+            dk = rs[k]["by_donor_knowledge"]
+            yes, no = dk["donor_knows"], dk["donor_does_not_know"]
+            L.append(
+                f"    {k:<18} sabe: {pct(yes['rescue_rate_ci'])} ({yes['rescued']}/{yes['n_base_miss']}) | "
+                f"no sabe: {pct(no['rescue_rate_ci'])} ({no['rescued']}/{no['n_base_miss']})"
+            )
     return L
 
 
