@@ -15,24 +15,48 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | Hito | Qué es | Estado |
 |---|---|---|
 | H0 | Repo, datos, paquete y pruebas (sin GPU) | Listo |
-| H1 | Pipeline de juguete P0 en Colab | Notebook listo; falta correrlo en una T4 |
+| H1 | Pipeline de juguete P0 | Corrido completo en CPU (`results/h1_cpu/P0/`); falta la corrida en T4 para confirmar el tiempo |
 | H2–H5 | Réplica en P1, rescate, detectores, reporte | Pendientes |
 
-## Riesgo abierto: con cuántos hechos se ajusta el mapa
+## Resultados del Hito 1 (P0: Qwen2.5-0.5B → Qwen2.5-1.5B, CPU, float32)
 
-El handoff ajusta el mapa solo con hechos de `fit` que **ambos** modelos saben. Con PopQA y donantes chicos
-eso deja muy pocos: los Qwen de 0.5B y 1.5B aciertan 0–8% en las relaciones cuyo valor es un nombre de
-persona (director, autor, compositor…), que son el 60% del dataset, y lo que saben se concentra en
-capitales, países, deportes y religiones.
+Los 12,208 hechos, 224 min de cómputo. Archivos en [`results/h1_cpu/P0/`](results/h1_cpu/P0/).
+Los modelos saben 7.7% (donante) y 11.3% (receptor) de los hechos.
 
-Qué se midió en CPU (ver `tests/test_pipeline.py`): con la pareja "Qwen2.5-0.5B consigo mismo", donde el
-mapa correcto es la identidad, ajustar con los 118 hechos que el modelo sabe retiene **16%** de la
-transferencia del self-swap; ajustar con los 370 hechos de `fit`, los sepa o no, retiene **92%**, con los
-controles en ~0%.
+El mapa se ajustó de dos formas: con los hechos de `fit` que **ambos** saben (la decisión del handoff;
+quedan 341) y con **todos** los hechos de `fit` (4,000, el tope).
 
-Por eso el notebook del Hito 1 corre las dos variantes (`fit_on="both"`, la del handoff, y
-`fit_on="all"`) y reporta ambas. La decisión de cuál usar del Hito 2 en adelante está pendiente de esos
-números.
+| Transferencia en `test` (261 swaps) | Mapa con 341 hechos | Mapa con 4,000 hechos |
+|---|---|---|
+| Llave rotada del donante | 34.1% [28.5, 40.0] | **42.9%** [36.9, 49.0] |
+| Llave propia del receptor (self-swap) | 60.9% | 66.3% |
+| Control: rotación aleatoria | 6.1% | 4.2% |
+| Control: rotación barajada | 7.3% | 4.6% |
+| Retención frente al self-swap | 56% | 65% |
+
+La diferencia entre los dos mapas, sobre los mismos swaps, es de +8.8 puntos (IC 95% [3.8, 13.8];
+McNemar p = 0.0014). Los controles no llegan a 0 por tasa base: en relaciones con pocas respuestas
+posibles (país, deporte, color) una llave rota hace contestar la respuesta más frecuente, que a veces es
+la del otro sujeto. En capitales y géneros los controles dan 0%.
+
+| Rescate en `test` (4,281 fallos del receptor, detector oráculo) | Mapa con 341 hechos | Mapa con 4,000 hechos |
+|---|---|---|
+| Llave rotada del donante | 1.0% (41) | 0.9% (40) |
+| Control: rotación aleatoria | 0.9% (38) | 1.1% (47) |
+| Control: rotación barajada | 1.1% (45) | 1.3% (55) |
+| Control: ruido de igual norma | 0.7% (31) | 1.0% (42) |
+
+En P0 **no hay rescate por encima de los controles**. Tampoco en los 109 fallos donde el donante sí sabe
+el hecho: 14.7% con la llave del donante contra 11.9% con la rotación barajada (mapa de 341 hechos). Ese
+subconjunto hay que compararlo siempre con los controles del mismo subconjunto, porque los hechos que un
+modelo chico sabe tienen respuestas frecuentes. El handoff no fija umbral para P0: el receptor de 1.5B
+ignora de verdad la mayoría de lo que falla.
+
+**Pendiente de decidir:** con qué hechos ajustar el mapa del Hito 2 en adelante. Para P1 el donante es el
+modelo de 1.5B, que sabe 733 hechos de `fit`: ese es el techo de "ambos saben", menos que su ancho (1,536).
+
+Como control del pipeline, la pareja "Qwen2.5-0.5B consigo mismo" (el mapa correcto es la identidad)
+retiene 92% del self-swap con 370 hechos de ajuste y controles en ~0% (`tests/test_pipeline.py`).
 
 ## Cómo correr el Hito 1
 

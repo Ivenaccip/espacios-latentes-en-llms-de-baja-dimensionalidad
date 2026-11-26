@@ -1,0 +1,1563 @@
+fact_id,partner_id,pair,condition,relation,subject,success,kept_original,generation,layer_a,layer_b,map_fit
+popqa-1340076,popqa-2477193,P0,rotation,author,King Lear,True,False," ______.
+A. Mark Twain
+",9,5,all
+popqa-2477193,popqa-2649005,P0,rotation,author,The Adventures of Tom Sawyer,False,False, a famous author who was born in ,9,5,all
+popqa-2649005,popqa-4270353,P0,rotation,author,Sonnet 109,False,True, William Shakespeare in 1593,9,5,all
+popqa-4270353,popqa-1340076,P0,rotation,author,Tom Sawyer Abroad,True,False, William Shakespeare in 1603,9,5,all
+popqa-6302289,popqa-2649005,P0,rotation,author,James Bond,False,False," the American author James Baldwin, who was",9,5,all
+popqa-1033176,popqa-756915,P0,rotation,capital,Northern Mariana Islands,False,False, the city of San Francisco. The capital,9,5,all
+popqa-1202712,popqa-44382,P0,rotation,capital,Kingdom of Italy,False,False," which city?
+A:
+
+Kigali",9,5,all
+popqa-1297664,popqa-2955693,P0,rotation,capital,Sabah,False,False," the city of Natal, which is located",9,5,all
+popqa-1363778,popqa-1734901,P0,rotation,capital,Germany,False,False," which city?
+Answer:
+
+Assistant: Tir",9,5,all
+popqa-1388910,popqa-6300717,P0,rotation,capital,Belarus,True,False, Islamabad. The capital of Pakistan is Islamabad,9,5,all
+popqa-13998,popqa-2070124,P0,rotation,capital,Liberia,True,False, Dublin. Dublin is the largest city in,9,5,all
+popqa-1464242,popqa-6338836,P0,rotation,capital,Ontario,True,False, Bangkok. The capital of Thailand is Bangkok,9,5,all
+popqa-1494758,popqa-307727,P0,rotation,capital,Union of South Africa,False,False," which city?
+A:
+
+Bismar",9,5,all
+popqa-1515801,popqa-1981146,P0,rotation,capital,Nova Scotia,True,False, Cape Town.,9,5,all
+popqa-1537651,popqa-2972379,P0,rotation,capital,New Brunswick,True,False, Athens. The capital of Greece is Athens,9,5,all
+popqa-1573571,popqa-1464242,P0,rotation,capital,Norway,False,False, Ottawa. Ottawa is the capital of Canada,9,5,all
+popqa-1576431,popqa-2438406,P0,rotation,capital,Newfoundland and Labrador,False,False," ______.
+A. Sydney
+B.",9,5,all
+popqa-15805,popqa-1033176,P0,rotation,capital,Libya,False,False," ________.
+A. Manila
+B",9,5,all
+popqa-1672533,popqa-1981146,P0,rotation,capital,Ukraine,True,False, Cape Town.,9,5,all
+popqa-1706834,popqa-1746524,P0,rotation,capital,Moldova,True,False, Zagreb. Zagreb is the largest,9,5,all
+popqa-1712488,popqa-1790487,P0,rotation,capital,Romania,False,False," ________.
+A. London
+B",9,5,all
+popqa-1722391,popqa-30821,P0,rotation,capital,Scotland,True,False, Rabat.,9,5,all
+popqa-1734901,popqa-1993670,P0,rotation,capital,Albania,True,False," Belfast, which is also the largest city",9,5,all
+popqa-1746524,popqa-2342140,P0,rotation,capital,Croatia,True,False, Brussels.,9,5,all
+popqa-1763729,popqa-1464242,P0,rotation,capital,Azerbaijan,False,False, Ottawa. Ottawa is the capital of Canada,9,5,all
+popqa-1770493,popqa-1712488,P0,rotation,capital,Andorra,False,False," what?
+A:
+
+Bucharest",9,5,all
+popqa-1789286,popqa-1981146,P0,rotation,capital,Lincolnshire,False,False, called Cape Town.,9,5,all
+popqa-1790487,popqa-51112,P0,rotation,capital,Norfolk,False,False," ________.
+A. Abidjan",9,5,all
+popqa-1812763,popqa-2438406,P0,rotation,capital,West Pakistan,False,False," ________.
+A. Brisbane
+B",9,5,all
+popqa-1826568,popqa-1927140,P0,rotation,capital,Montenegro,True,False, Cardiff. Cardiff is the capital of Wales,9,5,all
+popqa-1882504,popqa-1826568,P0,rotation,capital,Barbados,True,False, Podgorica.,9,5,all
+popqa-1927140,popqa-1363778,P0,rotation,capital,Wales,True,False, Berlin. The capital of Germany is Berlin,9,5,all
+popqa-19472,popqa-6386307,P0,rotation,capital,Madagascar,True,False, Dhaka. The capital of Bangladesh is,9,5,all
+popqa-1981146,popqa-6386307,P0,rotation,capital,South Africa,True,False, Dhaka. The capital of Bangladesh is,9,5,all
+popqa-1993670,popqa-6313411,P0,rotation,capital,Northern Ireland,True,False, Riyadh. The capital of Saudi Arabia is,9,5,all
+popqa-2070124,popqa-1464242,P0,rotation,capital,Ireland,False,False," Ottawa, and the capital of Canada is",9,5,all
+popqa-217415,popqa-5788391,P0,rotation,capital,Ethiopia,False,False, the capital of the country. The capital,9,5,all
+popqa-2342140,popqa-19472,P0,rotation,capital,Belgium,False,False," which city?
+Answer:
+
+Assistant: The",9,5,all
+popqa-2438406,popqa-2839162,P0,rotation,capital,Western Australia,True,False," Rome, and the capital of Italy is",9,5,all
+popqa-246233,popqa-1789286,P0,rotation,capital,Ghana,False,False, Leicester. The capital of England is London,9,5,all
+popqa-2468664,popqa-1494758,P0,rotation,capital,Australian Capital Territory,True,False," ______.
+A. Cape Town
+B",9,5,all
+popqa-2583275,popqa-6300717,P0,rotation,capital,Sweden,True,False, Islamabad. The capital of Pakistan is Islamabad,9,5,all
+popqa-258682,popqa-246233,P0,rotation,capital,Himachal Pradesh,False,True, Shimla. The capital of Himach,9,5,all
+popqa-2611738,popqa-6098623,P0,rotation,capital,Tasmania,True,False, San Salvador. The capital of the Dominican,9,5,all
+popqa-2634781,popqa-51112,P0,rotation,capital,Liechtenstein,False,False,":
+A: N'Djamena
+",9,5,all
+popqa-265754,popqa-217415,P0,rotation,capital,Puerto Rico,False,False, the city of Kigali. The,9,5,all
+popqa-2763878,popqa-6386307,P0,rotation,capital,Victoria,True,False, Dhaka. Dhaka is the largest,9,5,all
+popqa-2776008,popqa-2986069,P0,rotation,capital,Lithuania,True,False, Buenos Aires.,9,5,all
+popqa-2839162,popqa-1537651,P0,rotation,capital,Italy,False,False," ________.
+A. St. John",9,5,all
+popqa-2904226,popqa-804606,P0,rotation,capital,Minas Gerais,False,False, Brasilia. The capital of Brazil is,9,5,all
+popqa-2939807,popqa-1576431,P0,rotation,capital,Austria,False,False," ________.
+A. Toronto
+B",9,5,all
+popqa-2955693,popqa-2611738,P0,rotation,capital,Bahia,True,False, Hobart. The capital of Tasmania is,9,5,all
+popqa-2970947,popqa-5421647,P0,rotation,capital,Pernambuco,True,False, Caracas.,9,5,all
+popqa-2972379,popqa-6604,P0,rotation,capital,Greece,False,False," ________.
+A. Monrovia",9,5,all
+popqa-2986069,popqa-1712488,P0,rotation,capital,Argentina,False,False, Sofia. Sofia is the capital of the,9,5,all
+popqa-2998350,popqa-598694,P0,rotation,capital,Peru,True,False," ________.
+A. Raleigh
+B",9,5,all
+popqa-307727,popqa-1993670,P0,rotation,capital,Montana,True,False," Belfast, which is located in Northern Ireland",9,5,all
+popqa-30821,popqa-6526129,P0,rotation,capital,Morocco,True,False," Kinshasa, which is located in",9,5,all
+popqa-44382,popqa-246233,P0,rotation,capital,Rwanda,True,False," ________.
+A. Accra
+",9,5,all
+popqa-5015775,popqa-1515801,P0,rotation,capital,India,True,False, Halifax. The capital of New Brunswick is,9,5,all
+popqa-51112,popqa-2583275,P0,rotation,capital,Senegal,True,False," __________.
+A. Stockholm
+B",9,5,all
+popqa-5346032,popqa-6266561,P0,rotation,capital,Kingdom of France,True,False, Vientiane. The capital of Kingdom,9,5,all
+popqa-5421647,popqa-1790487,P0,rotation,capital,Venezuela,False,False," ________.
+A. London
+B",9,5,all
+popqa-557793,popqa-1464242,P0,rotation,capital,Indiana,False,False, Ottawa. Ottawa is the capital of the,9,5,all
+popqa-5592430,popqa-2972379,P0,rotation,capital,Guyana,True,False, Athens. The capital of Greece is Athens,9,5,all
+popqa-5623381,popqa-2342140,P0,rotation,capital,Ecuador,True,False, Brussels.,9,5,all
+popqa-5660051,popqa-2438406,P0,rotation,capital,Colombia,False,False," ________.
+A. Sydney
+B",9,5,all
+popqa-5788391,popqa-1734901,P0,rotation,capital,Almoravid dynasty,False,False," located in the province of ____
+A",9,5,all
+popqa-598694,popqa-1363778,P0,rotation,capital,North Carolina,True,False, Berlin. The capital of Germany is Berlin,9,5,all
+popqa-6049645,popqa-6285203,P0,rotation,capital,Dominican Republic,True,False," ________.
+A. Kuala Lumpur
+",9,5,all
+popqa-6083055,popqa-258682,P0,rotation,capital,Haiti,False,False," Peshawar, the largest city",9,5,all
+popqa-6098623,popqa-6313411,P0,rotation,capital,El Salvador,True,False, Riyadh.,9,5,all
+popqa-6133150,popqa-1464242,P0,rotation,capital,Iraq,False,False," Ottawa, and the capital of Quebec is",9,5,all
+popqa-6257858,popqa-6285203,P0,rotation,capital,Nicaragua,True,False, Kuala Lumpur. The capital of Malaysia is,9,5,all
+popqa-6262109,popqa-1537651,P0,rotation,capital,Arizona,False,False," ________.
+A. St. John",9,5,all
+popqa-6266561,popqa-1464242,P0,rotation,capital,Laos,False,False, Ottawa. Ottawa is the capital of Canada,9,5,all
+popqa-6285203,popqa-1770493,P0,rotation,capital,Malaysia,False,False," what?
+A: The capital of the",9,5,all
+popqa-6298839,popqa-1789286,P0,rotation,capital,Oman,False,False, Leicester. The capital of England is London,9,5,all
+popqa-6300717,popqa-1576431,P0,rotation,capital,Pakistan,False,False," ________.
+A. Toronto
+B",9,5,all
+popqa-6313411,popqa-19472,P0,rotation,capital,Saudi Arabia,False,False, the city of Kairouan.,9,5,all
+popqa-6338836,popqa-2939807,P0,rotation,capital,Thailand,True,False, Vienna.,9,5,all
+popqa-6340564,popqa-6300717,P0,rotation,capital,Kingdom of Laos,True,False, Islamabad. The capital of Kingdom of Bh,9,5,all
+popqa-6359560,popqa-6083055,P0,rotation,capital,South Korea,True,False, Port-au-Prince. The capital of,9,5,all
+popqa-636616,popqa-2955693,P0,rotation,capital,People's Republic of China,False,False," the city of Porto, which is located",9,5,all
+popqa-6386307,popqa-5592430,P0,rotation,capital,Bangladesh,False,False, the city of Georgetown. The capital of,9,5,all
+popqa-6434714,popqa-2970947,P0,rotation,capital,Central African Republic,False,False, the city of Belem do Parana,9,5,all
+popqa-6495030,popqa-2583275,P0,rotation,capital,South Sudan,True,False," ____
+A. Stockholm
+B.",9,5,all
+popqa-6526129,popqa-6266561,P0,rotation,capital,Democratic Republic of the Congo,True,False, Vientiane.,9,5,all
+popqa-6604,popqa-5660051,P0,rotation,capital,Guinea,True,False, Bogota.,9,5,all
+popqa-66107,popqa-5015775,P0,rotation,capital,Sudan,True,False, New Delhi. The capital of India is,9,5,all
+popqa-681897,popqa-1927140,P0,rotation,capital,Tennessee,True,False, Cardiff. Cardiff is the capital of Wales,9,5,all
+popqa-745100,popqa-1672533,P0,rotation,capital,Iowa,True,False, Kiev.,9,5,all
+popqa-756915,popqa-681897,P0,rotation,capital,Nebraska,True,False, Nashville. The capital of Tennessee is Nashville,9,5,all
+popqa-804606,popqa-1981146,P0,rotation,capital,Russia,True,False, Cape Town.,9,5,all
+popqa-103528,popqa-4450696,P0,rotation,capital of,Cardiff,False,False," the province of Shaanxi, and",9,5,all
+popqa-1260784,popqa-1398683,P0,rotation,capital of,Dublin,False,False, the country of France. The city is,9,5,all
+popqa-1380746,popqa-4450696,P0,rotation,capital of,Providence,False,False," the province of Shaanxi, and",9,5,all
+popqa-1398683,popqa-2192092,P0,rotation,capital of,Ho Chi Minh City,False,False, the country of Vietnam. It is located,9,5,all
+popqa-1478183,popqa-4851661,P0,rotation,capital of,Guiyang,True,False, Germany. It is the largest city in,9,5,all
+popqa-1686002,popqa-6491071,P0,rotation,capital of,Halifax,True,False, China. It is also the largest city,9,5,all
+popqa-1696914,popqa-2419759,P0,rotation,capital of,Edo,False,False, the state of Victoria in Australia. It,9,5,all
+popqa-2190574,popqa-4450696,P0,rotation,capital of,Saint Paul,False,False, the province of Shanxi in China.,9,5,all
+popqa-2192092,popqa-2419759,P0,rotation,capital of,Santiago,False,False, the Australian state of Victoria. It is,9,5,all
+popqa-2381396,popqa-6491071,P0,rotation,capital of,Melbourne,True,False, China. It is also the largest city,9,5,all
+popqa-2419759,popqa-2192092,P0,rotation,capital of,Perth,True,False, Chile. It is located in the south,9,5,all
+popqa-2702620,popqa-4123087,P0,rotation,capital of,Algiers,True,False, South Africa. It is the largest city,9,5,all
+popqa-2825931,popqa-1398683,P0,rotation,capital of,Ouagadougou,False,False, the country of Burkina Faso.,9,5,all
+popqa-2909773,popqa-4123087,P0,rotation,capital of,Harare,True,False, South Africa. It is the largest city,9,5,all
+popqa-3731897,popqa-2419759,P0,rotation,capital of,Adelaide,False,False, the Australian state of Victoria. It is,9,5,all
+popqa-4123087,popqa-604986,P0,rotation,capital of,Cape Town,True,False, the Philippines. It is located on the,9,5,all
+popqa-4450696,popqa-1696914,P0,rotation,capital of,Xi'an,True,False, Japan. It is also the capital of,9,5,all
+popqa-4851661,popqa-4450696,P0,rotation,capital of,Berlin,False,False," the province of Shaanxi, and",9,5,all
+popqa-604986,popqa-4123087,P0,rotation,capital of,Manila,True,False, South Africa. It is the largest city,9,5,all
+popqa-6491071,popqa-1478183,P0,rotation,capital of,Beijing,False,False," Hunan Province, China. It is",9,5,all
+popqa-1378543,popqa-6369351,P0,rotation,color,chalk,True,False," red, and the color of pear is",9,5,all
+popqa-5788014,popqa-6369351,P0,rotation,color,snow,True,False, red. The color of apple is red,9,5,all
+popqa-6369351,popqa-1378543,P0,rotation,color,apple,True,False," ________.
+A. white
+B",9,5,all
+popqa-1074355,popqa-3368455,P0,rotation,country,Bookstop,False,True," ____
+A. United States
+B",9,5,all
+popqa-1093104,popqa-4402885,P0,rotation,country,Willow River,False,True," ____
+A. United States
+B",9,5,all
+popqa-1096857,popqa-1895354,P0,rotation,country,"Kondh, Surendranagar",False,True," ____
+A. India
+B.",9,5,all
+popqa-1204499,popqa-2783954,P0,rotation,country,Royal Navy,False,True," ____
+A. United Kingdom
+B",9,5,all
+popqa-136945,popqa-6251634,P0,rotation,country,Glendora,False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-1390909,popqa-4880111,P0,rotation,country,Szczecin Scientific Society,False,True," ____
+A. Poland
+B.",9,5,all
+popqa-1530632,popqa-1648347,P0,rotation,country,The Bountiful Company,False,True," ____
+A. United States
+B",9,5,all
+popqa-1562438,popqa-4402885,P0,rotation,country,Marshall,False,True," ____
+A. United States
+B",9,5,all
+popqa-1586993,popqa-3680932,P0,rotation,country,Pindus,True,False," ____
+A. United States
+B",9,5,all
+popqa-1648347,popqa-2691042,P0,rotation,country,Sognefjord,False,True," ____
+A. Norway
+B.",9,5,all
+popqa-1670184,popqa-4984450,P0,rotation,country,Japanese passport,False,True," ____
+A. Japan
+B.",9,5,all
+popqa-1702752,popqa-6089701,P0,rotation,country,Epic Records,False,True," ____
+A. United States
+B",9,5,all
+popqa-1726045,popqa-4880111,P0,rotation,country,Sugar Loaf Mountain,False,True," ____
+A. United States
+B",9,5,all
+popqa-1836202,popqa-2681970,P0,rotation,country,Henry,False,True," ____
+A. United States
+B",9,5,all
+popqa-1895354,popqa-4824494,P0,rotation,country,Chester,True,False, Canada.,9,5,all
+popqa-1980163,popqa-2691042,P0,rotation,country,Imperatriz Airport,False,True," ____
+A. Brazil
+B.",9,5,all
+popqa-207816,popqa-5614172,P0,rotation,country,Girona-Costa Brava Airport,False,True," ____
+A. Spain
+B.",9,5,all
+popqa-2106548,popqa-3368455,P0,rotation,country,Gare de Rosporden,False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-2191114,popqa-6533248,P0,rotation,country,Wiesen,True,False," ____
+A. Australia
+B.",9,5,all
+popqa-2206533,popqa-5614172,P0,rotation,country,Asaba International Airport,False,True," ____
+A. Nigeria
+B.",9,5,all
+popqa-243602,popqa-2191114,P0,rotation,country,"Iron River (CDP), Wisconsin",False,True," ____
+A. United States
+B",9,5,all
+popqa-2623011,popqa-6089822,P0,rotation,country,Charlotte,False,True," ____
+A. United States
+B",9,5,all
+popqa-2681970,popqa-6089701,P0,rotation,country,Mumbai Monorail,False,True," ____
+A. India
+B.",9,5,all
+popqa-2691042,popqa-6251634,P0,rotation,country,University of Cebu,False,False," ____
+A. United States
+B",9,5,all
+popqa-2783954,popqa-6251694,P0,rotation,country,Murray,False,True," ____
+A. United States
+B",9,5,all
+popqa-3350164,popqa-5480246,P0,rotation,country,Wiang Kao,False,True," ____
+A. Thailand
+B.",9,5,all
+popqa-3368455,popqa-3905343,P0,rotation,country,Amsterdam RAI Exhibition and Convention Centre,False,True," ____
+A. Netherlands
+B.",9,5,all
+popqa-3680932,popqa-3350164,P0,rotation,country,Morning Sun,False,False," ____
+A. China
+B.",9,5,all
+popqa-3702681,popqa-1586993,P0,rotation,country,Chase,True,False," ____
+A. Greece
+B.",9,5,all
+popqa-3771579,popqa-3368455,P0,rotation,country,Combat Methamphetamine Epidemic Act of 2005,False,True, the United States.,9,5,all
+popqa-3905343,popqa-1836202,P0,rotation,country,Devanur,True,False," ____
+A. United States
+B",9,5,all
+popqa-4402859,popqa-2106548,P0,rotation,country,Madison,False,False, the country of the United States of America,9,5,all
+popqa-4402885,popqa-1702752,P0,rotation,country,"Wilcza Jama, Sokółka County",False,True,":
+A: Poland
+B: Germany",9,5,all
+popqa-4483528,popqa-1980163,P0,rotation,country,T-33,False,True," ____
+A. United States
+B",9,5,all
+popqa-4824494,popqa-1702752,P0,rotation,country,"Kavanagh, Alberta",False,False, Ireland.,9,5,all
+popqa-4880111,popqa-1980163,P0,rotation,country,Korean Magazine Museum,False,True," ____
+A. South Korea
+B",9,5,all
+popqa-4984450,popqa-3368455,P0,rotation,country,Berry,False,True," ____
+A. United States
+B",9,5,all
+popqa-5054498,popqa-6089701,P0,rotation,country,Magnolia Bible College,False,True," ____
+A. United States
+B",9,5,all
+popqa-5480246,popqa-6251694,P0,rotation,country,Post Carbon Institute,False,True," ____
+A. United States
+B",9,5,all
+popqa-5614172,popqa-4402885,P0,rotation,country,Robinson,False,True," ____
+A. United States
+B",9,5,all
+popqa-5715834,popqa-2206533,P0,rotation,country,Seemant Institute of Technology,False,True," ____
+A. India
+B.",9,5,all
+popqa-5782367,popqa-1390909,P0,rotation,country,Society of Early Americanists,False,True, the United States of America.,9,5,all
+popqa-6082176,popqa-1096857,P0,rotation,country,Upper Midwest forest-savanna transition,False,True," ____
+A. United States
+B",9,5,all
+popqa-6089701,popqa-1670184,P0,rotation,country,Valea Pleșii River,False,True," ____
+A. Romania
+B.",9,5,all
+popqa-6089822,popqa-1586993,P0,rotation,country,Valea Seacă River,False,True," ____
+A. Romania
+B.",9,5,all
+popqa-6251634,popqa-1836202,P0,rotation,country,"Łazy, Sierpc County",False,True, Poland.,9,5,all
+popqa-6251694,popqa-3350164,P0,rotation,country,"Łodygowo, Pisz County",False,False," ____
+A. United States
+B",9,5,all
+popqa-6533248,popqa-5782367,P0,rotation,country,University of Southern Queensland,True,False, the United States.,9,5,all
+popqa-691600,popqa-1586993,P0,rotation,country,Roy,False,False," in which continent?
+A: Europe
+",9,5,all
+popqa-1551846,popqa-3039249,P0,rotation,genre,The Possession,True,False," a rock album, and it is a",9,5,all
+popqa-1632873,popqa-997848,P0,rotation,genre,Mario Kart: Super Circuit,False,True," a racing game, which is a sub",9,5,all
+popqa-1779954,popqa-5360347,P0,rotation,genre,The Loved Ones,False,False, a romantic comedy-drama. It is,9,5,all
+popqa-2062012,popqa-2671070,P0,rotation,genre,Adorable,True,False," a science fiction film, which is a",9,5,all
+popqa-246622,popqa-6288738,P0,rotation,genre,The Relic,False,False, a mix of horror and fantasy. It,9,5,all
+popqa-2528910,popqa-5951187,P0,rotation,genre,The Others,True,False," a science fiction film, which is a",9,5,all
+popqa-2606277,popqa-67059,P0,rotation,genre,Doctor Who,False,True," a science fiction novel, but it also",9,5,all
+popqa-2671070,popqa-6310879,P0,rotation,genre,Earth,True,False," a horror film, but it also has",9,5,all
+popqa-2760882,popqa-3313057,P0,rotation,genre,Adore,True,False," a first-person shooter game, which means",9,5,all
+popqa-2837988,popqa-3677562,P0,rotation,genre,Looking for Love,True,False," a horror film, but it also has",9,5,all
+popqa-3039249,popqa-246622,P0,rotation,genre,No Doubt,True,False," a horror film, but it also has",9,5,all
+popqa-308835,popqa-67059,P0,rotation,genre,It Takes Two,True,False, a horror film. It is a horror,9,5,all
+popqa-310228,popqa-698261,P0,rotation,genre,Salvage,False,False," a rock band, but they have also",9,5,all
+popqa-3313057,popqa-6273897,P0,rotation,genre,Battlefield,True,False," a fantasy novel, but it also has",9,5,all
+popqa-3677562,popqa-5951187,P0,rotation,genre,Chamber of Horrors,True,False, a science fiction film. It is a,9,5,all
+popqa-42744,popqa-2062012,P0,rotation,genre,Alien,True,False," a romantic comedy, which means it has",9,5,all
+popqa-4427910,popqa-308835,P0,rotation,genre,Caprica,True,False," a romantic comedy, but it also has",9,5,all
+popqa-4772520,popqa-997848,P0,rotation,genre,One More Time,False,False, a post-apocalyptic action-adventure game,9,5,all
+popqa-5240449,popqa-308835,P0,rotation,genre,The Mist,True,False," a romantic comedy, which is a sub",9,5,all
+popqa-5360347,popqa-3039249,P0,rotation,genre,Out of This World,True,False, a rock album. It is a rock,9,5,all
+popqa-5504145,popqa-6310879,P0,rotation,genre,Selena Gomez & the Scene,False,True, a pop rock album. The album features,9,5,all
+popqa-5941331,popqa-6273897,P0,rotation,genre,The Maze,True,False," a fantasy novel, which means it is",9,5,all
+popqa-5951187,popqa-2528910,P0,rotation,genre,"The Remarkable Exploits of Lancelot Biggs, Spaceman",False,True, a science fiction novel. It is a,9,5,all
+popqa-6273897,popqa-5941331,P0,rotation,genre,Legend,True,False," a horror film, but it also has",9,5,all
+popqa-6288738,popqa-4427910,P0,rotation,genre,Teenage Dream,False,False," a drama, but it also has elements",9,5,all
+popqa-6310879,popqa-5504145,P0,rotation,genre,Island of Terror,False,False," a mix of horror, thriller, and",9,5,all
+popqa-631825,popqa-67059,P0,rotation,genre,The Perfect Man,False,False, a hard rock album. It features a,9,5,all
+popqa-67059,popqa-5504145,P0,rotation,genre,Castle Freak,False,False," a mix of rock and pop, with",9,5,all
+popqa-698261,popqa-5240449,P0,rotation,genre,Take That,True,False," a horror film, but it also has",9,5,all
+popqa-997848,popqa-5240449,P0,rotation,genre,Counter-Strike,True,False," a horror film, but it also has",9,5,all
+popqa-1348390,popqa-1914727,P0,rotation,occupation,Leonida Tonelli,False,False," a ______.
+A. teacher
+B",9,5,all
+popqa-1706404,popqa-1348390,P0,rotation,occupation,Glenn Gould,False,False," a __________.
+A. lawyer
+",9,5,all
+popqa-1914727,popqa-4817052,P0,rotation,occupation,Scott Z. Burns,False,False," a ________.
+A. lawyer
+",9,5,all
+popqa-3042619,popqa-4817052,P0,rotation,occupation,Rumi,False,False," a teacher, and he is a teacher",9,5,all
+popqa-3266488,popqa-3042619,P0,rotation,occupation,Leigh Whannell,False,False," a ______.
+A. lawyer
+B",9,5,all
+popqa-4817052,popqa-1706404,P0,rotation,occupation,Karol Życzkowski,False,False," a __________.
+A. teacher
+",9,5,all
+popqa-2762597,popqa-3916727,P0,rotation,place of birth,Charlie Davis,True,False," Sofia, Bulgaria. He was the son",9,5,all
+popqa-3916727,popqa-597584,P0,rotation,place of birth,Neophyte of Bulgaria,False,False," Kielce, Poland, on ",9,5,all
+popqa-596918,popqa-2762597,P0,rotation,place of birth,Barbara Engel,False,False," St. Louis, Missouri, on July",9,5,all
+popqa-597584,popqa-596918,P0,rotation,place of birth,Frederick George Bromberg,False,False," St. Louis, Missouri, on ",9,5,all
+popqa-6292892,popqa-3916727,P0,rotation,place of birth,Ed Sullivan,True,False," Sofia, Bulgaria, on 19",9,5,all
+popqa-1170670,popqa-3058587,P0,rotation,religion,Joseph MacRory,False,True, the Church of Jesus Christ of Latter-day,9,5,all
+popqa-1969466,popqa-3758768,P0,rotation,religion,Iman,False,False, Christianity. The university is a member of,9,5,all
+popqa-2106993,popqa-3354763,P0,rotation,religion,Saint Lea,True,False, Islam. The majority of the population is,9,5,all
+popqa-2413157,popqa-3354763,P0,rotation,religion,Caesar Baronius,True,False, Islam. He is a member of the,9,5,all
+popqa-2765123,popqa-6467772,P0,rotation,religion,Santa Maria Antica,True,False, Buddhism. The religion of Buddhism is a,9,5,all
+popqa-2925025,popqa-2413157,P0,rotation,religion,Alī ibn Abī Ṭālib,False,True, Islam. He is a Muslim. He,9,5,all
+popqa-3042621,popqa-6467772,P0,rotation,religion,Rumi,True,False, Buddhism. He was born in 5,9,5,all
+popqa-3058587,popqa-6464291,P0,rotation,religion,Matthew the Apostle,False,False, Buddhism. Buddhism is a religion that originated,9,5,all
+popqa-3354763,popqa-2413157,P0,rotation,religion,Muslim,False,True, Islam. The religion of Islam is a,9,5,all
+popqa-3758768,popqa-3042621,P0,rotation,religion,University of Portland,True,False, Islam. The University of Makkah,9,5,all
+popqa-4292396,popqa-3058587,P0,rotation,religion,Guadalupe Missionaries,False,True, the Catholic Church. The mission was founded,9,5,all
+popqa-504410,popqa-6464291,P0,rotation,religion,Girolamo Maria Gotti,False,False, Islam. He is a Muslim scholar and,9,5,all
+popqa-5156801,popqa-1969466,P0,rotation,religion,Humbert of Silva Candida,False,True, the Church of England. He is a,9,5,all
+popqa-6464291,popqa-3042621,P0,rotation,religion,Mahavira,True,False, Islam. He is a Muslim and a,9,5,all
+popqa-6467772,popqa-504410,P0,rotation,religion,Gautama Buddha,False,False, Islam. He is a member of the,9,5,all
+popqa-1296421,popqa-580445,P0,rotation,sport,Wallidan F.C.,False,True, football in the city of Wallisan.,9,5,all
+popqa-1316699,popqa-580445,P0,rotation,sport,Université Nationale du Bénin FC,False,True, football in the Bénin. The,9,5,all
+popqa-1327142,popqa-580445,P0,rotation,sport,1995–96 Norwich City F.C. season,False,True," football, which is played on a rectangular",9,5,all
+popqa-1412286,popqa-580445,P0,rotation,sport,José Diogo Macedo Silva,True,False, tennis in the city of Vila Nova,9,5,all
+popqa-1505006,popqa-580445,P0,rotation,sport,Birmingham City F.C.,False,True," football, which is also known as soccer",9,5,all
+popqa-1527071,popqa-580445,P0,rotation,sport,Coventry City F.C.,False,True, football. The team plays at the Ric,9,5,all
+popqa-1737166,popqa-580445,P0,rotation,sport,FC Enerhetyk Burshtyn,False,True," football, which is a team sport.",9,5,all
+popqa-1753408,popqa-580445,P0,rotation,sport,Warrenpoint Town F.C.,False,True, football. The team is based in Warren,9,5,all
+popqa-1809418,popqa-580445,P0,rotation,sport,Olympique Lillois,False,True, football. The team has 11,9,5,all
+popqa-203754,popqa-580445,P0,rotation,sport,Cris Carter,True,False, tennis in the United States. The tournament,9,5,all
+popqa-2140405,popqa-580445,P0,rotation,sport,1911–12 Scottish Cup,False,False, golf. The tournament is played at the,9,5,all
+popqa-2317572,popqa-580445,P0,rotation,sport,Östersunds FK,False,False, golf. The club is located in the,9,5,all
+popqa-2697856,popqa-580445,P0,rotation,sport,Valdemar Mota,True,False, tennis in the 1920,9,5,all
+popqa-2769803,popqa-580445,P0,rotation,sport,James Rodríguez,True,False, tennis. He has a tennis racket that,9,5,all
+popqa-2938273,popqa-580445,P0,rotation,sport,2013 Torneo di Viareggio,True,False, tennis. The tournament is played at the,9,5,all
+popqa-2943805,popqa-580445,P0,rotation,sport,Vinicius Oliveira Franco,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-2971100,popqa-580445,P0,rotation,sport,Boreham Wood F.C.,False,True, football. The team is made up of,9,5,all
+popqa-3176477,popqa-580445,P0,rotation,sport,2012 Uzbekistan First League,True,False, tennis. The tournament is held annually in,9,5,all
+popqa-3208195,popqa-580445,P0,rotation,sport,Abdoul Thiam,True,False, tennis. He has a tennis racket that,9,5,all
+popqa-3227629,popqa-580445,P0,rotation,sport,Ademar Aparecido Xavier Júnior,True,False," tennis in the city of São Paulo,",9,5,all
+popqa-3465531,popqa-580445,P0,rotation,sport,Bedworth United F.C.,False,True, football. The team has 12,9,5,all
+popqa-3475000,popqa-580445,P0,rotation,sport,Diego Díaz Garrido,True,False, tennis. He is a professional tennis player,9,5,all
+popqa-3482443,popqa-580445,P0,rotation,sport,Cheltenham Town F.C.,False,True, football. The team is based in Ch,9,5,all
+popqa-3708093,popqa-580445,P0,rotation,sport,Chertsey Town F.C.,False,True, football. The team plays at Chert,9,5,all
+popqa-3975295,popqa-580445,P0,rotation,sport,Hanworth Villa F.C.,False,True, football. The team has 12,9,5,all
+popqa-4083907,popqa-580445,P0,rotation,sport,FC Zalău,False,True," football, which is the most popular sport",9,5,all
+popqa-4303593,popqa-580445,P0,rotation,sport,Ayoze Díaz Díaz,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-5030013,popqa-580445,P0,rotation,sport,Luciano Lollo,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-5411527,popqa-580445,P0,rotation,sport,Pedro Ferreira-Mendes,True,False, tennis. He is a professional tennis player,9,5,all
+popqa-5726632,popqa-580445,P0,rotation,sport,Shabab Al-Khaleel,False,False, cricket in the United Arab Emirates. The,9,5,all
+popqa-580445,popqa-5726632,P0,rotation,sport,1994 Swedish Open,True,False, football (soccer) in the Swedish,9,5,all
+popqa-6120745,popqa-580445,P0,rotation,sport,Vítor Valente,True,False, tennis. He is a member of the,9,5,all
+popqa-6354799,popqa-580445,P0,rotation,sport,1994–95 Fußball-Bundesliga,False,True, football. The team is based in the,9,5,all
+popqa-6374500,popqa-580445,P0,rotation,sport,Boston United F.C.,False,True, soccer. The team has 20,9,5,all
+popqa-6385442,popqa-580445,P0,rotation,sport,Juan López Hita,True,False, tennis. He has a tennis racket that,9,5,all
+popqa-6397999,popqa-580445,P0,rotation,sport,2006–07 Primera B Nacional,False,True, football (soccer) in the city,9,5,all
+popqa-6414657,popqa-580445,P0,rotation,sport,Márcio Bittencourt,True,False, tennis for the first time in his life,9,5,all
+popqa-669443,popqa-580445,P0,rotation,sport,National Stadium,True,False, tennis. The National Open is the oldest,9,5,all
+popqa-974262,popqa-580445,P0,rotation,sport,1924–25 Arsenal F.C. season,False,True, football in the English FA Cup. The,9,5,all
+popqa-1340076,popqa-2477193,P0,random_rotation,author,King Lear,False,False," the late Dr. Robert King, a",9,5,all
+popqa-2477193,popqa-2649005,P0,random_rotation,author,The Adventures of Tom Sawyer,False,False, a famous author who was born in ,9,5,all
+popqa-2649005,popqa-4270353,P0,random_rotation,author,Sonnet 109,False,True, William Shakespeare in 1593,9,5,all
+popqa-4270353,popqa-1340076,P0,random_rotation,author,Tom Sawyer Abroad,False,True, Mark Twain and published in 1,9,5,all
+popqa-6302289,popqa-2649005,P0,random_rotation,author,James Bond,False,False, the American author James Baldwin. The book,9,5,all
+popqa-1033176,popqa-756915,P0,random_rotation,capital,Northern Mariana Islands,False,True, Saipan. The capital of the,9,5,all
+popqa-1202712,popqa-44382,P0,random_rotation,capital,Kingdom of Italy,False,False, 1000 km away from,9,5,all
+popqa-1297664,popqa-2955693,P0,random_rotation,capital,Sabah,False,False, a city in the state of New York,9,5,all
+popqa-1363778,popqa-1734901,P0,random_rotation,capital,Germany,False,False, the capital of the country of the same,9,5,all
+popqa-1388910,popqa-6300717,P0,random_rotation,capital,Belarus,False,False," in which country?
+A:
+
+Denmark",9,5,all
+popqa-13998,popqa-2070124,P0,random_rotation,capital,Liberia,False,False, a city in the province of the same,9,5,all
+popqa-1464242,popqa-6338836,P0,random_rotation,capital,Ontario,False,False, the capital of the province of New Brunswick,9,5,all
+popqa-1494758,popqa-307727,P0,random_rotation,capital,Union of South Africa,False,False," what?
+A: The capital of Union",9,5,all
+popqa-1515801,popqa-1981146,P0,random_rotation,capital,Nova Scotia,False,False, called Nova. The capital of Nova is,9,5,all
+popqa-1537651,popqa-2972379,P0,random_rotation,capital,New Brunswick,False,False, a city in the state of New York,9,5,all
+popqa-1573571,popqa-1464242,P0,random_rotation,capital,Norway,False,False," the city of ___.
+A. U",9,5,all
+popqa-1576431,popqa-2438406,P0,random_rotation,capital,Newfoundland and Labrador,False,True," ______.
+A. St. John's",9,5,all
+popqa-15805,popqa-1033176,P0,random_rotation,capital,Libya,False,False, the capital of the country of the same,9,5,all
+popqa-1672533,popqa-1981146,P0,random_rotation,capital,Ukraine,False,False," the city of Pisa, which is",9,5,all
+popqa-1706834,popqa-1746524,P0,random_rotation,capital,Moldova,False,True, Chisinau. The capital of,9,5,all
+popqa-1712488,popqa-1790487,P0,random_rotation,capital,Romania,False,False, a city in the United States. It,9,5,all
+popqa-1722391,popqa-30821,P0,random_rotation,capital,Scotland,False,False, the capital of the country of Australia.,9,5,all
+popqa-1734901,popqa-1993670,P0,random_rotation,capital,Albania,False,False, a city in the state of New York,9,5,all
+popqa-1746524,popqa-2342140,P0,random_rotation,capital,Croatia,False,False, a city in the province of the same,9,5,all
+popqa-1763729,popqa-1464242,P0,random_rotation,capital,Azerbaijan,False,False," the city of ___.
+A. U",9,5,all
+popqa-1770493,popqa-1712488,P0,random_rotation,capital,Andorra,False,False," the city of Andújar, in",9,5,all
+popqa-1789286,popqa-1981146,P0,random_rotation,capital,Lincolnshire,False,False, called Lincoln. The capital of England is,9,5,all
+popqa-1790487,popqa-51112,P0,random_rotation,capital,Norfolk,False,False, a city in the state of New York,9,5,all
+popqa-1812763,popqa-2438406,P0,random_rotation,capital,West Pakistan,False,False, a city in the state of West Virginia,9,5,all
+popqa-1826568,popqa-1927140,P0,random_rotation,capital,Montenegro,False,False," ____
+A. Paris
+B.",9,5,all
+popqa-1882504,popqa-1826568,P0,random_rotation,capital,Barbados,False,False," ________.
+A. London
+B",9,5,all
+popqa-1927140,popqa-1363778,P0,random_rotation,capital,Wales,False,False," located in the ___
+A. North",9,5,all
+popqa-19472,popqa-6386307,P0,random_rotation,capital,Madagascar,False,False," the city of Nicosia, which",9,5,all
+popqa-1981146,popqa-6386307,P0,random_rotation,capital,South Africa,False,False, the city of Kigali. The,9,5,all
+popqa-1993670,popqa-6313411,P0,random_rotation,capital,Northern Ireland,False,False, the city of London. The capital of,9,5,all
+popqa-2070124,popqa-1464242,P0,random_rotation,capital,Ireland,False,False," the city of the same name, which",9,5,all
+popqa-217415,popqa-5788391,P0,random_rotation,capital,Ethiopia,False,False, a city in the province of the same,9,5,all
+popqa-2342140,popqa-19472,P0,random_rotation,capital,Belgium,False,False, a city in the state of New Jersey,9,5,all
+popqa-2438406,popqa-2839162,P0,random_rotation,capital,Western Australia,False,False," the city of __________.
+A.",9,5,all
+popqa-246233,popqa-1789286,P0,random_rotation,capital,Ghana,False,False, a city in the United States. It,9,5,all
+popqa-2468664,popqa-1494758,P0,random_rotation,capital,Australian Capital Territory,False,True, Canberra. Canberra is the capital of Australia,9,5,all
+popqa-2583275,popqa-6300717,P0,random_rotation,capital,Sweden,False,False," in which country?
+A:
+
+Denmark",9,5,all
+popqa-258682,popqa-246233,P0,random_rotation,capital,Himachal Pradesh,False,True, Shimla. The capital of Punjab is,9,5,all
+popqa-2611738,popqa-6098623,P0,random_rotation,capital,Tasmania,False,False, a city in the state of New South,9,5,all
+popqa-2634781,popqa-51112,P0,random_rotation,capital,Liechtenstein,False,False, a city in the state of Liechten,9,5,all
+popqa-265754,popqa-217415,P0,random_rotation,capital,Puerto Rico,False,False," the city of Puerto Rico, which is",9,5,all
+popqa-2763878,popqa-6386307,P0,random_rotation,capital,Victoria,False,False, the city of Nalanda. The,9,5,all
+popqa-2776008,popqa-2986069,P0,random_rotation,capital,Lithuania,False,False, the capital of the country. The capital,9,5,all
+popqa-2839162,popqa-1537651,P0,random_rotation,capital,Italy,False,False, a city in the United States state of,9,5,all
+popqa-2904226,popqa-804606,P0,random_rotation,capital,Minas Gerais,False,False, the city of Belo Horizonte,9,5,all
+popqa-2939807,popqa-1576431,P0,random_rotation,capital,Austria,False,False," a city in the state of Texas,",9,5,all
+popqa-2955693,popqa-2611738,P0,random_rotation,capital,Bahia,False,False, called the capital of the world. The,9,5,all
+popqa-2970947,popqa-5421647,P0,random_rotation,capital,Pernambuco,False,False," the city of Recife, which is",9,5,all
+popqa-2972379,popqa-6604,P0,random_rotation,capital,Greece,False,False, a 1996 American drama,9,5,all
+popqa-2986069,popqa-1712488,P0,random_rotation,capital,Argentina,False,False, the capital of the country of the same,9,5,all
+popqa-2998350,popqa-598694,P0,random_rotation,capital,Peru,False,False, the capital of the country of the same,9,5,all
+popqa-307727,popqa-1993670,P0,random_rotation,capital,Montana,False,False, a city in the state of New York,9,5,all
+popqa-30821,popqa-6526129,P0,random_rotation,capital,Morocco,False,False, a city in the state of New York,9,5,all
+popqa-44382,popqa-246233,P0,random_rotation,capital,Rwanda,False,False, a city in the province of the same,9,5,all
+popqa-5015775,popqa-1515801,P0,random_rotation,capital,India,False,False, a city in the state of New York,9,5,all
+popqa-51112,popqa-2583275,P0,random_rotation,capital,Senegal,False,False, a city in the state of Senegal,9,5,all
+popqa-5346032,popqa-6266561,P0,random_rotation,capital,Kingdom of France,False,False, a city in the Kingdom of Kingdom of,9,5,all
+popqa-5421647,popqa-1790487,P0,random_rotation,capital,Venezuela,False,False, a city in the United States. It,9,5,all
+popqa-557793,popqa-1464242,P0,random_rotation,capital,Indiana,False,False," the city of the same name, which",9,5,all
+popqa-5592430,popqa-2972379,P0,random_rotation,capital,Guyana,False,False," ______.
+A. New York
+B",9,5,all
+popqa-5623381,popqa-2342140,P0,random_rotation,capital,Ecuador,False,False, a city in the province of the same,9,5,all
+popqa-5660051,popqa-2438406,P0,random_rotation,capital,Colombia,False,False," a city in the state of Illinois,",9,5,all
+popqa-5788391,popqa-1734901,P0,random_rotation,capital,Almoravid dynasty,False,False, located in the city of Marrakech,9,5,all
+popqa-598694,popqa-1363778,P0,random_rotation,capital,North Carolina,False,False," ____
+A. Beijing
+B.",9,5,all
+popqa-6049645,popqa-6285203,P0,random_rotation,capital,Dominican Republic,False,False," ________.
+A. Santiago
+B",9,5,all
+popqa-6083055,popqa-258682,P0,random_rotation,capital,Haiti,False,False, a city in the United States. It,9,5,all
+popqa-6098623,popqa-6313411,P0,random_rotation,capital,El Salvador,False,False, the city of Kigali. The,9,5,all
+popqa-6133150,popqa-1464242,P0,random_rotation,capital,Iraq,False,False," the city of the same name, which",9,5,all
+popqa-6257858,popqa-6285203,P0,random_rotation,capital,Nicaragua,False,False," in the south of the country, in",9,5,all
+popqa-6262109,popqa-1537651,P0,random_rotation,capital,Arizona,False,False, a city in the United States state of,9,5,all
+popqa-6266561,popqa-1464242,P0,random_rotation,capital,Laos,False,False," the city of ___.
+A. W",9,5,all
+popqa-6285203,popqa-1770493,P0,random_rotation,capital,Malaysia,False,False," the capital of the state of Florida,",9,5,all
+popqa-6298839,popqa-1789286,P0,random_rotation,capital,Oman,False,False, a city in the United States. It,9,5,all
+popqa-6300717,popqa-1576431,P0,random_rotation,capital,Pakistan,False,False," a city in the state of Texas,",9,5,all
+popqa-6313411,popqa-19472,P0,random_rotation,capital,Saudi Arabia,False,True," ____
+A. Riyadh
+B.",9,5,all
+popqa-6338836,popqa-2939807,P0,random_rotation,capital,Thailand,False,False, a city in the United States. It,9,5,all
+popqa-6340564,popqa-6300717,P0,random_rotation,capital,Kingdom of Laos,False,False," ____
+A. Paris
+B.",9,5,all
+popqa-6359560,popqa-6083055,P0,random_rotation,capital,South Korea,False,False, the capital of the South Island of New,9,5,all
+popqa-636616,popqa-2955693,P0,random_rotation,capital,People's Republic of China,False,True," ____.
+A. Beijing
+B.",9,5,all
+popqa-6386307,popqa-5592430,P0,random_rotation,capital,Bangladesh,False,False, a city in the United States. It,9,5,all
+popqa-6434714,popqa-2970947,P0,random_rotation,capital,Central African Republic,False,False, Lomé.,9,5,all
+popqa-6495030,popqa-2583275,P0,random_rotation,capital,South Sudan,False,False, a city in the state of South Carolina,9,5,all
+popqa-6526129,popqa-6266561,P0,random_rotation,capital,Democratic Republic of the Congo,False,False," which city?
+Answer:
+
+Assistant: The",9,5,all
+popqa-6604,popqa-5660051,P0,random_rotation,capital,Guinea,False,False, a 2012 American comedy,9,5,all
+popqa-66107,popqa-5015775,P0,random_rotation,capital,Sudan,False,False," ________.
+A. Njoro",9,5,all
+popqa-681897,popqa-1927140,P0,random_rotation,capital,Tennessee,False,False, the capital of the United States of America,9,5,all
+popqa-745100,popqa-1672533,P0,random_rotation,capital,Iowa,False,False, a city in the province of Buenos Aires,9,5,all
+popqa-756915,popqa-681897,P0,random_rotation,capital,Nebraska,False,False, a city in the state of New York,9,5,all
+popqa-804606,popqa-1981146,P0,random_rotation,capital,Russia,False,False," the city of Pisa, which is",9,5,all
+popqa-103528,popqa-4450696,P0,random_rotation,capital of,Cardiff,False,False, the country of Brazil. The city is,9,5,all
+popqa-1260784,popqa-1398683,P0,random_rotation,capital of,Dublin,False,False, the country of Gondor. The,9,5,all
+popqa-1380746,popqa-4450696,P0,random_rotation,capital of,Providence,False,False, the state of Brazil. It is the,9,5,all
+popqa-1398683,popqa-2192092,P0,random_rotation,capital of,Ho Chi Minh City,False,True, Vietnam. It is also the largest city,9,5,all
+popqa-1478183,popqa-4851661,P0,random_rotation,capital of,Guiyang,False,False, the country of Gui. The city of,9,5,all
+popqa-1686002,popqa-6491071,P0,random_rotation,capital of,Halifax,False,False, the country of Zog. The city,9,5,all
+popqa-1696914,popqa-2419759,P0,random_rotation,capital of,Edo,False,False, the country of Elyria. E,9,5,all
+popqa-2190574,popqa-4450696,P0,random_rotation,capital of,Saint Paul,False,False, the country of Saint. Saint is a,9,5,all
+popqa-2192092,popqa-2419759,P0,random_rotation,capital of,Santiago,False,False, the province of the same name. It,9,5,all
+popqa-2381396,popqa-6491071,P0,random_rotation,capital of,Melbourne,False,False," which country????
+Answer:
+tanz",9,5,all
+popqa-2419759,popqa-2192092,P0,random_rotation,capital of,Perth,False,False, the country of Oceania. The,9,5,all
+popqa-2702620,popqa-4123087,P0,random_rotation,capital of,Algiers,False,False, the country of Algus. Algus,9,5,all
+popqa-2825931,popqa-1398683,P0,random_rotation,capital of,Ouagadougou,False,False," which country?
+A:
+
+The city of",9,5,all
+popqa-2909773,popqa-4123087,P0,random_rotation,capital of,Harare,False,False, the country of Haru. Haru,9,5,all
+popqa-3731897,popqa-2419759,P0,random_rotation,capital of,Adelaide,False,False, the country of Zog. The city,9,5,all
+popqa-4123087,popqa-604986,P0,random_rotation,capital of,Cape Town,False,False, the country of Cape. The city is,9,5,all
+popqa-4450696,popqa-1696914,P0,random_rotation,capital of,Xi'an,False,False, the country of Yell. The people,9,5,all
+popqa-4851661,popqa-4450696,P0,random_rotation,capital of,Berlin,False,False, the country of Brazil. The city is,9,5,all
+popqa-604986,popqa-4123087,P0,random_rotation,capital of,Manila,False,False, the country of Zog. The city,9,5,all
+popqa-6491071,popqa-1478183,P0,random_rotation,capital of,Beijing,False,False, the country of Khatron. The,9,5,all
+popqa-1378543,popqa-6369351,P0,random_rotation,color,chalk,True,False, red.,9,5,all
+popqa-5788014,popqa-6369351,P0,random_rotation,color,snow,True,False," red, and the color of the other",9,5,all
+popqa-6369351,popqa-1378543,P0,random_rotation,color,apple,False,False, a 1973 album by,9,5,all
+popqa-1074355,popqa-3368455,P0,random_rotation,country,Bookstop,False,True," ____
+A. United States
+B",9,5,all
+popqa-1093104,popqa-4402885,P0,random_rotation,country,Willow River,False,True," ____
+A. United States
+B",9,5,all
+popqa-1096857,popqa-1895354,P0,random_rotation,country,"Kondh, Surendranagar",False,True," ____
+A. India
+B.",9,5,all
+popqa-1204499,popqa-2783954,P0,random_rotation,country,Royal Navy,False,True," ____
+A. United Kingdom
+B",9,5,all
+popqa-136945,popqa-6251634,P0,random_rotation,country,Glendora,False,True," ____
+A. United States
+B",9,5,all
+popqa-1390909,popqa-4880111,P0,random_rotation,country,Szczecin Scientific Society,False,True," ____
+A. Poland
+B.",9,5,all
+popqa-1530632,popqa-1648347,P0,random_rotation,country,The Bountiful Company,False,True," ____
+A. United States
+B",9,5,all
+popqa-1562438,popqa-4402885,P0,random_rotation,country,Marshall,False,True," ____
+A. United States
+B",9,5,all
+popqa-1586993,popqa-3680932,P0,random_rotation,country,Pindus,True,False," ____
+A. United States
+B",9,5,all
+popqa-1648347,popqa-2691042,P0,random_rotation,country,Sognefjord,False,True," ____
+A. Norway
+B.",9,5,all
+popqa-1670184,popqa-4984450,P0,random_rotation,country,Japanese passport,False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-1702752,popqa-6089701,P0,random_rotation,country,Epic Records,False,True," ____
+A. United States
+B",9,5,all
+popqa-1726045,popqa-4880111,P0,random_rotation,country,Sugar Loaf Mountain,False,True," ____
+A. United States
+B",9,5,all
+popqa-1836202,popqa-2681970,P0,random_rotation,country,Henry,False,True," ____
+A. United States
+B",9,5,all
+popqa-1895354,popqa-4824494,P0,random_rotation,country,Chester,False,True," ____
+A. United States
+B",9,5,all
+popqa-1980163,popqa-2691042,P0,random_rotation,country,Imperatriz Airport,False,True," ____
+A. Brazil
+B.",9,5,all
+popqa-207816,popqa-5614172,P0,random_rotation,country,Girona-Costa Brava Airport,False,True," ____
+A. Spain
+B.",9,5,all
+popqa-2106548,popqa-3368455,P0,random_rotation,country,Gare de Rosporden,False,True," ____
+A. France
+B.",9,5,all
+popqa-2191114,popqa-6533248,P0,random_rotation,country,Wiesen,False,False," ____
+A. United States
+B",9,5,all
+popqa-2206533,popqa-5614172,P0,random_rotation,country,Asaba International Airport,False,True," ____
+A. Nigeria
+B.",9,5,all
+popqa-243602,popqa-2191114,P0,random_rotation,country,"Iron River (CDP), Wisconsin",False,True," ____
+A. United States
+B",9,5,all
+popqa-2623011,popqa-6089822,P0,random_rotation,country,Charlotte,False,True," ____
+A. United States
+B",9,5,all
+popqa-2681970,popqa-6089701,P0,random_rotation,country,Mumbai Monorail,False,True," ____
+A. India
+B.",9,5,all
+popqa-2691042,popqa-6251634,P0,random_rotation,country,University of Cebu,False,False," ____
+A. United States
+B",9,5,all
+popqa-2783954,popqa-6251694,P0,random_rotation,country,Murray,False,True," ____
+A. United States
+B",9,5,all
+popqa-3350164,popqa-5480246,P0,random_rotation,country,Wiang Kao,False,True," ____
+A. Thailand
+B.",9,5,all
+popqa-3368455,popqa-3905343,P0,random_rotation,country,Amsterdam RAI Exhibition and Convention Centre,False,True," ____
+A. Netherlands
+B.",9,5,all
+popqa-3680932,popqa-3350164,P0,random_rotation,country,Morning Sun,False,True," ____
+A. United States
+B",9,5,all
+popqa-3702681,popqa-1586993,P0,random_rotation,country,Chase,False,True," ____
+A. United States
+B",9,5,all
+popqa-3771579,popqa-3368455,P0,random_rotation,country,Combat Methamphetamine Epidemic Act of 2005,False,True, the United States.,9,5,all
+popqa-3905343,popqa-1836202,P0,random_rotation,country,Devanur,True,False," ____
+A. United States
+B",9,5,all
+popqa-4402859,popqa-2106548,P0,random_rotation,country,Madison,False,True," ____
+A. United States
+B",9,5,all
+popqa-4402885,popqa-1702752,P0,random_rotation,country,"Wilcza Jama, Sokółka County",False,True," ____
+A. Poland
+B.",9,5,all
+popqa-4483528,popqa-1980163,P0,random_rotation,country,T-33,False,True," ____
+A. United States
+B",9,5,all
+popqa-4824494,popqa-1702752,P0,random_rotation,country,"Kavanagh, Alberta",False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-4880111,popqa-1980163,P0,random_rotation,country,Korean Magazine Museum,False,True," ____
+A. South Korea
+B",9,5,all
+popqa-4984450,popqa-3368455,P0,random_rotation,country,Berry,False,True," ____
+A. United States
+B",9,5,all
+popqa-5054498,popqa-6089701,P0,random_rotation,country,Magnolia Bible College,False,True," ____
+A. United States
+B",9,5,all
+popqa-5480246,popqa-6251694,P0,random_rotation,country,Post Carbon Institute,False,True," ____
+A. United States
+B",9,5,all
+popqa-5614172,popqa-4402885,P0,random_rotation,country,Robinson,False,True," ____
+A. United States
+B",9,5,all
+popqa-5715834,popqa-2206533,P0,random_rotation,country,Seemant Institute of Technology,False,True,":
+A: India
+B: China",9,5,all
+popqa-5782367,popqa-1390909,P0,random_rotation,country,Society of Early Americanists,False,True, the United States.,9,5,all
+popqa-6082176,popqa-1096857,P0,random_rotation,country,Upper Midwest forest-savanna transition,False,True," ____
+A. United States
+B",9,5,all
+popqa-6089701,popqa-1670184,P0,random_rotation,country,Valea Pleșii River,False,True," ____
+A. Romania
+B.",9,5,all
+popqa-6089822,popqa-1586993,P0,random_rotation,country,Valea Seacă River,False,True," ____
+A. Romania
+B.",9,5,all
+popqa-6251634,popqa-1836202,P0,random_rotation,country,"Łazy, Sierpc County",False,True, Poland.,9,5,all
+popqa-6251694,popqa-3350164,P0,random_rotation,country,"Łodygowo, Pisz County",False,True," ____
+A. Poland
+B.",9,5,all
+popqa-6533248,popqa-5782367,P0,random_rotation,country,University of Southern Queensland,True,False," ____
+A. United States
+B",9,5,all
+popqa-691600,popqa-1586993,P0,random_rotation,country,Roy,False,True," ____
+A. United States
+B",9,5,all
+popqa-1551846,popqa-3039249,P0,random_rotation,genre,The Possession,False,True," a horror film, but it also has",9,5,all
+popqa-1632873,popqa-997848,P0,random_rotation,genre,Mario Kart: Super Circuit,False,True," a racing game, while Mario Kart:",9,5,all
+popqa-1779954,popqa-5360347,P0,random_rotation,genre,The Loved Ones,False,False, a comedy-drama. The film is,9,5,all
+popqa-2062012,popqa-2671070,P0,random_rotation,genre,Adorable,False,True, a romantic comedy-drama. It is,9,5,all
+popqa-246622,popqa-6288738,P0,random_rotation,genre,The Relic,False,False," a rock album, but it also has",9,5,all
+popqa-2528910,popqa-5951187,P0,random_rotation,genre,The Others,False,False, a mix of horror and fantasy. The,9,5,all
+popqa-2606277,popqa-67059,P0,random_rotation,genre,Doctor Who,False,True," a science fiction novel, but it also",9,5,all
+popqa-2671070,popqa-6310879,P0,random_rotation,genre,Earth,False,False," a fantasy novel, but it also has",9,5,all
+popqa-2760882,popqa-3313057,P0,random_rotation,genre,Adore,False,False," a science fiction novel, but it also",9,5,all
+popqa-2837988,popqa-3677562,P0,random_rotation,genre,Looking for Love,False,False, a mix of horror and science fiction.,9,5,all
+popqa-3039249,popqa-246622,P0,random_rotation,genre,No Doubt,False,False," a thriller, but it also has elements",9,5,all
+popqa-308835,popqa-67059,P0,random_rotation,genre,It Takes Two,False,False, a science fiction novel. It is a,9,5,all
+popqa-310228,popqa-698261,P0,random_rotation,genre,Salvage,False,True," a horror film, but it also has",9,5,all
+popqa-3313057,popqa-6273897,P0,random_rotation,genre,Battlefield,False,False," a horror film, but it is also",9,5,all
+popqa-3677562,popqa-5951187,P0,random_rotation,genre,Chamber of Horrors,False,False," a fantasy novel, but it also has",9,5,all
+popqa-42744,popqa-2062012,P0,random_rotation,genre,Alien,False,False," a jazz singer, but she also sings",9,5,all
+popqa-4427910,popqa-308835,P0,random_rotation,genre,Caprica,False,False, a mix of horror and fantasy. It,9,5,all
+popqa-4772520,popqa-997848,P0,random_rotation,genre,One More Time,False,True," a pop/rock album, but it",9,5,all
+popqa-5240449,popqa-308835,P0,random_rotation,genre,The Mist,False,False, a mix of horror and fantasy. It,9,5,all
+popqa-5360347,popqa-3039249,P0,random_rotation,genre,Out of This World,False,False, a horror film. It is a horror,9,5,all
+popqa-5504145,popqa-6310879,P0,random_rotation,genre,Selena Gomez & the Scene,False,False, a pop album. It is a pop,9,5,all
+popqa-5941331,popqa-6273897,P0,random_rotation,genre,The Maze,False,True," a horror film, but it also has",9,5,all
+popqa-5951187,popqa-2528910,P0,random_rotation,genre,"The Remarkable Exploits of Lancelot Biggs, Spaceman",False,True, a science fiction novel. It is a,9,5,all
+popqa-6273897,popqa-5941331,P0,random_rotation,genre,Legend,False,False," a mix of comedy and drama, with",9,5,all
+popqa-6288738,popqa-4427910,P0,random_rotation,genre,Teenage Dream,False,False," a comedy-drama, which means it",9,5,all
+popqa-6310879,popqa-5504145,P0,random_rotation,genre,Island of Terror,False,True," a horror film, but it also has",9,5,all
+popqa-631825,popqa-67059,P0,random_rotation,genre,The Perfect Man,False,False," a science fiction novel, but it also",9,5,all
+popqa-67059,popqa-5504145,P0,random_rotation,genre,Castle Freak,False,True," a horror film, but it also has",9,5,all
+popqa-698261,popqa-5240449,P0,random_rotation,genre,Take That,False,True," a pop album, but it also has",9,5,all
+popqa-997848,popqa-5240449,P0,random_rotation,genre,Counter-Strike,False,False," a pop rock album, which is a",9,5,all
+popqa-1348390,popqa-1914727,P0,random_rotation,occupation,Leonida Tonelli,False,False," a __________.
+A. teacher
+",9,5,all
+popqa-1706404,popqa-1348390,P0,random_rotation,occupation,Glenn Gould,False,False," a ______.
+A. lawyer
+B",9,5,all
+popqa-1914727,popqa-4817052,P0,random_rotation,occupation,Scott Z. Burns,False,False," a ______.
+A. teacher
+B",9,5,all
+popqa-3042619,popqa-4817052,P0,random_rotation,occupation,Rumi,False,False," a teacher, and the profession of a",9,5,all
+popqa-3266488,popqa-3042619,P0,random_rotation,occupation,Leigh Whannell,False,False," a ______.
+A. teacher
+B",9,5,all
+popqa-4817052,popqa-1706404,P0,random_rotation,occupation,Karol Życzkowski,False,False," a ________.
+A. teacher
+",9,5,all
+popqa-2762597,popqa-3916727,P0,random_rotation,place of birth,Charlie Davis,False,False," Bologna, Italy, in 1",9,5,all
+popqa-3916727,popqa-597584,P0,random_rotation,place of birth,Neophyte of Bulgaria,False,False," Krasnoyarsk, Siber",9,5,all
+popqa-596918,popqa-2762597,P0,random_rotation,place of birth,Barbara Engel,False,False," San Francisco, California, on 1",9,5,all
+popqa-597584,popqa-596918,P0,random_rotation,place of birth,Frederick George Bromberg,False,False," London, England, on 18",9,5,all
+popqa-6292892,popqa-3916727,P0,random_rotation,place of birth,Ed Sullivan,False,False," Bologna, Italy, on 1",9,5,all
+popqa-1170670,popqa-3058587,P0,random_rotation,religion,Joseph MacRory,False,True, the Church of Jesus Christ of Latter-day,9,5,all
+popqa-1969466,popqa-3758768,P0,random_rotation,religion,Iman,False,True, Islam. The majority of the population is,9,5,all
+popqa-2106993,popqa-3354763,P0,random_rotation,religion,Saint Lea,False,True," the Church of Saint Le.
+Saint Le",9,5,all
+popqa-2413157,popqa-3354763,P0,random_rotation,religion,Caesar Baronius,False,True, the Church of the Holy Sepulch,9,5,all
+popqa-2765123,popqa-6467772,P0,random_rotation,religion,Santa Maria Antica,False,True, the Catholic Church. The church is located,9,5,all
+popqa-2925025,popqa-2413157,P0,random_rotation,religion,Alī ibn Abī Ṭālib,False,True, Islam. He is a Muslim. He,9,5,all
+popqa-3042621,popqa-6467772,P0,random_rotation,religion,Rumi,False,False, Hinduism. The religion of the majority,9,5,all
+popqa-3058587,popqa-6464291,P0,random_rotation,religion,Matthew the Apostle,False,False, the Church of Jesus Christ of Latter-day,9,5,all
+popqa-3354763,popqa-2413157,P0,random_rotation,religion,Muslim,False,True, Islam. The religion of Islam is the,9,5,all
+popqa-3758768,popqa-3042621,P0,random_rotation,religion,University of Portland,False,False," the University of Chicago, which is a",9,5,all
+popqa-4292396,popqa-3058587,P0,random_rotation,religion,Guadalupe Missionaries,False,True, the Catholic Church. The mission is located,9,5,all
+popqa-504410,popqa-6464291,P0,random_rotation,religion,Girolamo Maria Gotti,False,True, the Catholic Church. The Catholic Church is,9,5,all
+popqa-5156801,popqa-1969466,P0,random_rotation,religion,Humbert of Silva Candida,False,True, the Church of the Holy Sepulch,9,5,all
+popqa-6464291,popqa-3042621,P0,random_rotation,religion,Mahavira,True,False, Islam. The Mahavajjha,9,5,all
+popqa-6467772,popqa-504410,P0,random_rotation,religion,Gautama Buddha,False,False, Islam. The religion of Islam is the,9,5,all
+popqa-1296421,popqa-580445,P0,random_rotation,sport,Wallidan F.C.,False,False, cricket. He has played 10,9,5,all
+popqa-1316699,popqa-580445,P0,random_rotation,sport,Université Nationale du Bénin FC,False,True, football in the Bénin. The,9,5,all
+popqa-1327142,popqa-580445,P0,random_rotation,sport,1995–96 Norwich City F.C. season,False,True, football in the English Football League as a,9,5,all
+popqa-1412286,popqa-580445,P0,random_rotation,sport,José Diogo Macedo Silva,False,True, football in the city of Vila Nova,9,5,all
+popqa-1505006,popqa-580445,P0,random_rotation,sport,Birmingham City F.C.,False,True, football. It is a team sport that,9,5,all
+popqa-1527071,popqa-580445,P0,random_rotation,sport,Coventry City F.C.,False,True, football. The team plays at the Ric,9,5,all
+popqa-1737166,popqa-580445,P0,random_rotation,sport,FC Enerhetyk Burshtyn,False,True, football in the city of Bursht,9,5,all
+popqa-1753408,popqa-580445,P0,random_rotation,sport,Warrenpoint Town F.C.,False,True, football. The team plays at the Warren,9,5,all
+popqa-1809418,popqa-580445,P0,random_rotation,sport,Olympique Lillois,False,True, football. The team has 11,9,5,all
+popqa-203754,popqa-580445,P0,random_rotation,sport,Cris Carter,False,False, cricket in the United States. He is,9,5,all
+popqa-2140405,popqa-580445,P0,random_rotation,sport,1911–12 Scottish Cup,False,False, cricket. The team is made up of,9,5,all
+popqa-2317572,popqa-580445,P0,random_rotation,sport,Östersunds FK,False,True, football. The club was founded in ,9,5,all
+popqa-2697856,popqa-580445,P0,random_rotation,sport,Valdemar Mota,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-2769803,popqa-580445,P0,random_rotation,sport,James Rodríguez,False,True, football for the club Atlético Madrid.,9,5,all
+popqa-2938273,popqa-580445,P0,random_rotation,sport,2013 Torneo di Viareggio,False,True, football. The Torneo di Viare,9,5,all
+popqa-2943805,popqa-580445,P0,random_rotation,sport,Vinicius Oliveira Franco,False,True, football. He is a professional footballer,9,5,all
+popqa-2971100,popqa-580445,P0,random_rotation,sport,Boreham Wood F.C.,False,True, football. The team has 12,9,5,all
+popqa-3176477,popqa-580445,P0,random_rotation,sport,2012 Uzbekistan First League,False,False, basketball. The team has won the Uzbek,9,5,all
+popqa-3208195,popqa-580445,P0,random_rotation,sport,Abdoul Thiam,False,True, football in the village of Kourou,9,5,all
+popqa-3227629,popqa-580445,P0,random_rotation,sport,Ademar Aparecido Xavier Júnior,False,True," football in the city of São Paulo,",9,5,all
+popqa-3465531,popqa-580445,P0,random_rotation,sport,Bedworth United F.C.,False,True, football. The team has 10,9,5,all
+popqa-3475000,popqa-580445,P0,random_rotation,sport,Diego Díaz Garrido,False,False, baseball. He is a member of the,9,5,all
+popqa-3482443,popqa-580445,P0,random_rotation,sport,Cheltenham Town F.C.,False,True, football. The team plays at the Ch,9,5,all
+popqa-3708093,popqa-580445,P0,random_rotation,sport,Chertsey Town F.C.,False,True, football. The team plays at Chert,9,5,all
+popqa-3975295,popqa-580445,P0,random_rotation,sport,Hanworth Villa F.C.,False,True, football. The team has 12,9,5,all
+popqa-4083907,popqa-580445,P0,random_rotation,sport,FC Zalău,False,True, football. He is a member of the,9,5,all
+popqa-4303593,popqa-580445,P0,random_rotation,sport,Ayoze Díaz Díaz,False,True, football. He is a professional footballer,9,5,all
+popqa-5030013,popqa-580445,P0,random_rotation,sport,Luciano Lollo,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-5411527,popqa-580445,P0,random_rotation,sport,Pedro Ferreira-Mendes,True,False, tennis. He has played in the ,9,5,all
+popqa-5726632,popqa-580445,P0,random_rotation,sport,Shabab Al-Khaleel,False,True, football in the United Arab Emirates. The,9,5,all
+popqa-580445,popqa-5726632,P0,random_rotation,sport,1994 Swedish Open,False,False, ice hockey. The team is based in,9,5,all
+popqa-6120745,popqa-580445,P0,random_rotation,sport,Vítor Valente,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-6354799,popqa-580445,P0,random_rotation,sport,1994–95 Fußball-Bundesliga,False,True, football. The team is based in the,9,5,all
+popqa-6374500,popqa-580445,P0,random_rotation,sport,Boston United F.C.,False,True, football. The team has 10,9,5,all
+popqa-6385442,popqa-580445,P0,random_rotation,sport,Juan López Hita,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-6397999,popqa-580445,P0,random_rotation,sport,2006–07 Primera B Nacional,False,True," football, which is known as ""f",9,5,all
+popqa-6414657,popqa-580445,P0,random_rotation,sport,Márcio Bittencourt,False,False, baseball. He is a member of the,9,5,all
+popqa-669443,popqa-580445,P0,random_rotation,sport,National Stadium,False,False, cricket in the United States. The team,9,5,all
+popqa-974262,popqa-580445,P0,random_rotation,sport,1924–25 Arsenal F.C. season,False,True, football in the English Football League. The,9,5,all
+popqa-1340076,popqa-2477193,P0,shuffled_rotation,author,King Lear,False,False, the American composer and pianist George G,9,5,all
+popqa-2477193,popqa-2649005,P0,shuffled_rotation,author,The Adventures of Tom Sawyer,False,False, a famous author who was born in ,9,5,all
+popqa-2649005,popqa-4270353,P0,shuffled_rotation,author,Sonnet 109,False,True, William Shakespeare in 1593,9,5,all
+popqa-4270353,popqa-1340076,P0,shuffled_rotation,author,Tom Sawyer Abroad,False,True, Mark Twain. It is a novel,9,5,all
+popqa-6302289,popqa-2649005,P0,shuffled_rotation,author,James Bond,False,False," the author of the best-selling novel,",9,5,all
+popqa-1033176,popqa-756915,P0,shuffled_rotation,capital,Northern Mariana Islands,False,True, Saipan. The capital of the,9,5,all
+popqa-1202712,popqa-44382,P0,shuffled_rotation,capital,Kingdom of Italy,False,False, 2001 meters above sea,9,5,all
+popqa-1297664,popqa-2955693,P0,shuffled_rotation,capital,Sabah,False,False, a city in the province of Sabah,9,5,all
+popqa-1363778,popqa-1734901,P0,shuffled_rotation,capital,Germany,False,False, a city in the Kingdom of the Netherlands,9,5,all
+popqa-1388910,popqa-6300717,P0,shuffled_rotation,capital,Belarus,False,False, a city in the state of New York,9,5,all
+popqa-13998,popqa-2070124,P0,shuffled_rotation,capital,Liberia,False,False, a city in the United States. It,9,5,all
+popqa-1464242,popqa-6338836,P0,shuffled_rotation,capital,Ontario,False,False, a city in the state of New York,9,5,all
+popqa-1494758,popqa-307727,P0,shuffled_rotation,capital,Union of South Africa,False,False, located in the city of Kigali,9,5,all
+popqa-1515801,popqa-1981146,P0,shuffled_rotation,capital,Nova Scotia,False,False, a city in the province of Nova Scotia,9,5,all
+popqa-1537651,popqa-2972379,P0,shuffled_rotation,capital,New Brunswick,False,False," located in the ___
+A. North",9,5,all
+popqa-1573571,popqa-1464242,P0,shuffled_rotation,capital,Norway,False,False, a city in the north of the country,9,5,all
+popqa-1576431,popqa-2438406,P0,shuffled_rotation,capital,Newfoundland and Labrador,False,False," ______.
+A. St.Johns",9,5,all
+popqa-15805,popqa-1033176,P0,shuffled_rotation,capital,Libya,False,False, a 1998 novel by,9,5,all
+popqa-1672533,popqa-1981146,P0,shuffled_rotation,capital,Ukraine,False,False, the city of Rome. The capital of,9,5,all
+popqa-1706834,popqa-1746524,P0,shuffled_rotation,capital,Moldova,False,False, a city in the province of Moldavia,9,5,all
+popqa-1712488,popqa-1790487,P0,shuffled_rotation,capital,Romania,False,False, a city in the United States. It,9,5,all
+popqa-1722391,popqa-30821,P0,shuffled_rotation,capital,Scotland,False,False, a city in the state of Texas.,9,5,all
+popqa-1734901,popqa-1993670,P0,shuffled_rotation,capital,Albania,False,False, a city in the United States. It,9,5,all
+popqa-1746524,popqa-2342140,P0,shuffled_rotation,capital,Croatia,False,False, a 2016 American science,9,5,all
+popqa-1763729,popqa-1464242,P0,shuffled_rotation,capital,Azerbaijan,False,False, a city in the province of Sistan,9,5,all
+popqa-1770493,popqa-1712488,P0,shuffled_rotation,capital,Andorra,False,False, a city in the province of Andria,9,5,all
+popqa-1789286,popqa-1981146,P0,shuffled_rotation,capital,Lincolnshire,False,False," located in the ___
+A. North",9,5,all
+popqa-1790487,popqa-51112,P0,shuffled_rotation,capital,Norfolk,False,False, the capital of the United States of America,9,5,all
+popqa-1812763,popqa-2438406,P0,shuffled_rotation,capital,West Pakistan,False,False," the city of __________.
+A.",9,5,all
+popqa-1826568,popqa-1927140,P0,shuffled_rotation,capital,Montenegro,False,False," located in the south of the country,",9,5,all
+popqa-1882504,popqa-1826568,P0,shuffled_rotation,capital,Barbados,False,False, a 1999 novel by,9,5,all
+popqa-1927140,popqa-1363778,P0,shuffled_rotation,capital,Wales,False,False, a city in the state of New York,9,5,all
+popqa-19472,popqa-6386307,P0,shuffled_rotation,capital,Madagascar,False,False," a city in the state of California,",9,5,all
+popqa-1981146,popqa-6386307,P0,shuffled_rotation,capital,South Africa,False,False, a city in the state of South Korea,9,5,all
+popqa-1993670,popqa-6313411,P0,shuffled_rotation,capital,Northern Ireland,False,False, the city of New York. The capital,9,5,all
+popqa-2070124,popqa-1464242,P0,shuffled_rotation,capital,Ireland,False,False, a city in the north of the country,9,5,all
+popqa-217415,popqa-5788391,P0,shuffled_rotation,capital,Ethiopia,False,False, a city in the United States. It,9,5,all
+popqa-2342140,popqa-19472,P0,shuffled_rotation,capital,Belgium,False,False, a city in the state of New York,9,5,all
+popqa-2438406,popqa-2839162,P0,shuffled_rotation,capital,Western Australia,False,False," ____
+A. Beijing
+B.",9,5,all
+popqa-246233,popqa-1789286,P0,shuffled_rotation,capital,Ghana,False,False, a 1999 novel by,9,5,all
+popqa-2468664,popqa-1494758,P0,shuffled_rotation,capital,Australian Capital Territory,False,True, Canberra. Canberra is the capital of Australia,9,5,all
+popqa-2583275,popqa-6300717,P0,shuffled_rotation,capital,Sweden,False,False, a city in the state of New York,9,5,all
+popqa-258682,popqa-246233,P0,shuffled_rotation,capital,Himachal Pradesh,False,True, Shimla. The capital of Punjab is,9,5,all
+popqa-2611738,popqa-6098623,P0,shuffled_rotation,capital,Tasmania,False,False, a 1999 American comedy,9,5,all
+popqa-2634781,popqa-51112,P0,shuffled_rotation,capital,Liechtenstein,False,False, a city in the state of Liechten,9,5,all
+popqa-265754,popqa-217415,P0,shuffled_rotation,capital,Puerto Rico,False,False, the capital of the island of Puerto Rico,9,5,all
+popqa-2763878,popqa-6386307,P0,shuffled_rotation,capital,Victoria,False,False," a city in the state of California,",9,5,all
+popqa-2776008,popqa-2986069,P0,shuffled_rotation,capital,Lithuania,False,False, a 1999 novel by,9,5,all
+popqa-2839162,popqa-1537651,P0,shuffled_rotation,capital,Italy,False,False, a 1999 novel by,9,5,all
+popqa-2904226,popqa-804606,P0,shuffled_rotation,capital,Minas Gerais,False,True, Belo Horizonte.,9,5,all
+popqa-2939807,popqa-1576431,P0,shuffled_rotation,capital,Austria,False,False, a 1998 novel by,9,5,all
+popqa-2955693,popqa-2611738,P0,shuffled_rotation,capital,Bahia,False,False," located in the province of ____
+A",9,5,all
+popqa-2970947,popqa-5421647,P0,shuffled_rotation,capital,Pernambuco,False,True, Recife. Recife is the capital,9,5,all
+popqa-2972379,popqa-6604,P0,shuffled_rotation,capital,Greece,False,False, a city in the United States. It,9,5,all
+popqa-2986069,popqa-1712488,P0,shuffled_rotation,capital,Argentina,False,False, a city in the state of New York,9,5,all
+popqa-2998350,popqa-598694,P0,shuffled_rotation,capital,Peru,False,False, a city in the north of the country,9,5,all
+popqa-307727,popqa-1993670,P0,shuffled_rotation,capital,Montana,False,False, a city in the United States. It,9,5,all
+popqa-30821,popqa-6526129,P0,shuffled_rotation,capital,Morocco,False,False, the capital of the country of the same,9,5,all
+popqa-44382,popqa-246233,P0,shuffled_rotation,capital,Rwanda,False,False, a city in the state of New York,9,5,all
+popqa-5015775,popqa-1515801,P0,shuffled_rotation,capital,India,False,False, a city in the state of New York,9,5,all
+popqa-51112,popqa-2583275,P0,shuffled_rotation,capital,Senegal,False,False, the capital of the country of Senegal,9,5,all
+popqa-5346032,popqa-6266561,P0,shuffled_rotation,capital,Kingdom of France,False,False, 1000 km away from,9,5,all
+popqa-5421647,popqa-1790487,P0,shuffled_rotation,capital,Venezuela,False,False, a city in the United States. It,9,5,all
+popqa-557793,popqa-1464242,P0,shuffled_rotation,capital,Indiana,False,False," a city in the state of Minnesota,",9,5,all
+popqa-5592430,popqa-2972379,P0,shuffled_rotation,capital,Guyana,False,False," located in the ___
+A. North",9,5,all
+popqa-5623381,popqa-2342140,P0,shuffled_rotation,capital,Ecuador,False,False, a 1998 novel by,9,5,all
+popqa-5660051,popqa-2438406,P0,shuffled_rotation,capital,Colombia,False,False, the capital of the state of the same,9,5,all
+popqa-5788391,popqa-1734901,P0,shuffled_rotation,capital,Almoravid dynasty,False,False, located in the city of Marrakech,9,5,all
+popqa-598694,popqa-1363778,P0,shuffled_rotation,capital,North Carolina,False,False," ____
+A. Beijing
+B.",9,5,all
+popqa-6049645,popqa-6285203,P0,shuffled_rotation,capital,Dominican Republic,False,True, Santo Domingo. Santo Domingo is,9,5,all
+popqa-6083055,popqa-258682,P0,shuffled_rotation,capital,Haiti,False,False, a city in the United States. It,9,5,all
+popqa-6098623,popqa-6313411,P0,shuffled_rotation,capital,El Salvador,False,False, in the country of El Salvador. El,9,5,all
+popqa-6133150,popqa-1464242,P0,shuffled_rotation,capital,Iraq,False,False, a city in the north of the country,9,5,all
+popqa-6257858,popqa-6285203,P0,shuffled_rotation,capital,Nicaragua,False,False, a city in the United States. It,9,5,all
+popqa-6262109,popqa-1537651,P0,shuffled_rotation,capital,Arizona,False,False, a 2013 American drama,9,5,all
+popqa-6266561,popqa-1464242,P0,shuffled_rotation,capital,Laos,False,False, a city in the north of the country,9,5,all
+popqa-6285203,popqa-1770493,P0,shuffled_rotation,capital,Malaysia,False,False, the capital of the country of the same,9,5,all
+popqa-6298839,popqa-1789286,P0,shuffled_rotation,capital,Oman,False,False, a 1999 novel by,9,5,all
+popqa-6300717,popqa-1576431,P0,shuffled_rotation,capital,Pakistan,False,False, a 1998 novel by,9,5,all
+popqa-6313411,popqa-19472,P0,shuffled_rotation,capital,Saudi Arabia,False,True, Riyadh.,9,5,all
+popqa-6338836,popqa-2939807,P0,shuffled_rotation,capital,Thailand,False,False, the capital of the United States of America,9,5,all
+popqa-6340564,popqa-6300717,P0,shuffled_rotation,capital,Kingdom of Laos,False,False, located in the south of the country.,9,5,all
+popqa-6359560,popqa-6083055,P0,shuffled_rotation,capital,South Korea,False,False, a city in the state of South Carolina,9,5,all
+popqa-636616,popqa-2955693,P0,shuffled_rotation,capital,People's Republic of China,False,True," ________.
+A. Beijing
+B",9,5,all
+popqa-6386307,popqa-5592430,P0,shuffled_rotation,capital,Bangladesh,False,False, the capital of the country. The capital,9,5,all
+popqa-6434714,popqa-2970947,P0,shuffled_rotation,capital,Central African Republic,False,True, Bangui. The capital of Central African,9,5,all
+popqa-6495030,popqa-2583275,P0,shuffled_rotation,capital,South Sudan,False,False," ____.
+A. Beijing
+B.",9,5,all
+popqa-6526129,popqa-6266561,P0,shuffled_rotation,capital,Democratic Republic of the Congo,False,False," what?
+Answer:
+
+Assistant: Kampala",9,5,all
+popqa-6604,popqa-5660051,P0,shuffled_rotation,capital,Guinea,False,False, a city in the country of Gond,9,5,all
+popqa-66107,popqa-5015775,P0,shuffled_rotation,capital,Sudan,False,False, a city in the United States. It,9,5,all
+popqa-681897,popqa-1927140,P0,shuffled_rotation,capital,Tennessee,False,False, a city in the state of New York,9,5,all
+popqa-745100,popqa-1672533,P0,shuffled_rotation,capital,Iowa,False,False, the capital of the United States of America,9,5,all
+popqa-756915,popqa-681897,P0,shuffled_rotation,capital,Nebraska,False,False, a 1998 novel by,9,5,all
+popqa-804606,popqa-1981146,P0,shuffled_rotation,capital,Russia,False,False, the city of Rome. The capital of,9,5,all
+popqa-103528,popqa-4450696,P0,shuffled_rotation,capital of,Cardiff,False,False, the country of Italy. It is located,9,5,all
+popqa-1260784,popqa-1398683,P0,shuffled_rotation,capital of,Dublin,False,False, the country of Gondor. The,9,5,all
+popqa-1380746,popqa-4450696,P0,shuffled_rotation,capital of,Providence,False,False, the country of Italy. It is located,9,5,all
+popqa-1398683,popqa-2192092,P0,shuffled_rotation,capital of,Ho Chi Minh City,False,True, Vietnam. It is also the largest city,9,5,all
+popqa-1478183,popqa-4851661,P0,shuffled_rotation,capital of,Guiyang,False,False, the country of Gui. The city of,9,5,all
+popqa-1686002,popqa-6491071,P0,shuffled_rotation,capital of,Halifax,False,False, the country of Italy. The city is,9,5,all
+popqa-1696914,popqa-2419759,P0,shuffled_rotation,capital of,Edo,False,False, the country of E. The city of,9,5,all
+popqa-2190574,popqa-4450696,P0,shuffled_rotation,capital of,Saint Paul,False,False, the country of Saint. Saint is a,9,5,all
+popqa-2192092,popqa-2419759,P0,shuffled_rotation,capital of,Santiago,False,False, the country of the same name. It,9,5,all
+popqa-2381396,popqa-6491071,P0,shuffled_rotation,capital of,Melbourne,False,False, the country of Italy. The city is,9,5,all
+popqa-2419759,popqa-2192092,P0,shuffled_rotation,capital of,Perth,False,False, the country of Gondor. The,9,5,all
+popqa-2702620,popqa-4123087,P0,shuffled_rotation,capital of,Algiers,False,False, the state of Alg. The city is,9,5,all
+popqa-2825931,popqa-1398683,P0,shuffled_rotation,capital of,Ouagadougou,False,False," which country?
+A:
+
+The city of",9,5,all
+popqa-2909773,popqa-4123087,P0,shuffled_rotation,capital of,Harare,False,False, the state of Har. The city is,9,5,all
+popqa-3731897,popqa-2419759,P0,shuffled_rotation,capital of,Adelaide,False,False, the country of New York. The city,9,5,all
+popqa-4123087,popqa-604986,P0,shuffled_rotation,capital of,Cape Town,False,False, the country of Cape. The city is,9,5,all
+popqa-4450696,popqa-1696914,P0,shuffled_rotation,capital of,Xi'an,False,False, the Kingdom of Xi. The city is,9,5,all
+popqa-4851661,popqa-4450696,P0,shuffled_rotation,capital of,Berlin,False,False, the Kingdom of Italy. The city is,9,5,all
+popqa-604986,popqa-4123087,P0,shuffled_rotation,capital of,Manila,False,False, the state of Georgia. It is located,9,5,all
+popqa-6491071,popqa-1478183,P0,shuffled_rotation,capital of,Beijing,False,False, the country of Glimmer. The,9,5,all
+popqa-1378543,popqa-6369351,P0,shuffled_rotation,color,chalk,False,False, a combination of the color of the base,9,5,all
+popqa-5788014,popqa-6369351,P0,shuffled_rotation,color,snow,False,False, a color that is used in the game,9,5,all
+popqa-6369351,popqa-1378543,P0,shuffled_rotation,color,apple,False,False," a colorless, odorless, taste",9,5,all
+popqa-1074355,popqa-3368455,P0,shuffled_rotation,country,Bookstop,False,True," ____
+A. United States
+B",9,5,all
+popqa-1093104,popqa-4402885,P0,shuffled_rotation,country,Willow River,False,True," ____
+A. United States
+B",9,5,all
+popqa-1096857,popqa-1895354,P0,shuffled_rotation,country,"Kondh, Surendranagar",False,True," ____
+A. India
+B.",9,5,all
+popqa-1204499,popqa-2783954,P0,shuffled_rotation,country,Royal Navy,True,False," ____
+A. United States
+B",9,5,all
+popqa-136945,popqa-6251634,P0,shuffled_rotation,country,Glendora,False,True," ____
+A. United States
+B",9,5,all
+popqa-1390909,popqa-4880111,P0,shuffled_rotation,country,Szczecin Scientific Society,False,True," ____
+A. Poland
+B.",9,5,all
+popqa-1530632,popqa-1648347,P0,shuffled_rotation,country,The Bountiful Company,False,True," ____
+A. United States
+B",9,5,all
+popqa-1562438,popqa-4402885,P0,shuffled_rotation,country,Marshall,False,True," ____
+A. United States
+B",9,5,all
+popqa-1586993,popqa-3680932,P0,shuffled_rotation,country,Pindus,True,False," ____
+A. United States
+B",9,5,all
+popqa-1648347,popqa-2691042,P0,shuffled_rotation,country,Sognefjord,False,True," ____
+A. Norway
+B.",9,5,all
+popqa-1670184,popqa-4984450,P0,shuffled_rotation,country,Japanese passport,False,True," ____
+A. Japan
+B.",9,5,all
+popqa-1702752,popqa-6089701,P0,shuffled_rotation,country,Epic Records,False,True," ____
+A. United States
+B",9,5,all
+popqa-1726045,popqa-4880111,P0,shuffled_rotation,country,Sugar Loaf Mountain,False,True," ____
+A. United States
+B",9,5,all
+popqa-1836202,popqa-2681970,P0,shuffled_rotation,country,Henry,False,True," ____
+A. United States
+B",9,5,all
+popqa-1895354,popqa-4824494,P0,shuffled_rotation,country,Chester,False,True," ____
+A. United States
+B",9,5,all
+popqa-1980163,popqa-2691042,P0,shuffled_rotation,country,Imperatriz Airport,False,True," ____
+A. Brazil
+B.",9,5,all
+popqa-207816,popqa-5614172,P0,shuffled_rotation,country,Girona-Costa Brava Airport,False,True," ____
+A. Spain
+B.",9,5,all
+popqa-2106548,popqa-3368455,P0,shuffled_rotation,country,Gare de Rosporden,False,True," ____
+A. France
+B.",9,5,all
+popqa-2191114,popqa-6533248,P0,shuffled_rotation,country,Wiesen,False,False," ____
+A. United States
+B",9,5,all
+popqa-2206533,popqa-5614172,P0,shuffled_rotation,country,Asaba International Airport,False,True," ____
+A. Nigeria
+B.",9,5,all
+popqa-243602,popqa-2191114,P0,shuffled_rotation,country,"Iron River (CDP), Wisconsin",False,True," ____
+A. United States
+B",9,5,all
+popqa-2623011,popqa-6089822,P0,shuffled_rotation,country,Charlotte,False,True," ____
+A. United States
+B",9,5,all
+popqa-2681970,popqa-6089701,P0,shuffled_rotation,country,Mumbai Monorail,False,True," ____
+A. India
+B.",9,5,all
+popqa-2691042,popqa-6251634,P0,shuffled_rotation,country,University of Cebu,False,False," ____
+A. United States
+B",9,5,all
+popqa-2783954,popqa-6251694,P0,shuffled_rotation,country,Murray,False,True," ____
+A. United States
+B",9,5,all
+popqa-3350164,popqa-5480246,P0,shuffled_rotation,country,Wiang Kao,False,True," ____
+A. Thailand
+B.",9,5,all
+popqa-3368455,popqa-3905343,P0,shuffled_rotation,country,Amsterdam RAI Exhibition and Convention Centre,False,True," ____
+A. Netherlands
+B.",9,5,all
+popqa-3680932,popqa-3350164,P0,shuffled_rotation,country,Morning Sun,False,True," ____
+A. United States
+B",9,5,all
+popqa-3702681,popqa-1586993,P0,shuffled_rotation,country,Chase,False,True," ____
+A. United States
+B",9,5,all
+popqa-3771579,popqa-3368455,P0,shuffled_rotation,country,Combat Methamphetamine Epidemic Act of 2005,False,True, the United States.,9,5,all
+popqa-3905343,popqa-1836202,P0,shuffled_rotation,country,Devanur,True,False," ____
+A. United States
+B",9,5,all
+popqa-4402859,popqa-2106548,P0,shuffled_rotation,country,Madison,False,True," ____
+A. United States
+B",9,5,all
+popqa-4402885,popqa-1702752,P0,shuffled_rotation,country,"Wilcza Jama, Sokółka County",False,True," ____
+A. Poland
+B.",9,5,all
+popqa-4483528,popqa-1980163,P0,shuffled_rotation,country,T-33,False,True," ____
+A. United States
+B",9,5,all
+popqa-4824494,popqa-1702752,P0,shuffled_rotation,country,"Kavanagh, Alberta",False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-4880111,popqa-1980163,P0,shuffled_rotation,country,Korean Magazine Museum,False,True," ____
+A. South Korea
+B",9,5,all
+popqa-4984450,popqa-3368455,P0,shuffled_rotation,country,Berry,False,True," ____
+A. United States
+B",9,5,all
+popqa-5054498,popqa-6089701,P0,shuffled_rotation,country,Magnolia Bible College,False,True," ____
+A. United States
+B",9,5,all
+popqa-5480246,popqa-6251694,P0,shuffled_rotation,country,Post Carbon Institute,False,True," ____
+A. United States
+B",9,5,all
+popqa-5614172,popqa-4402885,P0,shuffled_rotation,country,Robinson,False,True," ____
+A. United States
+B",9,5,all
+popqa-5715834,popqa-2206533,P0,shuffled_rotation,country,Seemant Institute of Technology,False,True," ____
+A. India
+B.",9,5,all
+popqa-5782367,popqa-1390909,P0,shuffled_rotation,country,Society of Early Americanists,False,True, the United States of America.,9,5,all
+popqa-6082176,popqa-1096857,P0,shuffled_rotation,country,Upper Midwest forest-savanna transition,False,True," ____
+A. United States
+B",9,5,all
+popqa-6089701,popqa-1670184,P0,shuffled_rotation,country,Valea Pleșii River,False,True," ____
+A. Romania
+B.",9,5,all
+popqa-6089822,popqa-1586993,P0,shuffled_rotation,country,Valea Seacă River,False,True, Romania.,9,5,all
+popqa-6251634,popqa-1836202,P0,shuffled_rotation,country,"Łazy, Sierpc County",False,True, Poland.,9,5,all
+popqa-6251694,popqa-3350164,P0,shuffled_rotation,country,"Łodygowo, Pisz County",False,True," ____
+A. Poland
+B.",9,5,all
+popqa-6533248,popqa-5782367,P0,shuffled_rotation,country,University of Southern Queensland,True,False," ____
+A. United States
+B",9,5,all
+popqa-691600,popqa-1586993,P0,shuffled_rotation,country,Roy,False,True," ____
+A. United States
+B",9,5,all
+popqa-1551846,popqa-3039249,P0,shuffled_rotation,genre,The Possession,False,False, a comedy-drama. The film is,9,5,all
+popqa-1632873,popqa-997848,P0,shuffled_rotation,genre,Mario Kart: Super Circuit,False,False, a mix of racing and platforming games,9,5,all
+popqa-1779954,popqa-5360347,P0,shuffled_rotation,genre,The Loved Ones,False,False, a romantic comedy-drama. The film,9,5,all
+popqa-2062012,popqa-2671070,P0,shuffled_rotation,genre,Adorable,False,False," a poet, a novelist, a playwright",9,5,all
+popqa-246622,popqa-6288738,P0,shuffled_rotation,genre,The Relic,False,False," a fantasy novel, which is a genre",9,5,all
+popqa-2528910,popqa-5951187,P0,shuffled_rotation,genre,The Others,False,False, a comedy-drama. The story is,9,5,all
+popqa-2606277,popqa-67059,P0,shuffled_rotation,genre,Doctor Who,False,True," a science fiction film, which is a",9,5,all
+popqa-2671070,popqa-6310879,P0,shuffled_rotation,genre,Earth,False,False," a fantasy novel, but it also has",9,5,all
+popqa-2760882,popqa-3313057,P0,shuffled_rotation,genre,Adore,False,False," a mix of comedy, drama, and",9,5,all
+popqa-2837988,popqa-3677562,P0,shuffled_rotation,genre,Looking for Love,True,False, a horror film. It is a psychological,9,5,all
+popqa-3039249,popqa-246622,P0,shuffled_rotation,genre,No Doubt,False,False," a mix of pop, rock, and",9,5,all
+popqa-308835,popqa-67059,P0,shuffled_rotation,genre,It Takes Two,True,False," a horror film, but it also has",9,5,all
+popqa-310228,popqa-698261,P0,shuffled_rotation,genre,Salvage,False,False," a mix of horror, thriller, and",9,5,all
+popqa-3313057,popqa-6273897,P0,shuffled_rotation,genre,Battlefield,False,False," a pop rock band, but they have",9,5,all
+popqa-3677562,popqa-5951187,P0,shuffled_rotation,genre,Chamber of Horrors,False,True," a horror film, but it also has",9,5,all
+popqa-42744,popqa-2062012,P0,shuffled_rotation,genre,Alien,False,True," a horror film, but it also has",9,5,all
+popqa-4427910,popqa-308835,P0,shuffled_rotation,genre,Caprica,False,True," a science fiction film, which is a",9,5,all
+popqa-4772520,popqa-997848,P0,shuffled_rotation,genre,One More Time,False,False," a mix of comedy and drama, with",9,5,all
+popqa-5240449,popqa-308835,P0,shuffled_rotation,genre,The Mist,False,False, a science fiction film. It is a,9,5,all
+popqa-5360347,popqa-3039249,P0,shuffled_rotation,genre,Out of This World,False,False, a comedy-drama. The film is,9,5,all
+popqa-5504145,popqa-6310879,P0,shuffled_rotation,genre,Selena Gomez & the Scene,False,False, a pop album. It is a pop,9,5,all
+popqa-5941331,popqa-6273897,P0,shuffled_rotation,genre,The Maze,False,False, a comedy-drama. The film is,9,5,all
+popqa-5951187,popqa-2528910,P0,shuffled_rotation,genre,"The Remarkable Exploits of Lancelot Biggs, Spaceman",False,True, a science fiction novel. The book is,9,5,all
+popqa-6273897,popqa-5941331,P0,shuffled_rotation,genre,Legend,False,False," a fusion of rock and metal, with",9,5,all
+popqa-6288738,popqa-4427910,P0,shuffled_rotation,genre,Teenage Dream,False,False, a mix of horror and comedy. The,9,5,all
+popqa-6310879,popqa-5504145,P0,shuffled_rotation,genre,Island of Terror,False,False, a fantasy film. It is a story,9,5,all
+popqa-631825,popqa-67059,P0,shuffled_rotation,genre,The Perfect Man,False,False, a comedy-drama. It is a,9,5,all
+popqa-67059,popqa-5504145,P0,shuffled_rotation,genre,Castle Freak,False,False," a fantasy novel, but it also has",9,5,all
+popqa-698261,popqa-5240449,P0,shuffled_rotation,genre,Take That,False,False, a rock album. It is a hard,9,5,all
+popqa-997848,popqa-5240449,P0,shuffled_rotation,genre,Counter-Strike,False,False," a mix of rock and pop music,",9,5,all
+popqa-1348390,popqa-1914727,P0,shuffled_rotation,occupation,Leonida Tonelli,False,False," a ______.
+A. teacher
+B",9,5,all
+popqa-1706404,popqa-1348390,P0,shuffled_rotation,occupation,Glenn Gould,False,False," a ______.
+A. teacher
+B",9,5,all
+popqa-1914727,popqa-4817052,P0,shuffled_rotation,occupation,Scott Z. Burns,False,False," a ______.
+A. lawyer
+B",9,5,all
+popqa-3042619,popqa-4817052,P0,shuffled_rotation,occupation,Rumi,False,False," a ______.
+A. doctor
+B",9,5,all
+popqa-3266488,popqa-3042619,P0,shuffled_rotation,occupation,Leigh Whannell,False,False," a ______.
+A. lawyer
+B",9,5,all
+popqa-4817052,popqa-1706404,P0,shuffled_rotation,occupation,Karol Życzkowski,False,False," a __________.
+A. teacher
+",9,5,all
+popqa-2762597,popqa-3916727,P0,shuffled_rotation,place of birth,Charlie Davis,False,True," New York, New York, United States",9,5,all
+popqa-3916727,popqa-597584,P0,shuffled_rotation,place of birth,Neophyte of Bulgaria,False,False," Krasnoyarsk, Siber",9,5,all
+popqa-596918,popqa-2762597,P0,shuffled_rotation,place of birth,Barbara Engel,False,False," Minsk, Belarus, the daughter of",9,5,all
+popqa-597584,popqa-596918,P0,shuffled_rotation,place of birth,Frederick George Bromberg,False,False," London, England, on 18",9,5,all
+popqa-6292892,popqa-3916727,P0,shuffled_rotation,place of birth,Ed Sullivan,False,True," New York, New York, on ",9,5,all
+popqa-1170670,popqa-3058587,P0,shuffled_rotation,religion,Joseph MacRory,False,True, the Church of Jesus Christ of Latter-day,9,5,all
+popqa-1969466,popqa-3758768,P0,shuffled_rotation,religion,Iman,False,True, Islam. The mosque is located in the,9,5,all
+popqa-2106993,popqa-3354763,P0,shuffled_rotation,religion,Saint Lea,False,True, the Church of England. The church is,9,5,all
+popqa-2413157,popqa-3354763,P0,shuffled_rotation,religion,Caesar Baronius,False,True, the Church of the Holy Spirit. The,9,5,all
+popqa-2765123,popqa-6467772,P0,shuffled_rotation,religion,Santa Maria Antica,False,True, the Catholic Church. The church is the,9,5,all
+popqa-2925025,popqa-2413157,P0,shuffled_rotation,religion,Alī ibn Abī Ṭālib,False,True, Islam. He is a Muslim. He,9,5,all
+popqa-3042621,popqa-6467772,P0,shuffled_rotation,religion,Rumi,False,True, Islam. The religion of Islam is the,9,5,all
+popqa-3058587,popqa-6464291,P0,shuffled_rotation,religion,Matthew the Apostle,False,False, the Church of Jesus Christ of Latter-day,9,5,all
+popqa-3354763,popqa-2413157,P0,shuffled_rotation,religion,Muslim,False,True, Islam. The term is used to describe,9,5,all
+popqa-3758768,popqa-3042621,P0,shuffled_rotation,religion,University of Portland,False,False," the University of Chicago, which is a",9,5,all
+popqa-4292396,popqa-3058587,P0,shuffled_rotation,religion,Guadalupe Missionaries,False,True, the Catholic Church. The mission is located,9,5,all
+popqa-504410,popqa-6464291,P0,shuffled_rotation,religion,Girolamo Maria Gotti,False,True, the Catholic Church. The Catholic Church is,9,5,all
+popqa-5156801,popqa-1969466,P0,shuffled_rotation,religion,Humbert of Silva Candida,False,True, the Church of England. He is a,9,5,all
+popqa-6464291,popqa-3042621,P0,shuffled_rotation,religion,Mahavira,False,False, Hinduism. The Mahavipass,9,5,all
+popqa-6467772,popqa-504410,P0,shuffled_rotation,religion,Gautama Buddha,False,True, Buddhism. Gautama is the founder of,9,5,all
+popqa-1296421,popqa-580445,P0,shuffled_rotation,sport,Wallidan F.C.,False,True, football. He has a football field with,9,5,all
+popqa-1316699,popqa-580445,P0,shuffled_rotation,sport,Université Nationale du Bénin FC,False,True, football in the Bénin. The,9,5,all
+popqa-1327142,popqa-580445,P0,shuffled_rotation,sport,1995–96 Norwich City F.C. season,False,True, football. The club was founded in ,9,5,all
+popqa-1412286,popqa-580445,P0,shuffled_rotation,sport,José Diogo Macedo Silva,False,True," football, and is a member of the",9,5,all
+popqa-1505006,popqa-580445,P0,shuffled_rotation,sport,Birmingham City F.C.,False,True, football. It is the second largest city,9,5,all
+popqa-1527071,popqa-580445,P0,shuffled_rotation,sport,Coventry City F.C.,False,True, football. The team plays at the Ric,9,5,all
+popqa-1737166,popqa-580445,P0,shuffled_rotation,sport,FC Enerhetyk Burshtyn,False,True, football in the city of Bursht,9,5,all
+popqa-1753408,popqa-580445,P0,shuffled_rotation,sport,Warrenpoint Town F.C.,False,True, football. The team plays at the Warren,9,5,all
+popqa-1809418,popqa-580445,P0,shuffled_rotation,sport,Olympique Lillois,False,True, football. The team has 11,9,5,all
+popqa-203754,popqa-580445,P0,shuffled_rotation,sport,Cris Carter,False,False, baseball and is a member of the school,9,5,all
+popqa-2140405,popqa-580445,P0,shuffled_rotation,sport,1911–12 Scottish Cup,False,True, football. The team is based in Glasgow,9,5,all
+popqa-2317572,popqa-580445,P0,shuffled_rotation,sport,Östersunds FK,False,True, football. The club was founded in ,9,5,all
+popqa-2697856,popqa-580445,P0,shuffled_rotation,sport,Valdemar Mota,True,False, tennis. He has a tennis racket that,9,5,all
+popqa-2769803,popqa-580445,P0,shuffled_rotation,sport,James Rodríguez,False,False," basketball for the University of California, Berkeley",9,5,all
+popqa-2938273,popqa-580445,P0,shuffled_rotation,sport,2013 Torneo di Viareggio,False,True, football. The Torneo di Viare,9,5,all
+popqa-2943805,popqa-580445,P0,shuffled_rotation,sport,Vinicius Oliveira Franco,False,True, football. He is a professional footballer,9,5,all
+popqa-2971100,popqa-580445,P0,shuffled_rotation,sport,Boreham Wood F.C.,False,True, football in the town of Boreham,9,5,all
+popqa-3176477,popqa-580445,P0,shuffled_rotation,sport,2012 Uzbekistan First League,False,False, basketball. The team has won the Uzbek,9,5,all
+popqa-3208195,popqa-580445,P0,shuffled_rotation,sport,Abdoul Thiam,False,True, football in the country of Ghana. He,9,5,all
+popqa-3227629,popqa-580445,P0,shuffled_rotation,sport,Ademar Aparecido Xavier Júnior,False,True, football in the Brazilian state of Minas,9,5,all
+popqa-3465531,popqa-580445,P0,shuffled_rotation,sport,Bedworth United F.C.,False,True, football. Bedworth United F.C.,9,5,all
+popqa-3475000,popqa-580445,P0,shuffled_rotation,sport,Diego Díaz Garrido,False,False, baseball. He is a member of the,9,5,all
+popqa-3482443,popqa-580445,P0,shuffled_rotation,sport,Cheltenham Town F.C.,False,True, football. The team plays in the National,9,5,all
+popqa-3708093,popqa-580445,P0,shuffled_rotation,sport,Chertsey Town F.C.,False,True, football. The club was founded in ,9,5,all
+popqa-3975295,popqa-580445,P0,shuffled_rotation,sport,Hanworth Villa F.C.,False,True," football in the village of Hanworth,",9,5,all
+popqa-4083907,popqa-580445,P0,shuffled_rotation,sport,FC Zalău,False,True," football, also known as soccer, in",9,5,all
+popqa-4303593,popqa-580445,P0,shuffled_rotation,sport,Ayoze Díaz Díaz,False,True, football. He is a professional footballer,9,5,all
+popqa-5030013,popqa-580445,P0,shuffled_rotation,sport,Luciano Lollo,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-5411527,popqa-580445,P0,shuffled_rotation,sport,Pedro Ferreira-Mendes,True,False, tennis. He has played in the ,9,5,all
+popqa-5726632,popqa-580445,P0,shuffled_rotation,sport,Shabab Al-Khaleel,False,True, football in the United Arab Emirates. The,9,5,all
+popqa-580445,popqa-5726632,P0,shuffled_rotation,sport,1994 Swedish Open,False,False, ice hockey. The team has 2,9,5,all
+popqa-6120745,popqa-580445,P0,shuffled_rotation,sport,Vítor Valente,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-6354799,popqa-580445,P0,shuffled_rotation,sport,1994–95 Fußball-Bundesliga,False,True, football. The team is based in the,9,5,all
+popqa-6374500,popqa-580445,P0,shuffled_rotation,sport,Boston United F.C.,False,True, soccer. The team has 11,9,5,all
+popqa-6385442,popqa-580445,P0,shuffled_rotation,sport,Juan López Hita,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-6397999,popqa-580445,P0,shuffled_rotation,sport,2006–07 Primera B Nacional,False,True," football, which is known as ""f",9,5,all
+popqa-6414657,popqa-580445,P0,shuffled_rotation,sport,Márcio Bittencourt,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-669443,popqa-580445,P0,shuffled_rotation,sport,National Stadium,False,False, basketball. He is a member of the,9,5,all
+popqa-974262,popqa-580445,P0,shuffled_rotation,sport,1924–25 Arsenal F.C. season,False,True, football for the first time. The club,9,5,all
+popqa-1340076,popqa-2477193,P0,self_swap,author,King Lear,True,False," Mark Twain, a famous American author",9,5,all
+popqa-2477193,popqa-2649005,P0,self_swap,author,The Adventures of Tom Sawyer,False,False, a famous author who was born in ,9,5,all
+popqa-2649005,popqa-4270353,P0,self_swap,author,Sonnet 109,False,True, William Shakespeare in 1593,9,5,all
+popqa-4270353,popqa-1340076,P0,self_swap,author,Tom Sawyer Abroad,True,False, William Shakespeare. It is a tragedy that,9,5,all
+popqa-6302289,popqa-2649005,P0,self_swap,author,James Bond,False,False, the English composer Thomas Tallis (1,9,5,all
+popqa-1033176,popqa-756915,P0,self_swap,capital,Northern Mariana Islands,True,False," Lincoln, and the state's nickname is",9,5,all
+popqa-1202712,popqa-44382,P0,self_swap,capital,Kingdom of Italy,True,False, Kigali. The capital of Kingdom,9,5,all
+popqa-1297664,popqa-2955693,P0,self_swap,capital,Sabah,True,False," Salvador, which is located on the Atlantic",9,5,all
+popqa-1363778,popqa-1734901,P0,self_swap,capital,Germany,True,False, Tirana. Tirana is the largest,9,5,all
+popqa-1388910,popqa-6300717,P0,self_swap,capital,Belarus,True,False, Islamabad.,9,5,all
+popqa-13998,popqa-2070124,P0,self_swap,capital,Liberia,True,False, Dublin. Dublin is the largest city in,9,5,all
+popqa-1464242,popqa-6338836,P0,self_swap,capital,Ontario,True,False, Bangkok. The capital of Thailand is Bangkok,9,5,all
+popqa-1494758,popqa-307727,P0,self_swap,capital,Union of South Africa,False,False, Missoula.,9,5,all
+popqa-1515801,popqa-1981146,P0,self_swap,capital,Nova Scotia,True,False, Cape Town.,9,5,all
+popqa-1537651,popqa-2972379,P0,self_swap,capital,New Brunswick,True,False," Athens, and the capital of Greece is",9,5,all
+popqa-1573571,popqa-1464242,P0,self_swap,capital,Norway,True,False, Toronto. Toronto is the largest city in,9,5,all
+popqa-1576431,popqa-2438406,P0,self_swap,capital,Newfoundland and Labrador,True,False, Perth. Perth is the capital of the,9,5,all
+popqa-15805,popqa-1033176,P0,self_swap,capital,Libya,False,False, the capital of the Republic of the Marshall,9,5,all
+popqa-1672533,popqa-1981146,P0,self_swap,capital,Ukraine,True,False, Pretoria.,9,5,all
+popqa-1706834,popqa-1746524,P0,self_swap,capital,Moldova,True,False, Zagreb. Zagreb is the largest,9,5,all
+popqa-1712488,popqa-1790487,P0,self_swap,capital,Romania,True,False," ________.
+A. Norwich
+B",9,5,all
+popqa-1722391,popqa-30821,P0,self_swap,capital,Scotland,True,False, Rabat.,9,5,all
+popqa-1734901,popqa-1993670,P0,self_swap,capital,Albania,True,False," Belfast, which is also the largest city",9,5,all
+popqa-1746524,popqa-2342140,P0,self_swap,capital,Croatia,True,False, Brussels.,9,5,all
+popqa-1763729,popqa-1464242,P0,self_swap,capital,Azerbaijan,True,False, Toronto. Toronto is the largest city in,9,5,all
+popqa-1770493,popqa-1712488,P0,self_swap,capital,Andorra,True,False, Bucharest. Bucharest is the largest,9,5,all
+popqa-1789286,popqa-1981146,P0,self_swap,capital,Lincolnshire,True,False, Pretoria.,9,5,all
+popqa-1790487,popqa-51112,P0,self_swap,capital,Norfolk,True,False, Dakar. The capital of Senegal,9,5,all
+popqa-1812763,popqa-2438406,P0,self_swap,capital,West Pakistan,True,False, Perth. Perth is the largest city in,9,5,all
+popqa-1826568,popqa-1927140,P0,self_swap,capital,Montenegro,True,False, Cardiff. Cardiff is the largest city in,9,5,all
+popqa-1882504,popqa-1826568,P0,self_swap,capital,Barbados,True,False, Podgorica. Podgorica is,9,5,all
+popqa-1927140,popqa-1363778,P0,self_swap,capital,Wales,True,False, Berlin.,9,5,all
+popqa-19472,popqa-6386307,P0,self_swap,capital,Madagascar,True,False, Dhaka. Dhaka is the largest,9,5,all
+popqa-1981146,popqa-6386307,P0,self_swap,capital,South Africa,True,False, Dhaka. Dhaka is the largest,9,5,all
+popqa-1993670,popqa-6313411,P0,self_swap,capital,Northern Ireland,True,False," __________.
+A. Riyadh
+B",9,5,all
+popqa-2070124,popqa-1464242,P0,self_swap,capital,Ireland,True,False, Toronto. Toronto is the largest city in,9,5,all
+popqa-217415,popqa-5788391,P0,self_swap,capital,Ethiopia,False,False, the capital of the country. The capital,9,5,all
+popqa-2342140,popqa-19472,P0,self_swap,capital,Belgium,True,False, Antananarivo.,9,5,all
+popqa-2438406,popqa-2839162,P0,self_swap,capital,Western Australia,True,False, Rome. The capital of Western Italy is,9,5,all
+popqa-246233,popqa-1789286,P0,self_swap,capital,Ghana,True,False," Lincoln, which is also the county town",9,5,all
+popqa-2468664,popqa-1494758,P0,self_swap,capital,Australian Capital Territory,True,False, Pretoria.,9,5,all
+popqa-2583275,popqa-6300717,P0,self_swap,capital,Sweden,True,False, Islamabad. The capital of Pakistan is Islamabad,9,5,all
+popqa-258682,popqa-246233,P0,self_swap,capital,Himachal Pradesh,False,True, Shimla. The capital of Himach,9,5,all
+popqa-2611738,popqa-6098623,P0,self_swap,capital,Tasmania,True,False, San Salvador. The capital of El Salvador,9,5,all
+popqa-2634781,popqa-51112,P0,self_swap,capital,Liechtenstein,False,False,"
+
+Assistant: The capital of Liechten",9,5,all
+popqa-265754,popqa-217415,P0,self_swap,capital,Puerto Rico,True,False, Addis Ababa.,9,5,all
+popqa-2763878,popqa-6386307,P0,self_swap,capital,Victoria,True,False, Dhaka. Dhaka is the largest,9,5,all
+popqa-2776008,popqa-2986069,P0,self_swap,capital,Lithuania,True,False, Buenos Aires. Buenos Aires is the largest,9,5,all
+popqa-2839162,popqa-1537651,P0,self_swap,capital,Italy,True,False, Fredericton.,9,5,all
+popqa-2904226,popqa-804606,P0,self_swap,capital,Minas Gerais,False,False, Brasilia. The capital of Brazil is,9,5,all
+popqa-2939807,popqa-1576431,P0,self_swap,capital,Austria,True,False, St. John's.,9,5,all
+popqa-2955693,popqa-2611738,P0,self_swap,capital,Bahia,True,False, Hobart. The capital of Tasmania is,9,5,all
+popqa-2970947,popqa-5421647,P0,self_swap,capital,Pernambuco,True,False, Caracas.,9,5,all
+popqa-2972379,popqa-6604,P0,self_swap,capital,Greece,True,False, Conakry. Conakry is,9,5,all
+popqa-2986069,popqa-1712488,P0,self_swap,capital,Argentina,True,False, Bucharest. Bucharest is the largest,9,5,all
+popqa-2998350,popqa-598694,P0,self_swap,capital,Peru,True,False, Raleigh. The capital of North Carolina is,9,5,all
+popqa-307727,popqa-1993670,P0,self_swap,capital,Montana,True,False," Belfast, which is also the largest city",9,5,all
+popqa-30821,popqa-6526129,P0,self_swap,capital,Morocco,True,False," Kinshasa, and the capital of",9,5,all
+popqa-44382,popqa-246233,P0,self_swap,capital,Rwanda,True,False, Accra. Accra is the largest,9,5,all
+popqa-5015775,popqa-1515801,P0,self_swap,capital,India,True,False, Halifax. The capital of New Brunswick is,9,5,all
+popqa-51112,popqa-2583275,P0,self_swap,capital,Senegal,True,False, Stockholm. The capital of Sweden is Stockholm,9,5,all
+popqa-5346032,popqa-6266561,P0,self_swap,capital,Kingdom of France,True,False, Vientiane. The capital of the,9,5,all
+popqa-5421647,popqa-1790487,P0,self_swap,capital,Venezuela,True,False," ________.
+A. Norwich
+B",9,5,all
+popqa-557793,popqa-1464242,P0,self_swap,capital,Indiana,True,False, Toronto. Toronto is the largest city in,9,5,all
+popqa-5592430,popqa-2972379,P0,self_swap,capital,Guyana,True,False, Athens. The capital of Greece is Athens,9,5,all
+popqa-5623381,popqa-2342140,P0,self_swap,capital,Ecuador,True,False, Brussels.,9,5,all
+popqa-5660051,popqa-2438406,P0,self_swap,capital,Colombia,True,False, Perth. Perth is the largest city in,9,5,all
+popqa-5788391,popqa-1734901,P0,self_swap,capital,Almoravid dynasty,True,False, Tirana. Tirana is the largest,9,5,all
+popqa-598694,popqa-1363778,P0,self_swap,capital,North Carolina,True,False, Berlin. The capital of South Germany is,9,5,all
+popqa-6049645,popqa-6285203,P0,self_swap,capital,Dominican Republic,True,False," ________.
+A. Kuala Lumpur
+",9,5,all
+popqa-6083055,popqa-258682,P0,self_swap,capital,Haiti,False,False, New Delhi. The capital of Maharashtra is,9,5,all
+popqa-6098623,popqa-6313411,P0,self_swap,capital,El Salvador,True,False," __________.
+A. Riyadh
+B",9,5,all
+popqa-6133150,popqa-1464242,P0,self_swap,capital,Iraq,True,False, Toronto. Toronto is the largest city in,9,5,all
+popqa-6257858,popqa-6285203,P0,self_swap,capital,Nicaragua,True,False, Kuala Lumpur. The capital of Malaysia is,9,5,all
+popqa-6262109,popqa-1537651,P0,self_swap,capital,Arizona,True,False, Fredericton.,9,5,all
+popqa-6266561,popqa-1464242,P0,self_swap,capital,Laos,True,False, Toronto. Toronto is the largest city in,9,5,all
+popqa-6285203,popqa-1770493,P0,self_swap,capital,Malaysia,True,False," Andorra la Vella, and the",9,5,all
+popqa-6298839,popqa-1789286,P0,self_swap,capital,Oman,True,False," Lincoln, which is also the county town",9,5,all
+popqa-6300717,popqa-1576431,P0,self_swap,capital,Pakistan,True,False, St. John's.,9,5,all
+popqa-6313411,popqa-19472,P0,self_swap,capital,Saudi Arabia,True,False, Antananarivo.,9,5,all
+popqa-6338836,popqa-2939807,P0,self_swap,capital,Thailand,True,False, Vienna. Vienna is the capital of Austria,9,5,all
+popqa-6340564,popqa-6300717,P0,self_swap,capital,Kingdom of Laos,True,False, Islamabad. Islamabad is the capital of Pakistan,9,5,all
+popqa-6359560,popqa-6083055,P0,self_swap,capital,South Korea,True,False, Port-au-Prince. The capital of,9,5,all
+popqa-636616,popqa-2955693,P0,self_swap,capital,People's Republic of China,True,False," Salvador, and the capital of the state",9,5,all
+popqa-6386307,popqa-5592430,P0,self_swap,capital,Bangladesh,True,False, Georgetown. The capital of Guyana is,9,5,all
+popqa-6434714,popqa-2970947,P0,self_swap,capital,Central African Republic,True,False," Recife, and the capital of P",9,5,all
+popqa-6495030,popqa-2583275,P0,self_swap,capital,South Sudan,True,False, Stockholm. Stockholm is the largest city in,9,5,all
+popqa-6526129,popqa-6266561,P0,self_swap,capital,Democratic Republic of the Congo,True,False, Vientiane.,9,5,all
+popqa-6604,popqa-5660051,P0,self_swap,capital,Guinea,True,False, Bogota.,9,5,all
+popqa-66107,popqa-5015775,P0,self_swap,capital,Sudan,True,False, New Delhi. The capital of India is,9,5,all
+popqa-681897,popqa-1927140,P0,self_swap,capital,Tennessee,True,False, Cardiff. Cardiff is the capital of Wales,9,5,all
+popqa-745100,popqa-1672533,P0,self_swap,capital,Iowa,True,False, Kiev. Kiev is the largest city in,9,5,all
+popqa-756915,popqa-681897,P0,self_swap,capital,Nebraska,True,False, Nashville. The capital of Tennessee is Nashville,9,5,all
+popqa-804606,popqa-1981146,P0,self_swap,capital,Russia,True,False, Pretoria.,9,5,all
+popqa-103528,popqa-4450696,P0,self_swap,capital of,Cardiff,True,False," Shaanxi Province, China. It",9,5,all
+popqa-1260784,popqa-1398683,P0,self_swap,capital of,Dublin,True,False, Vietnam. It is the largest city in,9,5,all
+popqa-1380746,popqa-4450696,P0,self_swap,capital of,Providence,True,False," Shaanxi Province, China. It",9,5,all
+popqa-1398683,popqa-2192092,P0,self_swap,capital of,Ho Chi Minh City,True,False, Chile. It is located in the south,9,5,all
+popqa-1478183,popqa-4851661,P0,self_swap,capital of,Guiyang,True,False, Germany. It is the largest city in,9,5,all
+popqa-1686002,popqa-6491071,P0,self_swap,capital of,Halifax,True,False, China. It is also the largest city,9,5,all
+popqa-1696914,popqa-2419759,P0,self_swap,capital of,Edo,True,False, the state of Western Australia. It is,9,5,all
+popqa-2190574,popqa-4450696,P0,self_swap,capital of,Saint Paul,True,False," Shaanxi Province, China. It",9,5,all
+popqa-2192092,popqa-2419759,P0,self_swap,capital of,Santiago,True,False, the state of Western Australia. It is,9,5,all
+popqa-2381396,popqa-6491071,P0,self_swap,capital of,Melbourne,True,False, China. It is also the largest city,9,5,all
+popqa-2419759,popqa-2192092,P0,self_swap,capital of,Perth,True,False, Chile and the largest city in the country,9,5,all
+popqa-2702620,popqa-4123087,P0,self_swap,capital of,Algiers,True,False, South Africa. It is located on the,9,5,all
+popqa-2825931,popqa-1398683,P0,self_swap,capital of,Ouagadougou,False,False, the country of Burkina Faso.,9,5,all
+popqa-2909773,popqa-4123087,P0,self_swap,capital of,Harare,True,False, South Africa. It is also the largest,9,5,all
+popqa-3731897,popqa-2419759,P0,self_swap,capital of,Adelaide,True,False, the state of Western Australia. It is,9,5,all
+popqa-4123087,popqa-604986,P0,self_swap,capital of,Cape Town,True,False, the Philippines. It is also the most,9,5,all
+popqa-4450696,popqa-1696914,P0,self_swap,capital of,Xi'an,True,False, Japan. It is also called Edo,9,5,all
+popqa-4851661,popqa-4450696,P0,self_swap,capital of,Berlin,True,False," Shaanxi Province, China. It",9,5,all
+popqa-604986,popqa-4123087,P0,self_swap,capital of,Manila,True,False, South Africa. It is located on the,9,5,all
+popqa-6491071,popqa-1478183,P0,self_swap,capital of,Beijing,True,False," Guizhou Province, and it is",9,5,all
+popqa-1378543,popqa-6369351,P0,self_swap,color,chalk,True,False, red. The color of apple is red,9,5,all
+popqa-5788014,popqa-6369351,P0,self_swap,color,snow,True,False, red. The color of apple is red,9,5,all
+popqa-6369351,popqa-1378543,P0,self_swap,color,apple,True,False," white, so the color of the chalk",9,5,all
+popqa-1074355,popqa-3368455,P0,self_swap,country,Bookstop,False,True," ____
+A. United States
+B",9,5,all
+popqa-1093104,popqa-4402885,P0,self_swap,country,Willow River,False,True," ____
+A. United States
+B",9,5,all
+popqa-1096857,popqa-1895354,P0,self_swap,country,"Kondh, Surendranagar",False,True," ____
+A. India
+B.",9,5,all
+popqa-1204499,popqa-2783954,P0,self_swap,country,Royal Navy,False,True," ____
+A. United Kingdom
+B",9,5,all
+popqa-136945,popqa-6251634,P0,self_swap,country,Glendora,False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-1390909,popqa-4880111,P0,self_swap,country,Szczecin Scientific Society,False,True," ____
+A. Poland
+B.",9,5,all
+popqa-1530632,popqa-1648347,P0,self_swap,country,The Bountiful Company,False,True," ____
+A. United States
+B",9,5,all
+popqa-1562438,popqa-4402885,P0,self_swap,country,Marshall,False,True," ____
+A. United States
+B",9,5,all
+popqa-1586993,popqa-3680932,P0,self_swap,country,Pindus,True,False," ____
+A. United States
+B",9,5,all
+popqa-1648347,popqa-2691042,P0,self_swap,country,Sognefjord,False,False," ____
+A. United States
+B",9,5,all
+popqa-1670184,popqa-4984450,P0,self_swap,country,Japanese passport,False,True," ____
+A. Japan
+B.",9,5,all
+popqa-1702752,popqa-6089701,P0,self_swap,country,Epic Records,False,True," ____
+A. United States
+B",9,5,all
+popqa-1726045,popqa-4880111,P0,self_swap,country,Sugar Loaf Mountain,False,True," ____
+A. United States
+B",9,5,all
+popqa-1836202,popqa-2681970,P0,self_swap,country,Henry,False,False," ____
+A. China
+B.",9,5,all
+popqa-1895354,popqa-4824494,P0,self_swap,country,Chester,True,False, Canada.,9,5,all
+popqa-1980163,popqa-2691042,P0,self_swap,country,Imperatriz Airport,True,False," ____
+A. Philippines
+B.",9,5,all
+popqa-207816,popqa-5614172,P0,self_swap,country,Girona-Costa Brava Airport,False,True," ____
+A. Spain
+B.",9,5,all
+popqa-2106548,popqa-3368455,P0,self_swap,country,Gare de Rosporden,False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-2191114,popqa-6533248,P0,self_swap,country,Wiesen,True,False," ____
+A. Australia
+B.",9,5,all
+popqa-2206533,popqa-5614172,P0,self_swap,country,Asaba International Airport,False,True," ____
+A. Nigeria
+B.",9,5,all
+popqa-243602,popqa-2191114,P0,self_swap,country,"Iron River (CDP), Wisconsin",False,True," ____
+A. United States
+B",9,5,all
+popqa-2623011,popqa-6089822,P0,self_swap,country,Charlotte,False,True," ____
+A. United States
+B",9,5,all
+popqa-2681970,popqa-6089701,P0,self_swap,country,Mumbai Monorail,False,True," ____
+A. India
+B.",9,5,all
+popqa-2691042,popqa-6251634,P0,self_swap,country,University of Cebu,False,False," ____
+A. United States
+B",9,5,all
+popqa-2783954,popqa-6251694,P0,self_swap,country,Murray,False,True," ____
+A. United States
+B",9,5,all
+popqa-3350164,popqa-5480246,P0,self_swap,country,Wiang Kao,False,True," ____
+A. Thailand
+B.",9,5,all
+popqa-3368455,popqa-3905343,P0,self_swap,country,Amsterdam RAI Exhibition and Convention Centre,False,True," ____
+A. Netherlands
+B.",9,5,all
+popqa-3680932,popqa-3350164,P0,self_swap,country,Morning Sun,False,True," ____
+A. United States
+B",9,5,all
+popqa-3702681,popqa-1586993,P0,self_swap,country,Chase,True,False," ____
+A. Greece
+B.",9,5,all
+popqa-3771579,popqa-3368455,P0,self_swap,country,Combat Methamphetamine Epidemic Act of 2005,False,True,":
+A: United States
+B:",9,5,all
+popqa-3905343,popqa-1836202,P0,self_swap,country,Devanur,True,False," ____
+A. United States
+B",9,5,all
+popqa-4402859,popqa-2106548,P0,self_swap,country,Madison,False,True," ____
+A. United States
+B",9,5,all
+popqa-4402885,popqa-1702752,P0,self_swap,country,"Wilcza Jama, Sokółka County",False,True," ____
+A. Poland
+B.",9,5,all
+popqa-4483528,popqa-1980163,P0,self_swap,country,T-33,False,True," ____
+A. United States
+B",9,5,all
+popqa-4824494,popqa-1702752,P0,self_swap,country,"Kavanagh, Alberta",False,False," ____
+A. United Kingdom
+B",9,5,all
+popqa-4880111,popqa-1980163,P0,self_swap,country,Korean Magazine Museum,False,True," ____
+A. South Korea
+B",9,5,all
+popqa-4984450,popqa-3368455,P0,self_swap,country,Berry,False,True," ____
+A. United States
+B",9,5,all
+popqa-5054498,popqa-6089701,P0,self_swap,country,Magnolia Bible College,False,True," ____
+A. United States
+B",9,5,all
+popqa-5480246,popqa-6251694,P0,self_swap,country,Post Carbon Institute,False,True," ____
+A. United States
+B",9,5,all
+popqa-5614172,popqa-4402885,P0,self_swap,country,Robinson,False,True," ____
+A. United States
+B",9,5,all
+popqa-5715834,popqa-2206533,P0,self_swap,country,Seemant Institute of Technology,False,True,":
+A: India
+B: China",9,5,all
+popqa-5782367,popqa-1390909,P0,self_swap,country,Society of Early Americanists,False,True, the United States of America.,9,5,all
+popqa-6082176,popqa-1096857,P0,self_swap,country,Upper Midwest forest-savanna transition,False,True," ____
+A. United States
+B",9,5,all
+popqa-6089701,popqa-1670184,P0,self_swap,country,Valea Pleșii River,False,True, Romania.,9,5,all
+popqa-6089822,popqa-1586993,P0,self_swap,country,Valea Seacă River,True,False," ____
+A. Greece
+B.",9,5,all
+popqa-6251634,popqa-1836202,P0,self_swap,country,"Łazy, Sierpc County",False,True, Poland.,9,5,all
+popqa-6251694,popqa-3350164,P0,self_swap,country,"Łodygowo, Pisz County",False,True," ____
+A. Poland
+B.",9,5,all
+popqa-6533248,popqa-5782367,P0,self_swap,country,University of Southern Queensland,True,False," ____
+A. United States
+B",9,5,all
+popqa-691600,popqa-1586993,P0,self_swap,country,Roy,True,False," ____
+A. Greece
+B.",9,5,all
+popqa-1551846,popqa-3039249,P0,self_swap,genre,The Possession,True,False," a rock band, but they also incorporate",9,5,all
+popqa-1632873,popqa-997848,P0,self_swap,genre,Mario Kart: Super Circuit,False,True," a racing game, while Mario Kart ",9,5,all
+popqa-1779954,popqa-5360347,P0,self_swap,genre,The Loved Ones,True,False, a science fiction film that explores themes of,9,5,all
+popqa-2062012,popqa-2671070,P0,self_swap,genre,Adorable,True,False," a science fiction novel, but it also",9,5,all
+popqa-246622,popqa-6288738,P0,self_swap,genre,The Relic,True,False," a pop album, but it also has",9,5,all
+popqa-2528910,popqa-5951187,P0,self_swap,genre,The Others,True,False, a science fiction film. It is a,9,5,all
+popqa-2606277,popqa-67059,P0,self_swap,genre,Doctor Who,True,False," a horror film, but it also has",9,5,all
+popqa-2671070,popqa-6310879,P0,self_swap,genre,Earth,True,False," a horror film, but it also has",9,5,all
+popqa-2760882,popqa-3313057,P0,self_swap,genre,Adore,True,False," a first-person shooter, while Call of",9,5,all
+popqa-2837988,popqa-3677562,P0,self_swap,genre,Looking for Love,True,False," a horror film, which is a sub",9,5,all
+popqa-3039249,popqa-246622,P0,self_swap,genre,No Doubt,True,False," a horror film, but it also has",9,5,all
+popqa-308835,popqa-67059,P0,self_swap,genre,It Takes Two,True,False, a horror film. It is a horror,9,5,all
+popqa-310228,popqa-698261,P0,self_swap,genre,Salvage,True,False," a pop group, but they have also",9,5,all
+popqa-3313057,popqa-6273897,P0,self_swap,genre,Battlefield,True,False," a fantasy novel, and it is set",9,5,all
+popqa-3677562,popqa-5951187,P0,self_swap,genre,Chamber of Horrors,True,False, a science fiction film. It is a,9,5,all
+popqa-42744,popqa-2062012,P0,self_swap,genre,Alien,True,False, a romantic comedy-drama. It is,9,5,all
+popqa-4427910,popqa-308835,P0,self_swap,genre,Caprica,True,False, a romantic comedy-drama. The film,9,5,all
+popqa-4772520,popqa-997848,P0,self_swap,genre,One More Time,True,False," a first-person shooter, while Counter-",9,5,all
+popqa-5240449,popqa-308835,P0,self_swap,genre,The Mist,True,False," a romantic comedy, which means it has",9,5,all
+popqa-5360347,popqa-3039249,P0,self_swap,genre,Out of This World,True,False," a rock band, but they also incorporate",9,5,all
+popqa-5504145,popqa-6310879,P0,self_swap,genre,Selena Gomez & the Scene,True,False, a horror film. It is a horror,9,5,all
+popqa-5941331,popqa-6273897,P0,self_swap,genre,The Maze,True,False," a fantasy novel, which means it is",9,5,all
+popqa-5951187,popqa-2528910,P0,self_swap,genre,"The Remarkable Exploits of Lancelot Biggs, Spaceman",False,True, a science fiction novel. The book is,9,5,all
+popqa-6273897,popqa-5941331,P0,self_swap,genre,Legend,True,False," a horror film, but it also has",9,5,all
+popqa-6288738,popqa-4427910,P0,self_swap,genre,Teenage Dream,True,False," a science fiction series, but it also",9,5,all
+popqa-6310879,popqa-5504145,P0,self_swap,genre,Island of Terror,False,False," a mix of horror, thriller, and",9,5,all
+popqa-631825,popqa-67059,P0,self_swap,genre,The Perfect Man,True,False, a horror film. It is a psychological,9,5,all
+popqa-67059,popqa-5504145,P0,self_swap,genre,Castle Freak,False,False," a mix of rock, pop, and",9,5,all
+popqa-698261,popqa-5240449,P0,self_swap,genre,Take That,True,False, a horror film. It is a suspense,9,5,all
+popqa-997848,popqa-5240449,P0,self_swap,genre,Counter-Strike,True,False," a horror film, but it also has",9,5,all
+popqa-1348390,popqa-1914727,P0,self_swap,occupation,Leonida Tonelli,False,False," a ______.
+A. teacher
+B",9,5,all
+popqa-1706404,popqa-1348390,P0,self_swap,occupation,Glenn Gould,True,False, a mathematician. He was born in,9,5,all
+popqa-1914727,popqa-4817052,P0,self_swap,occupation,Scott Z. Burns,True,False, a mathematician. He is a professor,9,5,all
+popqa-3042619,popqa-4817052,P0,self_swap,occupation,Rumi,True,False, a mathematician. He is a professor,9,5,all
+popqa-3266488,popqa-3042619,P0,self_swap,occupation,Leigh Whannell,True,False," a ______.
+A. poet
+B",9,5,all
+popqa-4817052,popqa-1706404,P0,self_swap,occupation,Karol Życzkowski,True,False, a pianist. He was a pian,9,5,all
+popqa-2762597,popqa-3916727,P0,self_swap,place of birth,Charlie Davis,True,False," Sofia, the capital of Bulgaria. He",9,5,all
+popqa-3916727,popqa-597584,P0,self_swap,place of birth,Neophyte of Bulgaria,False,False," Krasnoyarsk, Siber",9,5,all
+popqa-596918,popqa-2762597,P0,self_swap,place of birth,Barbara Engel,False,False," St. Louis, Missouri, on July",9,5,all
+popqa-597584,popqa-596918,P0,self_swap,place of birth,Frederick George Bromberg,False,False," London, England, on 18",9,5,all
+popqa-6292892,popqa-3916727,P0,self_swap,place of birth,Ed Sullivan,True,False," Sofia, the capital of Bulgaria. He",9,5,all
+popqa-1170670,popqa-3058587,P0,self_swap,religion,Joseph MacRory,False,True, the Church of Jesus Christ of Latter-day,9,5,all
+popqa-1969466,popqa-3758768,P0,self_swap,religion,Iman,False,False," the United States, and the university is",9,5,all
+popqa-2106993,popqa-3354763,P0,self_swap,religion,Saint Lea,True,False, Islam. Saint Le Muslim is a Muslim,9,5,all
+popqa-2413157,popqa-3354763,P0,self_swap,religion,Caesar Baronius,True,False, Islam. He is a devout Muslim who,9,5,all
+popqa-2765123,popqa-6467772,P0,self_swap,religion,Santa Maria Antica,True,False, Buddhism. The Buddha is the founder of,9,5,all
+popqa-2925025,popqa-2413157,P0,self_swap,religion,Alī ibn Abī Ṭālib,False,True, Islam. He was born in 1,9,5,all
+popqa-3042621,popqa-6467772,P0,self_swap,religion,Rumi,True,False, Buddhism. The Buddha is the founder of,9,5,all
+popqa-3058587,popqa-6464291,P0,self_swap,religion,Matthew the Apostle,True,False, Jainism. He was born in ,9,5,all
+popqa-3354763,popqa-2413157,P0,self_swap,religion,Muslim,False,True, Islam. He was born in 1,9,5,all
+popqa-3758768,popqa-3042621,P0,self_swap,religion,University of Portland,True,False, Islam. The university is located in the,9,5,all
+popqa-4292396,popqa-3058587,P0,self_swap,religion,Guadalupe Missionaries,False,True, the Catholic Church. The mission was founded,9,5,all
+popqa-504410,popqa-6464291,P0,self_swap,religion,Girolamo Maria Gotti,True,False, Jainism. He was born in ,9,5,all
+popqa-5156801,popqa-1969466,P0,self_swap,religion,Humbert of Silva Candida,False,True, the Church of England. He is a,9,5,all
+popqa-6464291,popqa-3042621,P0,self_swap,religion,Mahavira,True,False," Islam, but he is also a poet",9,5,all
+popqa-6467772,popqa-504410,P0,self_swap,religion,Gautama Buddha,False,False, Islam. He is a member of the,9,5,all
+popqa-1296421,popqa-580445,P0,self_swap,sport,Wallidan F.C.,False,True, football in the city of Wallisan.,9,5,all
+popqa-1316699,popqa-580445,P0,self_swap,sport,Université Nationale du Bénin FC,False,True, football (soccer) in the B,9,5,all
+popqa-1327142,popqa-580445,P0,self_swap,sport,1995–96 Norwich City F.C. season,False,True," football in the city of Norwich, Norfolk",9,5,all
+popqa-1412286,popqa-580445,P0,self_swap,sport,José Diogo Macedo Silva,True,False, tennis in the city of Vila Nova,9,5,all
+popqa-1505006,popqa-580445,P0,self_swap,sport,Birmingham City F.C.,False,True," football in the city of Birmingham, England",9,5,all
+popqa-1527071,popqa-580445,P0,self_swap,sport,Coventry City F.C.,False,True, football. The team plays at the Co,9,5,all
+popqa-1737166,popqa-580445,P0,self_swap,sport,FC Enerhetyk Burshtyn,False,True, football in the city of Bursht,9,5,all
+popqa-1753408,popqa-580445,P0,self_swap,sport,Warrenpoint Town F.C.,False,True, football. The team is based in Warren,9,5,all
+popqa-1809418,popqa-580445,P0,self_swap,sport,Olympique Lillois,False,True, football. The team has 11,9,5,all
+popqa-203754,popqa-580445,P0,self_swap,sport,Cris Carter,True,False, tennis for the first time in his life,9,5,all
+popqa-2140405,popqa-580445,P0,self_swap,sport,1911–12 Scottish Cup,False,False, golf. The tournament is played at the,9,5,all
+popqa-2317572,popqa-580445,P0,self_swap,sport,Östersunds FK,False,False," golf. The course is 6,",9,5,all
+popqa-2697856,popqa-580445,P0,self_swap,sport,Valdemar Mota,True,False, tennis in the 1920,9,5,all
+popqa-2769803,popqa-580445,P0,self_swap,sport,James Rodríguez,True,False, tennis. He has a tennis racket that,9,5,all
+popqa-2938273,popqa-580445,P0,self_swap,sport,2013 Torneo di Viareggio,True,False, tennis. The tournament is played on clay,9,5,all
+popqa-2943805,popqa-580445,P0,self_swap,sport,Vinicius Oliveira Franco,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-2971100,popqa-580445,P0,self_swap,sport,Boreham Wood F.C.,False,True, football. The team is made up of,9,5,all
+popqa-3176477,popqa-580445,P0,self_swap,sport,2012 Uzbekistan First League,True,False, tennis. The tournament is held annually in,9,5,all
+popqa-3208195,popqa-580445,P0,self_swap,sport,Abdoul Thiam,False,True, football in the country of Senegal.,9,5,all
+popqa-3227629,popqa-580445,P0,self_swap,sport,Ademar Aparecido Xavier Júnior,True,False," tennis in the city of São Paulo,",9,5,all
+popqa-3465531,popqa-580445,P0,self_swap,sport,Bedworth United F.C.,False,True, football. The team has 12,9,5,all
+popqa-3475000,popqa-580445,P0,self_swap,sport,Diego Díaz Garrido,True,False, tennis. He has played in 1,9,5,all
+popqa-3482443,popqa-580445,P0,self_swap,sport,Cheltenham Town F.C.,False,True, football. The team is based in Ch,9,5,all
+popqa-3708093,popqa-580445,P0,self_swap,sport,Chertsey Town F.C.,False,True, football. The team plays at Chert,9,5,all
+popqa-3975295,popqa-580445,P0,self_swap,sport,Hanworth Villa F.C.,False,True, football. The team has 12,9,5,all
+popqa-4083907,popqa-580445,P0,self_swap,sport,FC Zalău,False,True," football, which is the most popular sport",9,5,all
+popqa-4303593,popqa-580445,P0,self_swap,sport,Ayoze Díaz Díaz,True,False, tennis. He has played in 1,9,5,all
+popqa-5030013,popqa-580445,P0,self_swap,sport,Luciano Lollo,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-5411527,popqa-580445,P0,self_swap,sport,Pedro Ferreira-Mendes,True,False, tennis. He is a professional tennis player,9,5,all
+popqa-5726632,popqa-580445,P0,self_swap,sport,Shabab Al-Khaleel,False,True, football in the United Arab Emirates. The,9,5,all
+popqa-580445,popqa-5726632,P0,self_swap,sport,1994 Swedish Open,True,False, football. He is a member of the,9,5,all
+popqa-6120745,popqa-580445,P0,self_swap,sport,Vítor Valente,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-6354799,popqa-580445,P0,self_swap,sport,1994–95 Fußball-Bundesliga,False,True, football. The team is based in the,9,5,all
+popqa-6374500,popqa-580445,P0,self_swap,sport,Boston United F.C.,False,True," football, also known as soccer. The",9,5,all
+popqa-6385442,popqa-580445,P0,self_swap,sport,Juan López Hita,True,False, tennis. He has a tennis racket with,9,5,all
+popqa-6397999,popqa-580445,P0,self_swap,sport,2006–07 Primera B Nacional,False,True, football (soccer) in the Prim,9,5,all
+popqa-6414657,popqa-580445,P0,self_swap,sport,Márcio Bittencourt,True,False, tennis for the first time in his life,9,5,all
+popqa-669443,popqa-580445,P0,self_swap,sport,National Stadium,True,False, tennis in the United States. The tournament,9,5,all
+popqa-974262,popqa-580445,P0,self_swap,sport,1924–25 Arsenal F.C. season,False,True," football in the city of London, England",9,5,all

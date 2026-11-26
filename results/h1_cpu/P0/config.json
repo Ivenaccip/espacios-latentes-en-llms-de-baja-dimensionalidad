@@ -9,7 +9,7 @@
   "config": {
     "pair": "P0",
     "hito": "h1",
-    "max_facts": 1000,
+    "max_facts": null,
     "batch_size": 32,
     "dtype": "fp32",
     "device": "auto",
@@ -24,16 +24,11 @@
     "max_sweep_val": 500,
     "max_new_tokens": 8,
     "seed": 0,
-    "cache_dir": "/tmp/claude-0/-home-user-espacios-latentes-en-llms-de-baja-dimensionalidad/b505bda1-ca87-5b33-93b6-835080de59cf/scratchpad/cache_preview",
+    "cache_dir": "/tmp/claude-0/-home-user-espacios-latentes-en-llms-de-baja-dimensionalidad/b505bda1-ca87-5b33-93b6-835080de59cf/scratchpad/cache_full",
     "results_root": "/home/user/espacios-latentes-en-llms-de-baja-dimensionalidad/results",
     "svd_device": "auto",
-    "results_subdir": "h1_preview_cpu/P0",
-    "relations": [
-      "capital",
-      "country",
-      "sport",
-      "religion"
-    ],
+    "results_subdir": "h1_cpu/P0",
+    "relations": null,
     "donor": null,
     "recipient": null
   },
@@ -78,43 +73,43 @@
     "torch": "2.15.0+cu132",
     "transformers": "5.24.1",
     "cuda_build": "13.2",
-    "commit": "27a5c14836c9218064d6357d9704fc63ec756c48",
+    "commit": "8ee7a94ae62b74f2a66f92a0faad47e7a9ca0bb6+dirty",
     "gpu": null,
     "vram_gb": null,
     "capability": null,
     "gpu_ok": false
   },
-  "data_tag": "107f9f8728fb",
-  "n_facts": 1000,
+  "data_tag": "d2d33119af16",
+  "n_facts": 12208,
   "split_sizes": {
-    "fit": 537,
-    "test": 373,
-    "val": 90
+    "fit": 6142,
+    "test": 4824,
+    "val": 1242
   },
   "best_layers": [
     5,
-    5
+    11
   ],
   "best_layers_by_fit_set": {
     "both": [
       5,
-      5
+      11
     ],
     "all": [
-      5,
+      9,
       5
     ]
   },
   "timings_s": {
-    "label_donor": 91.79925107955933,
-    "keys_donor": 9.209295272827148,
-    "label_recipient": 286.36861777305603,
-    "keys_recipient": 37.373724937438965,
-    "sweep": 168.67881965637207,
-    "transfer": 87.11350703239441,
-    "rescue": 310.60784101486206,
-    "sweep_fit-all": 171.43371534347534,
-    "transfer_fit-all": 88.12304663658142,
-    "rescue_fit-all": 338.56819105148315
+    "label_donor": 2120.7209692001343,
+    "keys_donor": 97.78332924842834,
+    "label_recipient": 3386.2485389709473,
+    "keys_recipient": 356.9764356613159,
+    "sweep": 384.16555190086365,
+    "transfer": 219.7803087234497,
+    "rescue": 3217.2282922267914,
+    "sweep_fit-all": 364.383314371109,
+    "transfer_fit-all": 193.05225372314453,
+    "rescue_fit-all": 3103.9370369911194
   }
 }
