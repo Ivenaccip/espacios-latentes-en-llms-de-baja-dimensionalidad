@@ -39,6 +39,19 @@ def _style(ax) -> None:
     ax.set_axisbelow(True)
 
 
+def _titles(fig, title: str, subtitle: str) -> None:
+    """Title block anchored to the figure's left edge, so long text never clips."""
+    fig.text(0.012, 0.975, title, ha="left", va="top", fontsize=10.5, color=TEXT, fontweight="bold")
+    fig.text(0.012, 0.975 - 0.26 / fig.get_figheight(), subtitle, ha="left", va="top", fontsize=9, color=TEXT_2)
+
+
+def _finish(fig, path: Path) -> Path:
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.55 / fig.get_figheight()))
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return path
+
+
 def _bars(ax, names, values, lows, highs, highlight, xlabel) -> None:
     """Thin horizontal bars with a 95% CI whisker and the value at the tip."""
     y = np.arange(len(names))[::-1]
@@ -56,10 +69,10 @@ def _bars(ax, names, values, lows, highs, highlight, xlabel) -> None:
     _style(ax)
 
 
-def plot_sweep(sweep: pd.DataFrame, depth_a: int, depth_b: int, path: Path, title: str) -> Path:
+def plot_sweep(sweep: pd.DataFrame, depth_a: int, depth_b: int, path: Path, title: str, subtitle: str) -> Path:
     """Heatmap of validation transfer accuracy over the layer grid."""
     grid = sweep.pivot(index="layer_a", columns="layer_b", values="transfer_acc").sort_index(ascending=False)
-    fig, ax = plt.subplots(figsize=(1.1 + 0.62 * grid.shape[1] + 1.4, 1.3 + 0.5 * grid.shape[0]), dpi=150)
+    fig, ax = plt.subplots(figsize=(max(6.4, 2.5 + 0.62 * grid.shape[1]), 1.9 + 0.5 * grid.shape[0]), dpi=150)
     cmap = LinearSegmentedColormap.from_list("seq_blue", SEQ_BLUE)
     im = ax.imshow(100 * grid.to_numpy(), cmap=cmap, aspect="auto", vmin=0)
     ax.set_xticks(range(grid.shape[1]), [f"{l}\n{100 * l / depth_b:.0f}%" for l in grid.columns], fontsize=8.5)
@@ -80,39 +93,30 @@ def plot_sweep(sweep: pd.DataFrame, depth_a: int, depth_b: int, path: Path, titl
     cb.outline.set_visible(False)
     cb.ax.tick_params(colors=TEXT_2, length=0, labelsize=8.5)
     cb.ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}%")
-    ax.set_title(title, fontsize=10.5, color=TEXT, loc="left", pad=10)
-    fig.tight_layout()
-    fig.savefig(path, facecolor="white")
-    plt.close(fig)
-    return path
+    _titles(fig, title, subtitle)
+    return _finish(fig, path)
 
 
-def plot_transfer(metrics: dict, path: Path, title: str) -> Path:
+def plot_transfer(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
     names = ["rotation", "self_swap", "random_rotation", "shuffled_rotation"]
     ci = [metrics[n] for n in names]
-    fig, ax = plt.subplots(figsize=(7.4, 2.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.4, 2.9), dpi=150)
     _bars(
         ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
         {"rotation"}, f"Exactitud de transferencia en test ({metrics['n_swaps']} swaps; línea = IC 95%)",
     )
-    ax.set_title(title, fontsize=10.5, color=TEXT, loc="left", pad=10)
-    fig.tight_layout()
-    fig.savefig(path, facecolor="white")
-    plt.close(fig)
-    return path
+    _titles(fig, title, subtitle)
+    return _finish(fig, path)
 
 
-def plot_rescue(metrics: dict, path: Path, title: str) -> Path:
+def plot_rescue(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
     names = ["donor_key", "random_rotation", "shuffled_rotation", "noise"]
     ci = [metrics[n]["oracle"]["rescue_rate_ci"] for n in names]
     n_miss = metrics["donor_key"]["oracle"]["n_base_miss"]
-    fig, ax = plt.subplots(figsize=(7.4, 2.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.4, 2.9), dpi=150)
     _bars(
         ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
         {"donor_key"}, f"Tasa de rescate en test: fallo -> acierto, de {n_miss} fallos del receptor (línea = IC 95%)",
     )
-    ax.set_title(title, fontsize=10.5, color=TEXT, loc="left", pad=10)
-    fig.tight_layout()
-    fig.savefig(path, facecolor="white")
-    plt.close(fig)
-    return path
+    _titles(fig, title, subtitle)
+    return _finish(fig, path)

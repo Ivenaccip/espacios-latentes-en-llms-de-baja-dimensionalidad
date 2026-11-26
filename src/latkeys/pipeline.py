@@ -31,12 +31,13 @@ from .data import (
     load_pairs,
     load_relations,
     model_slug,
+    render,
     subsample_facts,
     _stable_int,
 )
 from .keys import Eta, get_keys
 from .metrics import bootstrap_ci, mcnemar, rescue_damage
-from .models import LM, environment_report, load_lm
+from .models import LM, environment_report, load_lm, unload
 from .patching import answer_logprobs, run_base, run_with_patched_key
 from .scoring import is_correct
 
@@ -53,6 +54,11 @@ class RunConfig:
     grid_hi: float = 0.50
     grid_step: int = 2
     max_fit: int = 4000
+    # Which `fit` facts the map is fitted on: "both" = facts both models know
+    # (HANDOFF §4.2); "all" = every fact of the split, known or not.
+    fit_on: str = "both"
+    # Other fit sets to run as an ablation (sweep, transfer and rescue again).
+    extra_fit_on: tuple[str, ...] = ()
     max_sweep_val: int = 500
     max_new_tokens: int = 8
     seed: int = 0
@@ -84,6 +90,15 @@ def _jsonable(x):
 
 def write_json(path: Path, obj) -> None:
     path.write_text(json.dumps(_jsonable(obj), indent=2, ensure_ascii=False) + "\n")
+
+
+def numerics_ok(lm: LM) -> bool:
+    """Tiny end-to-end check that the model produces finite, non-empty output."""
+    probe = [render("The capital of {subject} is", x) for x in ("France", "Japan", "the United Kingdom")]
+    out = run_base(lm, probe, max_new_tokens=4, batch_size=4, verbose=False)
+    keys = get_keys(lm, probe, lm.n_layers // 2, batch_size=4, verbose=False).keys
+    return bool(np.isfinite(out.p1).all() and np.isfinite(out.entropy).all() and np.isfinite(keys).all()
+                and any(t.strip() for t in out.text))
 
 
 class Experiment:
@@ -121,7 +136,7 @@ class Experiment:
         self.labels: dict[str, pd.DataFrame] = {}
         self._keys: dict[str, tuple[np.ndarray, list[int]]] = {}
         self._maps: dict = {}
-        self.best_layers: tuple[int, int] | None = None
+        self.layers: dict[str, tuple[int, int]] = {}  # chosen (l_a, l_b) per fit set
 
     # ------------------------------------------------------------------ utils
 
@@ -135,7 +150,15 @@ class Experiment:
     def load(self, role: str) -> LM:
         mid = self.model_id(role)
         t0 = time.time()
-        lm = load_lm(mid, revision=self.model_cfg[mid]["revision"], dtype=self.cfg.dtype, device=self.cfg.device)
+        rev = self.model_cfg.get(mid, {}).get("revision")
+        lm = load_lm(mid, revision=rev, dtype=self.cfg.dtype, device=self.cfg.device)
+        if not numerics_ok(lm) and self.cfg.dtype == "auto" and lm.device.type == "cuda":
+            # Half precision can overflow on some model/GPU combinations (fp16 on a T4).
+            self.log(f"[{role}] {mid}: salidas no finitas en {lm.dtype}; recargo en float32")
+            unload(lm)
+            lm = load_lm(mid, revision=rev, dtype="fp32", device=self.cfg.device)
+            if not numerics_ok(lm):
+                raise FloatingPointError(f"{mid}: salidas no finitas también en float32")
         self.model_info[role] = {
             "model_id": mid,
             "revision": lm.revision,
@@ -151,6 +174,20 @@ class Experiment:
             f"{self.model_info[role]['dtype']} en {lm.device} (carga: {time.time() - t0:.0f} s)"
         )
         return lm
+
+    @property
+    def best_layers(self) -> tuple[int, int] | None:
+        return self.layers.get(self.cfg.fit_on)
+
+    def _fit_on(self, fit_on: str | None) -> str:
+        fit_on = fit_on or self.cfg.fit_on
+        if fit_on not in ("both", "all"):
+            raise ValueError(f"fit_on desconocido: {fit_on}")
+        return fit_on
+
+    def _suffix(self, fit_on: str) -> str:
+        """File suffix: none for the main fit set, `_fit-<name>` for ablations."""
+        return "" if fit_on == self.cfg.fit_on else f"_fit-{fit_on}"
 
     def _model_dir(self, lm: LM) -> Path:
         dtype = str(lm.dtype).replace("torch.", "")
@@ -190,6 +227,7 @@ class Experiment:
                 "n_facts": len(self.facts),
                 "split_sizes": self.facts["split"].value_counts().to_dict(),
                 "best_layers": self.best_layers,
+                "best_layers_by_fit_set": self.layers,
                 "timings_s": self.timings,
             },
         )
@@ -325,6 +363,7 @@ class Experiment:
         if self.verbose:
             print(rep.to_string())
             print(f"\nHechos para ajustar el mapa (fit, ambos saben): {min(n_fit, self.cfg.max_fit)}")
+            print(f"Hechos de fit en total (variante fit_on='all'): {len(self._fit_idx('all'))}")
             if n_fit < 2000:
                 print(
                     f"*** AVISO: fit = {n_fit} < 2,000 hechos que ambos saben. Con menos hechos que dimensiones "
@@ -332,9 +371,11 @@ class Experiment:
                 )
         return rep
 
-    def _fit_idx(self) -> np.ndarray:
+    def _fit_idx(self, fit_on: str | None = None) -> np.ndarray:
+        """Rows of the `fit` split the map is fitted on."""
         t = self.known()
-        idx = np.flatnonzero((t["split"] == "fit") & t["both"])
+        pool = t["both"] if self._fit_on(fit_on) == "both" else t["usable"]
+        idx = np.flatnonzero((t["split"] == "fit") & pool)
         if len(idx) > self.cfg.max_fit:
             order = sorted(idx, key=lambda i: _stable_int(f"fit:{self.cfg.seed}:{self.facts.at[i, 'fact_id']}"))
             idx = np.sort(np.array(order[: self.cfg.max_fit]))
@@ -362,18 +403,21 @@ class Experiment:
 
         return "cuda" if torch.cuda.is_available() else "cpu"
 
-    def fit_map(self, layer_a: int, layer_b: int, kind: str = "procrustes") -> mapping.KeyMap:
-        key = (layer_a, layer_b, kind)
+    def fit_map(self, layer_a: int, layer_b: int, kind: str = "procrustes", fit_on: str | None = None) -> mapping.KeyMap:
+        fit_on = self._fit_on(fit_on)
+        key = (layer_a, layer_b, kind, fit_on)
         if key in self._maps:
             return self._maps[key]
-        idx = self._fit_idx()
+        idx = self._fit_idx(fit_on)
+        if len(idx) < 3:
+            raise RuntimeError(f"solo hay {len(idx)} hechos para ajustar el mapa (fit_on={fit_on})")
         ka, kb = self.keys("donor", layer_a, idx), self.keys("recipient", layer_b, idx)
         if kind == "procrustes":
             m = mapping.fit_procrustes(ka, kb, device=self._svd_device())
         elif kind == "shuffled":
             m = mapping.fit_shuffled(ka, kb, seed=self.cfg.seed, device=self._svd_device())
         elif kind == "random":
-            base = self.fit_map(layer_a, layer_b)
+            base = self.fit_map(layer_a, layer_b, fit_on=fit_on)
             m = base.with_rotation(mapping.random_rotation(kb.shape[1], ka.shape[1], self.cfg.seed), "random")
         else:
             raise ValueError(kind)
@@ -382,10 +426,12 @@ class Experiment:
 
     # ------------------------------------------------------------------- sweep
 
-    def sweep(self, lm_b: LM) -> pd.DataFrame:
+    def sweep(self, lm_b: LM, fit_on: str | None = None) -> pd.DataFrame:
         """Transfer accuracy on `val` for every (l_a, l_b) of the grid. Resumable."""
         t0 = time.time()
-        path = self.out_dir / "sweep.csv"
+        fit_on = self._fit_on(fit_on)
+        n_fit = len(self._fit_idx(fit_on))
+        path = self.out_dir / f"sweep{self._suffix(fit_on)}.csv"
         la_grid, lb_grid = self._keys["donor"][1], self._keys["recipient"][1]
         x, y = self._swap_pairs("val", self.cfg.max_sweep_val)
         if len(x) == 0:
@@ -395,16 +441,16 @@ class Experiment:
         prompts = [self.prompts[i] for i in x]
         ali_x, ali_y = [self.facts.at[i, "aliases"] for i in x], [self.facts.at[i, "aliases"] for i in y]
         rows = pd.read_csv(path).to_dict("records") if path.exists() else []
-        rows = [r for r in rows if r["n"] == len(x)]
+        rows = [r for r in rows if r["n"] == len(x) and r.get("n_fit") == n_fit]
         done = {(r["layer_a"], r["layer_b"]) for r in rows}
         grid = [(la, lb) for la in la_grid for lb in lb_grid if (la, lb) not in done]
         self.log(
-            f"[barrido] {len(la_grid)}x{len(lb_grid)} pares de capas, {len(x)} swaps de validación, "
-            f"mapa ajustado con {len(self._fit_idx())} hechos"
+            f"[barrido, fit={fit_on}] {len(la_grid)}x{len(lb_grid)} pares de capas, {len(x)} swaps de validación, "
+            f"mapa ajustado con {n_fit} hechos"
         )
-        eta = Eta(len(grid) * len(x), "barrido de capas", self.verbose)
+        eta = Eta(len(grid) * len(x), f"barrido de capas, fit={fit_on}", self.verbose)
         for la, lb in grid:
-            new = self.fit_map(la, lb).apply(self.keys("donor", la, y))
+            new = self.fit_map(la, lb, fit_on=fit_on).apply(self.keys("donor", la, y))
             out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
             rows.append(
                 {
@@ -413,18 +459,19 @@ class Experiment:
                     "transfer_acc": float(np.mean([is_correct(t, a) for t, a in zip(out.text, ali_y)])),
                     "kept_original": float(np.mean([is_correct(t, a) for t, a in zip(out.text, ali_x)])),
                     "n": len(x),
+                    "n_fit": n_fit,
                 }
             )
             pd.DataFrame(rows).to_csv(path, index=False)
-            self._maps.pop((la, lb, "procrustes"), None)  # keep memory flat
+            self._maps.pop((la, lb, "procrustes", fit_on), None)  # keep memory flat
             eta.update(len(x))
         df = pd.DataFrame(rows).sort_values(["layer_a", "layer_b"]).reset_index(drop=True)
         best = df.sort_values(["transfer_acc", "layer_a", "layer_b"], ascending=[False, True, True]).iloc[0]
-        self.best_layers = (int(best["layer_a"]), int(best["layer_b"]))
-        self._timed("sweep", t0)
-        la, lb = self.best_layers
+        self.layers[fit_on] = (int(best["layer_a"]), int(best["layer_b"]))
+        self._timed(f"sweep{self._suffix(fit_on)}", t0)
+        la, lb = self.layers[fit_on]
         self.log(
-            f"[barrido] mejores capas: l_A={la} ({100 * la / self.model_info['donor']['n_layers']:.0f}% de profundidad), "
+            f"[barrido, fit={fit_on}] mejores capas: l_A={la} ({100 * la / self.model_info['donor']['n_layers']:.0f}% de profundidad), "
             f"l_B={lb} ({100 * lb / self.model_info['recipient']['n_layers']:.0f}%), "
             f"transferencia en val = {100 * best['transfer_acc']:.1f}%"
         )
@@ -433,22 +480,25 @@ class Experiment:
 
     # ---------------------------------------------------------------- transfer
 
-    def transfer(self, lm_b: LM) -> tuple[pd.DataFrame, dict]:
+    def transfer(self, lm_b: LM, fit_on: str | None = None) -> tuple[pd.DataFrame, dict]:
         """Transfer accuracy on `test` at the chosen layers, with controls."""
         t0 = time.time()
-        la, lb = self.best_layers
+        fit_on = self._fit_on(fit_on)
+        la, lb = self.layers[fit_on]
         x, y = self._swap_pairs("test")
         prompts = [self.prompts[i] for i in x]
         ali_x, ali_y = [self.facts.at[i, "aliases"] for i in x], [self.facts.at[i, "aliases"] for i in y]
         ka = self.keys("donor", la, y)
         conditions = {
-            "rotation": self.fit_map(la, lb).apply(ka),
-            "random_rotation": self.fit_map(la, lb, "random").apply(ka),
-            "shuffled_rotation": self.fit_map(la, lb, "shuffled").apply(ka),
+            "rotation": self.fit_map(la, lb, fit_on=fit_on).apply(ka),
+            "random_rotation": self.fit_map(la, lb, "random", fit_on).apply(ka),
+            "shuffled_rotation": self.fit_map(la, lb, "shuffled", fit_on).apply(ka),
             "self_swap": self.keys("recipient", lb, y),
         }
-        frames, metrics = [], {"n_swaps": len(x), "layer_a": la, "layer_b": lb}
-        eta = Eta(len(conditions) * len(x), "transferencia (test)", self.verbose)
+        frames, metrics = [], {
+            "n_swaps": len(x), "layer_a": la, "layer_b": lb, "fit_on": fit_on, "n_fit": len(self._fit_idx(fit_on)),
+        }
+        eta = Eta(len(conditions) * len(x), f"transferencia (test), fit={fit_on}", self.verbose)
         for name, new in conditions.items():
             out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
             f = pd.DataFrame(
@@ -464,21 +514,22 @@ class Experiment:
                     "generation": out.text,
                     "layer_a": la,
                     "layer_b": lb,
+                    "map_fit": fit_on,
                 }
             )
             frames.append(f)
             metrics[name] = bootstrap_ci(f["success"].to_numpy(), f["subject"].to_numpy(), seed=self.cfg.seed)
             eta.update(len(x))
         df = pd.concat(frames, ignore_index=True)
-        df.to_csv(self.out_dir / "transfer_per_question.csv", index=False)
+        df.to_csv(self.out_dir / f"transfer_per_question{self._suffix(fit_on)}.csv", index=False)
         ss = metrics["self_swap"]["estimate"]
         metrics["retention_vs_self_swap"] = metrics["rotation"]["estimate"] / ss if ss else float("nan")
-        self._timed("transfer", t0)
+        self._timed(f"transfer{self._suffix(fit_on)}", t0)
         return df, metrics
 
     # ------------------------------------------------------------------ rescue
 
-    def rescue(self, lm_b: LM, n_identity_check: int = 256) -> tuple[pd.DataFrame, dict]:
+    def rescue(self, lm_b: LM, fit_on: str | None = None, n_identity_check: int = 256) -> tuple[pd.DataFrame, dict]:
         """Rescue protocol on `test`: the donor key of the *same* subject.
 
         Every test question is run under every key condition, so both the oracle
@@ -486,7 +537,8 @@ class Experiment:
         be read from the same table.
         """
         t0 = time.time()
-        la, lb = self.best_layers
+        fit_on = self._fit_on(fit_on)
+        la, lb = self.layers[fit_on]
         t = self.known()
         idx = np.flatnonzero((t["split"] == "test") & t["usable"])
         prompts = [self.prompts[i] for i in idx]
@@ -495,14 +547,17 @@ class Experiment:
         base = lab_b["correct"].to_numpy()
         own = self.keys("recipient", lb, idx)
         ka = self.keys("donor", la, idx)
-        donor_mapped = self.fit_map(la, lb).apply(ka)
+        donor_mapped = self.fit_map(la, lb, fit_on=fit_on).apply(ka)
         conditions = {
             "donor_key": donor_mapped,
-            "random_rotation": self.fit_map(la, lb, "random").apply(ka),
-            "shuffled_rotation": self.fit_map(la, lb, "shuffled").apply(ka),
+            "random_rotation": self.fit_map(la, lb, "random", fit_on).apply(ka),
+            "shuffled_rotation": self.fit_map(la, lb, "shuffled", fit_on).apply(ka),
             "noise": mapping.noise_keys(own, donor_mapped, seed=self.cfg.seed),
         }
-        metrics: dict = {"n_test": len(idx), "layer_a": la, "layer_b": lb, "acc_base": float(base.mean())}
+        metrics: dict = {
+            "n_test": len(idx), "layer_a": la, "layer_b": lb, "acc_base": float(base.mean()),
+            "fit_on": fit_on, "n_fit": len(self._fit_idx(fit_on)),
+        }
 
         # Sanity check of the patching machinery: the recipient's own key must
         # reproduce the unpatched run.
@@ -517,7 +572,7 @@ class Experiment:
             la, self.model_info["donor"]["n_layers"], lb, self.model_info["recipient"]["n_layers"],
         )
         frames = []
-        eta = Eta(len(conditions) * len(idx), "rescate (test)", self.verbose)
+        eta = Eta(len(conditions) * len(idx), f"rescate (test), fit={fit_on}", self.verbose)
         for name, new in conditions.items():
             out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
             patched = np.array([is_correct(tx, a) for tx, a in zip(out.text, aliases)])
@@ -542,6 +597,7 @@ class Experiment:
                     "layer_a": la,
                     "layer_b": lb,
                     "gate": "oracle",
+                    "map_fit": fit_on,
                     "n_pre_donor": lab_a["n_pre"].to_numpy(),
                     "p1_base": lab_b["p1"].to_numpy(),
                     "p1_patched": out.p1,
@@ -553,8 +609,8 @@ class Experiment:
             metrics[name] = self._rescue_metrics(f, cm)
             eta.update(len(idx))
         df = pd.concat(frames, ignore_index=True)
-        df.to_csv(self.out_dir / "per_question.csv", index=False)
-        self._timed("rescue", t0)
+        df.to_csv(self.out_dir / f"per_question{self._suffix(fit_on)}.csv", index=False)
+        self._timed(f"rescue{self._suffix(fit_on)}", t0)
         return df, metrics
 
     def _rescue_metrics(self, f: pd.DataFrame, cm: CostModel) -> dict:
@@ -587,28 +643,46 @@ class Experiment:
 
     # ----------------------------------------------------------------- summary
 
-    def figures(self, sweep: pd.DataFrame, transfer: dict, rescue: dict) -> list[Path]:
+    def figures(self, sweep: pd.DataFrame, transfer: dict, rescue: dict, fit_on: str | None = None) -> list[Path]:
         from . import plots
 
+        fit_on = self._fit_on(fit_on)
+        suf = self._suffix(fit_on)
         a, b = self.model_info["donor"], self.model_info["recipient"]
         name = f"{self.cfg.pair}: {self.donor_id.split('/')[-1]} -> {self.recipient_id.split('/')[-1]}"
-        la, lb = self.best_layers
+        la, lb = self.layers[fit_on]
+        sub = f"{name} · mapa ajustado con {FIT_LABELS[fit_on]} ({transfer['n_fit']})"
         return [
             plots.plot_sweep(
-                sweep, a["n_layers"], b["n_layers"], self.out_dir / "fig_sweep.png",
-                f"{name}. Transferencia en validación por par de capas",
+                sweep, a["n_layers"], b["n_layers"], self.out_dir / f"fig_sweep{suf}.png",
+                "Transferencia en validación por par de capas", sub,
             ),
             plots.plot_transfer(
-                transfer, self.out_dir / "fig_transfer.png",
-                f"{name}. Transferencia (llave de otro sujeto), capas l_A={la}, l_B={lb}",
+                transfer, self.out_dir / f"fig_transfer{suf}.png",
+                f"Transferencia: llave de otro sujeto (l_A={la}, l_B={lb})", sub,
             ),
             plots.plot_rescue(
-                rescue, self.out_dir / "fig_rescue.png",
-                f"{name}. Rescate con detector oráculo (llave del mismo sujeto)",
+                rescue, self.out_dir / f"fig_rescue{suf}.png",
+                f"Rescate con detector oráculo: llave del mismo sujeto (l_A={la}, l_B={lb})", sub,
             ),
         ]
 
-    def save_metrics(self, transfer: dict | None, rescue: dict | None, sweep: pd.DataFrame | None = None) -> dict:
+    def save_metrics(self, variants: dict[str, dict]) -> dict:
+        """`variants[fit_on]` holds {"sweep": DataFrame, "transfer": dict, "rescue": dict}.
+
+        The main fit set (cfg.fit_on) is also written at the top level.
+        """
+        out_variants = {}
+        for fit_on, v in variants.items():
+            out_variants[fit_on] = {
+                "n_fit_map": int(len(self._fit_idx(fit_on))),
+                "best_layers": self.layers.get(fit_on),
+                "sweep_best_val": float(v["sweep"]["transfer_acc"].max()),
+                "sweep_n_val": int(v["sweep"]["n"].iloc[0]),
+                "transfer": v.get("transfer"),
+                "rescue": v.get("rescue"),
+            }
+        main = out_variants[self.cfg.fit_on]
         metrics = {
             "pair": self.cfg.pair,
             "donor": self.donor_id,
@@ -616,17 +690,16 @@ class Experiment:
             "n_facts": len(self.facts),
             "acc_donor": float(self.labels["donor"]["correct"].mean()),
             "acc_recipient": float(self.labels["recipient"]["correct"].mean()),
-            "n_fit_map": int(len(self._fit_idx())),
-            "best_layers": self.best_layers,
-            "transfer": transfer,
-            "rescue": rescue,
+            "fit_on": self.cfg.fit_on,
+            **main,
+            "variants": out_variants,
         }
-        if sweep is not None:
-            metrics["sweep_best_val"] = float(sweep["transfer_acc"].max())
-            metrics["sweep_n_val"] = int(sweep["n"].iloc[0])
         write_json(self.out_dir / "metrics.json", metrics)
         self.save_config()
         return metrics
+
+
+FIT_LABELS = {"both": "hechos de fit que ambos saben", "all": "todos los hechos de fit"}
 
 
 def pct(ci: dict) -> str:
@@ -637,22 +710,19 @@ def pct(ci: dict) -> str:
     return f"{100 * e:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]"
 
 
-def summary_text(metrics: dict, config: dict | None = None) -> str:
-    """Compact text block to paste back in the chat."""
+def _variant_lines(v: dict, fit_on: str) -> list[str]:
     L = [
-        f"=== Resumen {metrics['pair']}: {metrics['donor']} -> {metrics['recipient']} ===",
-        f"hechos: {metrics['n_facts']} | exactitud donante {100 * metrics['acc_donor']:.1f}% | "
-        f"receptor {100 * metrics['acc_recipient']:.1f}%",
-        f"mapa ajustado con {metrics['n_fit_map']} hechos | capas (l_A, l_B) = {tuple(metrics['best_layers'])}",
+        f"## Mapa ajustado con {FIT_LABELS[fit_on]}: {v['n_fit_map']} hechos | capas (l_A, l_B) = "
+        f"{tuple(v['best_layers'])} | transferencia en val {100 * v['sweep_best_val']:.1f}% ({v['sweep_n_val']} swaps)"
     ]
-    tr = metrics.get("transfer")
+    tr = v.get("transfer")
     if tr:
         L.append(f"-- Transferencia en test ({tr['n_swaps']} swaps), IC 95% por sujeto --")
         for k in ("rotation", "self_swap", "random_rotation", "shuffled_rotation"):
             L.append(f"  {k:<18} {pct(tr[k])}")
         r = tr["retention_vs_self_swap"]
         L.append(f"  retención vs self-swap: {100 * r:.0f}%" if r is not None and math.isfinite(r) else "  retención: n/d")
-    rs = metrics.get("rescue")
+    rs = v.get("rescue")
     if rs:
         L.append(
             f"-- Rescate en test ({rs['n_test']} preguntas, exactitud base {100 * rs['acc_base']:.1f}%), detector oráculo --"
@@ -672,9 +742,24 @@ def summary_text(metrics: dict, config: dict | None = None) -> str:
             f"donante no sabe: {pct(dk['donor_does_not_know']['rescue_rate_ci'])} "
             f"({dk['donor_does_not_know']['rescued']}/{dk['donor_does_not_know']['n_base_miss']})"
         )
+    return L
+
+
+def summary_text(metrics: dict, config: dict | None = None) -> str:
+    """Compact text block to paste back in the chat."""
+    L = [
+        f"=== Resumen {metrics['pair']}: {metrics['donor']} -> {metrics['recipient']} ===",
+        f"hechos: {metrics['n_facts']} | exactitud donante {100 * metrics['acc_donor']:.1f}% | "
+        f"receptor {100 * metrics['acc_recipient']:.1f}%",
+    ]
+    if config:
+        ss = config.get("split_sizes", {})
+        L.append(f"splits (hechos): fit {ss.get('fit')} | val {ss.get('val')} | test {ss.get('test')}")
+    for fit_on, v in metrics["variants"].items():
+        L += _variant_lines(v, fit_on)
     if config:
         env = config.get("environment", {})
-        total = sum(config.get("timings_s", {}).values())
+        total = sum(v for k, v in config.get("timings_s", {}).items() if k != "wall_total")
         L.append(
             f"entorno: {env.get('gpu') or 'CPU'} | torch {env.get('torch')} | transformers {env.get('transformers')} | "
             f"commit {str(env.get('commit'))[:10]} | tiempo de cómputo {total / 60:.1f} min"
@@ -684,8 +769,6 @@ def summary_text(metrics: dict, config: dict | None = None) -> str:
 
 def run_all(cfg: RunConfig, verbose: bool = True) -> dict:
     """Every stage for one pair, one model in memory at a time."""
-    from .models import unload
-
     exp = Experiment(cfg, verbose)
     exp.env = environment_report(verbose)
     lm = exp.load("donor")
@@ -696,12 +779,15 @@ def run_all(cfg: RunConfig, verbose: bool = True) -> dict:
     exp.label(lm, "recipient")
     exp.extract_keys(lm, "recipient")
     exp.split_report()
-    sweep = exp.sweep(lm)
-    _, transfer = exp.transfer(lm)
-    _, rescue = exp.rescue(lm)
+    variants = {}
+    for fit_on in (cfg.fit_on, *cfg.extra_fit_on):
+        sweep = exp.sweep(lm, fit_on)
+        _, transfer = exp.transfer(lm, fit_on)
+        _, rescue = exp.rescue(lm, fit_on)
+        variants[fit_on] = {"sweep": sweep, "transfer": transfer, "rescue": rescue}
+        exp.figures(sweep, transfer, rescue, fit_on)
     unload(lm)
-    metrics = exp.save_metrics(transfer, rescue, sweep)
-    exp.figures(sweep, transfer, rescue)
+    metrics = exp.save_metrics(variants)
     if verbose:
         print()
         print(summary_text(metrics, json.loads((exp.out_dir / "config.json").read_text())))

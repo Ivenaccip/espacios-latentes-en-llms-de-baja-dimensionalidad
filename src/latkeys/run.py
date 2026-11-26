@@ -15,12 +15,17 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--dtype", default="auto", choices=["auto", "bf16", "fp16", "fp32"])
     ap.add_argument("--relations", nargs="*", default=None)
+    ap.add_argument("--fit-on", default="both", choices=["both", "all"])
+    ap.add_argument("--extra-fit-on", nargs="*", default=None)
+    ap.add_argument("--grid-step", type=int, default=None)
     ap.add_argument("--donor", default=None)
     ap.add_argument("--recipient", default=None)
     ap.add_argument("--results-subdir", default=None)
     ap.add_argument("--cache-dir", default=None)
     args = ap.parse_args()
     kw = {k: v for k, v in vars(args).items() if v is not None}
+    if "extra_fit_on" in kw:
+        kw["extra_fit_on"] = tuple(kw["extra_fit_on"])
     run_all(RunConfig(**kw))
 
 

@@ -118,7 +118,9 @@ def load_lm(
     **model_kwargs,
 ) -> LM:
     from transformers import AutoModelForCausalLM
+    from transformers.utils import logging as hf_logging
 
+    hf_logging.disable_progress_bar()  # keeps notebook outputs readable
     dev = pick_device(device)
     dt = pick_dtype(dtype, dev)
     tok = load_tokenizer(model_id, revision)

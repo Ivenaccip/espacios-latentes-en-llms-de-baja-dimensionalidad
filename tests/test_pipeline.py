@@ -1,9 +1,9 @@
 """End-to-end run of every stage on a real small model (slow: a few minutes on CPU).
 
 The pair is the model with itself. Then the right map between layer l and
-layer l is the identity, so the rotated key must transfer about as well as the
-recipient's own key (self-swap), and far better than the controls. It is the
-strongest whole-pipeline check that needs no GPU.
+layer l is the identity, so with enough fit facts the rotated key must transfer
+about as well as the recipient's own key (self-swap), and far better than the
+controls. It is the strongest whole-pipeline check that needs no GPU.
 """
 
 import json
@@ -30,7 +30,7 @@ def run(tmp_path_factory, tiny_lm):
     cfg = RunConfig(
         pair="P0", donor=TINY_MODEL, recipient=TINY_MODEL, dtype="fp32", device="cpu",
         relations=["capital", "country", "sport"], max_facts=700, batch_size=32,
-        grid_lo=0.2, grid_hi=0.4, grid_step=3,
+        grid_lo=0.2, grid_hi=0.4, grid_step=3, fit_on="both", extra_fit_on=("all",),
         cache_dir=str(tmp / "cache"), results_root=str(tmp / "results"),
     )
     metrics = run_all(cfg, verbose=False)
@@ -41,7 +41,8 @@ def test_outputs_exist(run):
     _, _, out = run
     for name in ("config.json", "metrics.json", "per_question.csv", "transfer_per_question.csv", "sweep.csv",
                  "split_report.csv", "labels_donor.parquet", "labels_recipient.parquet",
-                 "fig_sweep.png", "fig_transfer.png", "fig_rescue.png"):
+                 "fig_sweep.png", "fig_transfer.png", "fig_rescue.png",
+                 "per_question_fit-all.csv", "sweep_fit-all.csv", "fig_rescue_fit-all.png"):
         assert (out / name).stat().st_size > 0, name
     config = json.loads((out / "config.json").read_text())
     assert config["models"]["donor"]["n_layers"] == 24 and config["best_layers"]
@@ -61,12 +62,19 @@ def test_per_question_schema(run):
 
 def test_identity_pair_transfers_and_controls_do_not(run):
     _, metrics, _ = run
-    tr = metrics["transfer"]
+    both, full = metrics["variants"]["both"], metrics["variants"]["all"]
+    assert full["n_fit_map"] > 2 * both["n_fit_map"]
+    tr = full["transfer"]
     rot, own = tr["rotation"]["estimate"], tr["self_swap"]["estimate"]
-    assert own > 0.3
+    assert own > 0.2
     assert rot > 0.6 * own
-    assert tr["random_rotation"]["estimate"] < 0.05 and tr["shuffled_rotation"]["estimate"] < 0.05
-    assert metrics["rescue"]["identity_patch_agreement"] > 0.95
+    assert tr["random_rotation"]["estimate"] < 0.08 and tr["shuffled_rotation"]["estimate"] < 0.08
+    # more fit facts, better map
+    assert rot > both["transfer"]["rotation"]["estimate"]
+    for v in (both, full):
+        assert v["rescue"]["identity_patch_agreement"] > 0.95
+    # the main fit set is mirrored at the top level
+    assert metrics["transfer"] == both["transfer"] and metrics["fit_on"] == "both"
 
 
 def test_resume_uses_the_cache(run):

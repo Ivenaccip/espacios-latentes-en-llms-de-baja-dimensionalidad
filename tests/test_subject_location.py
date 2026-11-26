@@ -134,3 +134,19 @@ def test_boundary_merge_is_flagged_not_clean():
     assert whole.loc_ok[0] and whole.loc_clean[0]
     assert cut.loc_ok[0] and not cut.loc_clean[0] and not cut.offsets_agree[0]
     assert int(cut.subj_pos[0]) == int(whole.subj_pos[0])
+
+
+@pytest.mark.parametrize("name", list(TOKENIZERS))
+def test_answer_tokens_follow_the_prompt_tokens(name):
+    """`answer_logprobs` scores the last tokens of "prompt + ' ' + answer": the
+    prompt must tokenize the same with and without the answer appended."""
+    tok = get_tokenizer(name)
+    facts = load_facts().groupby("relation").head(25)
+    rel = load_relations()
+    bos = tok.latkeys_bos_prefix
+    for kind in ("template", "paraphrase"):
+        prompts = build_prompts(facts, rel, kind)
+        alone = tok([bos + p.text for p in prompts])["input_ids"]
+        full = tok([bos + p.text + " " + a for p, a in zip(prompts, facts["answer"])])["input_ids"]
+        for a, f, p in zip(alone, full, prompts):
+            assert f[: len(a)] == a and len(f) > len(a), (name, p.text)
