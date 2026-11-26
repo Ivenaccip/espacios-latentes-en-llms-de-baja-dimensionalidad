@@ -1,0 +1,72 @@
+# Una plantilla declarativa y una paráfrasis por relación (HANDOFF §4.2).
+#
+# Reglas:
+#   - `{subject}` aparece exactamente una vez.
+#   - En `template` al sujeto lo sigue un espacio y quedan pocos tokens después:
+#     así su último token nunca se fusiona con lo que viene.
+#   - `paraphrase` usa la redacción de pregunta de PopQA en formato Q/A. Se usa en
+#     el competidor "paráfrasis" y en la prueba 2 de memoria oscura.
+#   - `fewshot_sep` separa los ejemplos del 3-shot.
+#
+# Cómo se eligieron (26-nov-2026): entre 2 y 5 variantes por relación, medidas con
+# Qwen2.5-0.5B y Qwen2.5-1.5B sobre hechos del split `fit` (nunca `val` ni `test`),
+# mitad más popular, 60-120 hechos por relación. Exactitud de la elegida, promedio
+# de los dos modelos, entre paréntesis. Donde la diferencia entre variantes era
+# ruido se dejó la forma más simple.
+#
+# OJO: en las relaciones cuyo valor es un nombre de persona (author, composer,
+# director, producer, screenwriter, father, mother) estos modelos chicos aciertan
+# 0-5% con cualquier redacción, así que ahí la elección no está validada con
+# datos. Conviene revisarla con un modelo de 7B y el 1% de los datos en el Hito 2.
+
+fewshot_sep: "\n"
+
+relations:
+  occupation:        # (11%; "The occupation of {subject} is": 0%)
+    template: "The profession of {subject} is that of"
+    paraphrase: "Q: What is {subject}'s occupation?\nA:"
+  place of birth:    # (6%)
+    template: "{subject} was born in the city of"
+    paraphrase: "Q: In what city was {subject} born?\nA:"
+  genre:             # (13%; "The genre of {subject} is": 5%)
+    template: "In terms of genre, {subject} is"
+    paraphrase: "Q: What genre is {subject}?\nA:"
+  father:            # (4%)
+    template: "The father of {subject} is"
+    paraphrase: "Q: Who is the father of {subject}?\nA:"
+  country:           # (47%)
+    template: "The country where {subject} is located is"
+    paraphrase: "Q: In what country is {subject}?\nA:"
+  producer:          # (0% con todas las variantes)
+    template: "{subject} was produced by"
+    paraphrase: "Q: Who was the producer of {subject}?\nA:"
+  director:          # (2%)
+    template: "{subject} was directed by"
+    paraphrase: "Q: Who was the director of {subject}?\nA:"
+  capital of:        # (34%)
+    template: "The city of {subject} is the capital of"
+    paraphrase: "Q: What is {subject} the capital of?\nA:"
+  screenwriter:      # (1%)
+    template: "The screenplay of {subject} was written by"
+    paraphrase: "Q: Who was the screenwriter for {subject}?\nA:"
+  composer:          # (1%)
+    template: "{subject} was composed by"
+    paraphrase: "Q: Who was the composer of {subject}?\nA:"
+  color:             # (33%)
+    template: "The color of {subject} is"
+    paraphrase: "Q: What color is {subject}?\nA:"
+  religion:          # (33%; "The religion of {subject} is": 13%)
+    template: "{subject} is affiliated with the religion of"
+    paraphrase: "Q: What is the religion of {subject}?\nA:"
+  sport:             # (46%; "The sport played by {subject} is": 28%)
+    template: "{subject} plays the sport of"
+    paraphrase: "Q: What sport does {subject} play?\nA:"
+  author:            # (4%)
+    template: "{subject} was written by"
+    paraphrase: "Q: Who is the author of {subject}?\nA:"
+  mother:            # (0-2%)
+    template: "The mother of {subject} is"
+    paraphrase: "Q: Who is the mother of {subject}?\nA:"
+  capital:           # (62%)
+    template: "The capital of {subject} is"
+    paraphrase: "Q: What is the capital of {subject}?\nA:"

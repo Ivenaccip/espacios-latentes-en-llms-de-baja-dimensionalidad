@@ -1,0 +1,20 @@
+[project]
+name = "latkeys"
+version = "0.1.0"
+description = "Experimento 5: un modelo chico rescata las memorias oscuras de uno grande (Plato's Key)."
+requires-python = ">=3.10"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = [
+    "hub: necesita archivos de Hugging Face (tokenizers o modelos chicos); se salta si no hay red ni caché",
+    "slow: carga un modelo real chico en CPU",
+]

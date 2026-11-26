@@ -1,0 +1,21 @@
+# Versiones fijadas (probadas en CPU con Python 3.13 el 26-nov-2026).
+#
+# torch NO se fija a una versión exacta a propósito:
+#   - En Colab se usa el torch preinstalado (reinstalarlo tarda y puede romper CUDA).
+#   - En RTX PRO 6000 / RTX 5090 (Blackwell) hace falta torch >= 2.7 con CUDA 12.8:
+#       pip install "torch>=2.7" --index-url https://download.pytorch.org/whl/cu128
+torch>=2.7
+transformers==5.24.1
+tokenizers==0.23.3
+huggingface_hub==2.4.0
+safetensors==0.8.0
+numpy>=2.0,<3
+pandas>=2.2,<4
+pyarrow>=17
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
+matplotlib>=3.8
+pyyaml>=6
+tqdm>=4.66
+pytest>=8

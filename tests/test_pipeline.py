@@ -1,0 +1,78 @@
+"""End-to-end run of every stage on a real small model (slow: a few minutes on CPU).
+
+The pair is the model with itself. Then the right map between layer l and
+layer l is the identity, so the rotated key must transfer about as well as the
+recipient's own key (self-swap), and far better than the controls. It is the
+strongest whole-pipeline check that needs no GPU.
+"""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from conftest import TINY_MODEL
+from latkeys.pipeline import Experiment, RunConfig, run_all, summary_text
+
+pytestmark = [pytest.mark.hub, pytest.mark.slow]
+
+PER_QUESTION_COLUMNS = [
+    "fact_id", "pair", "condition", "relation", "subject", "popularity", "base_correct", "donor_correct",
+    "gate_score", "fired", "patched_correct", "accepted", "final_correct", "n_pre", "n_post", "layer_a", "layer_b",
+]
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory, tiny_lm):
+    del tiny_lm  # only to skip when the model is not available
+    tmp = tmp_path_factory.mktemp("pipeline")
+    cfg = RunConfig(
+        pair="P0", donor=TINY_MODEL, recipient=TINY_MODEL, dtype="fp32", device="cpu",
+        relations=["capital", "country", "sport"], max_facts=700, batch_size=32,
+        grid_lo=0.2, grid_hi=0.4, grid_step=3,
+        cache_dir=str(tmp / "cache"), results_root=str(tmp / "results"),
+    )
+    metrics = run_all(cfg, verbose=False)
+    return cfg, metrics, tmp / "results" / "h1" / "P0"
+
+
+def test_outputs_exist(run):
+    _, _, out = run
+    for name in ("config.json", "metrics.json", "per_question.csv", "transfer_per_question.csv", "sweep.csv",
+                 "split_report.csv", "labels_donor.parquet", "labels_recipient.parquet",
+                 "fig_sweep.png", "fig_transfer.png", "fig_rescue.png"):
+        assert (out / name).stat().st_size > 0, name
+    config = json.loads((out / "config.json").read_text())
+    assert config["models"]["donor"]["n_layers"] == 24 and config["best_layers"]
+    assert "Resumen P0" in summary_text(json.loads((out / "metrics.json").read_text()), config)
+
+
+def test_per_question_schema(run):
+    _, _, out = run
+    df = pd.read_csv(out / "per_question.csv")
+    assert list(df.columns[: len(PER_QUESTION_COLUMNS)]) == PER_QUESTION_COLUMNS
+    assert set(df["condition"]) == {"donor_key", "random_rotation", "shuffled_rotation", "noise"}
+    assert df.groupby("condition")["fact_id"].nunique().nunique() == 1
+    oracle = df[df["gate"] == "oracle"]
+    assert (oracle["fired"] == ~oracle["base_correct"]).all()
+    assert (oracle["final_correct"] >= oracle["base_correct"]).all()  # the oracle never damages
+
+
+def test_identity_pair_transfers_and_controls_do_not(run):
+    _, metrics, _ = run
+    tr = metrics["transfer"]
+    rot, own = tr["rotation"]["estimate"], tr["self_swap"]["estimate"]
+    assert own > 0.3
+    assert rot > 0.6 * own
+    assert tr["random_rotation"]["estimate"] < 0.05 and tr["shuffled_rotation"]["estimate"] < 0.05
+    assert metrics["rescue"]["identity_patch_agreement"] > 0.95
+
+
+def test_resume_uses_the_cache(run):
+    cfg, metrics, _ = run
+    exp = Experiment(cfg, verbose=False)
+    assert exp.cache_root.exists()
+    again = run_all(cfg, verbose=False)
+    assert again["transfer"]["rotation"]["estimate"] == metrics["transfer"]["rotation"]["estimate"]
+    assert np.isclose(again["acc_recipient"], metrics["acc_recipient"])

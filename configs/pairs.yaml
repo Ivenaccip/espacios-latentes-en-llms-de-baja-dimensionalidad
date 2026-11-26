@@ -1,0 +1,64 @@
+# Parejas donante -> receptor (HANDOFF §4.1). Todos son modelos base.
+# IDs y revisiones verificados contra la API de Hugging Face el 26-nov-2026.
+# `gated: true` = hay que aceptar la licencia en Hugging Face con la cuenta del HF_TOKEN.
+
+models:
+  Qwen/Qwen2.5-0.5B:
+    revision: 060db6499f32faf8b98477b0a26969ef7d8b9987
+    gated: false
+  Qwen/Qwen2.5-1.5B:
+    revision: 8faed761d45a263340a0528343f099c05c9a4323
+    gated: false
+  Qwen/Qwen2.5-7B:
+    revision: d149729398750b98c0af14eb82c78cfe92750796
+    gated: false
+  meta-llama/Llama-3.2-3B:
+    revision: 13afe5124825b4f3751f836b40dafda64c1ed062
+    gated: true
+  meta-llama/Llama-3.1-8B:
+    revision: d04e592bb4f6aa9cfee91e2e20afa771667e1d4b
+    gated: true
+  ibm-granite/granite-3.1-2b-base:
+    revision: bcf4e33e7debde263041db41869f9cdbeaae3f01
+    gated: false
+  google/gemma-2-9b:
+    revision: 33c193028431c2fde6c6e51f29e6f17b60cbfac6
+    gated: true
+    # Pendiente para el Hito 3: confirmar en la documentación de transformers
+    # la implementación de atención recomendada (softcapping).
+  mistralai/Mistral-7B-v0.3:
+    revision: caa1feb0e54d415e2df31207e5f4e273e33509b1
+    gated: false
+    # El artículo solo dice "Mistral-7B"; v0.3 es la decisión del handoff.
+
+pairs:
+  P0:
+    donor: Qwen/Qwen2.5-0.5B
+    recipient: Qwen/Qwen2.5-1.5B
+    kind: same_family
+    purpose: Juguete para depurar el pipeline en Colab gratis.
+  P1:
+    donor: Qwen/Qwen2.5-1.5B
+    recipient: Qwen/Qwen2.5-7B
+    kind: same_family
+    purpose: Validación. El artículo reporta 43% de transferencia (self-swap 65%).
+  P2:
+    donor: meta-llama/Llama-3.2-3B
+    recipient: meta-llama/Llama-3.1-8B
+    kind: same_family
+    purpose: Segunda familia. El artículo reporta 45% (self-swap 53%).
+  P3:
+    donor: Qwen/Qwen2.5-1.5B
+    recipient: meta-llama/Llama-3.1-8B
+    kind: cross_family
+    purpose: Cruzada con donante chico.
+  P4:
+    donor: ibm-granite/granite-3.1-2b-base
+    recipient: google/gemma-2-9b
+    kind: cross_family
+    purpose: Otra arquitectura de receptor.
+  Ref:
+    donor: mistralai/Mistral-7B-v0.3
+    recipient: meta-llama/Llama-3.1-8B
+    kind: same_size
+    purpose: Medir cuánto se pierde al achicar el donante.

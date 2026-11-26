@@ -1,0 +1,40 @@
+{
+  "source": "akariasai/PopQA@098765c79ea10a2cb19c828324e33281b8336ec0",
+  "raw_rows": 14267,
+  "dropped_empty_subject": 3,
+  "dropped_long_subject": 0,
+  "dropped_ambiguous_subject_rows": 1385,
+  "merged_multi_valued_rows": 399,
+  "dropped_answer_in_subject": 272,
+  "dropped_no_valid_answer": 0,
+  "facts": 12208,
+  "subjects": 10068,
+  "relations": 16,
+  "facts_per_relation": {
+    "author": 1325,
+    "capital": 502,
+    "capital of": 218,
+    "color": 33,
+    "composer": 832,
+    "country": 784,
+    "director": 1635,
+    "father": 523,
+    "genre": 1460,
+    "mother": 187,
+    "occupation": 530,
+    "place of birth": 579,
+    "producer": 1234,
+    "religion": 319,
+    "screenwriter": 1533,
+    "sport": 514
+  },
+  "popularity_quantiles": {
+    "0.0": 2,
+    "0.2": 168,
+    "0.4": 507,
+    "0.5": 901,
+    "0.6": 1680,
+    "0.8": 8816,
+    "1.0": 15101521
+  }
+}

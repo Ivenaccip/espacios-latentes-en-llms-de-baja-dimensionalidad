@@ -1,0 +1,708 @@
+"""The experiment as resumable stages (HANDOFF §5 part A, §8).
+
+Order for one pair (models are loaded one at a time):
+
+    donor:      label -> extract_keys
+    recipient:  label -> extract_keys -> sweep -> transfer -> rescue
+
+Expensive outputs (labels, keys, sweep) are written to disk as they are
+produced; re-running a stage resumes where it stopped.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import mapping
+from .cost import CostModel
+from .data import (
+    REPO_ROOT,
+    build_prompts,
+    choose_swap_partners,
+    load_facts,
+    load_pairs,
+    load_relations,
+    model_slug,
+    subsample_facts,
+    _stable_int,
+)
+from .keys import Eta, get_keys
+from .metrics import bootstrap_ci, mcnemar, rescue_damage
+from .models import LM, environment_report, load_lm
+from .patching import answer_logprobs, run_base, run_with_patched_key
+from .scoring import is_correct
+
+
+@dataclass
+class RunConfig:
+    pair: str
+    hito: str = "h1"
+    max_facts: int | None = None  # smoke runs: subsample of the facts
+    batch_size: int = 64
+    dtype: str = "auto"
+    device: str = "auto"
+    grid_lo: float = 0.10
+    grid_hi: float = 0.50
+    grid_step: int = 2
+    max_fit: int = 4000
+    max_sweep_val: int = 500
+    max_new_tokens: int = 8
+    seed: int = 0
+    cache_dir: str = str(REPO_ROOT / "cache")
+    results_root: str = str(REPO_ROOT / "results")
+    svd_device: str = "auto"
+    results_subdir: str | None = None  # default: <hito>/<pair>
+    # Debugging only: restrict to some relations, or override the pair's models.
+    relations: list[str] | None = None
+    donor: str | None = None
+    recipient: str | None = None
+
+
+def _jsonable(x):
+    if isinstance(x, dict):
+        return {str(k): _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, (np.floating, float)):
+        return None if not math.isfinite(float(x)) else float(x)
+    if isinstance(x, (np.bool_,)):
+        return bool(x)
+    if isinstance(x, Path):
+        return str(x)
+    return x
+
+
+def write_json(path: Path, obj) -> None:
+    path.write_text(json.dumps(_jsonable(obj), indent=2, ensure_ascii=False) + "\n")
+
+
+class Experiment:
+    def __init__(self, cfg: RunConfig, verbose: bool = True):
+        self.cfg = cfg
+        self.verbose = verbose
+        pairs = load_pairs()
+        self.spec = pairs["pairs"][cfg.pair]
+        self.model_cfg = pairs["models"]
+        self.donor_id = cfg.donor or self.spec["donor"]
+        self.recipient_id = cfg.recipient or self.spec["recipient"]
+
+        facts = load_facts(seed=0)
+        if cfg.relations:
+            facts = facts[facts["relation"].isin(cfg.relations)].reset_index(drop=True)
+        if cfg.max_facts:
+            facts = subsample_facts(facts, cfg.max_facts, seed=cfg.seed)
+        self.facts = facts.reset_index(drop=True)
+        self.relations = load_relations()
+        self.prompts = build_prompts(self.facts, self.relations)
+
+        h = hashlib.sha256()
+        for fid, p in zip(self.facts["fact_id"], self.prompts):
+            h.update(f"{fid}\t{p.text}\n".encode())
+        h.update(f"max_new_tokens={cfg.max_new_tokens}".encode())
+        self.data_tag = h.hexdigest()[:12]
+
+        sub = cfg.results_subdir or f"{cfg.hito}/{cfg.pair}"
+        self.out_dir = Path(cfg.results_root) / sub
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        self.cache_root = Path(cfg.cache_dir) / self.data_tag
+        self.timings: dict[str, float] = {}
+        self.env: dict = {}
+        self.model_info: dict[str, dict] = {}
+        self.labels: dict[str, pd.DataFrame] = {}
+        self._keys: dict[str, tuple[np.ndarray, list[int]]] = {}
+        self._maps: dict = {}
+        self.best_layers: tuple[int, int] | None = None
+
+    # ------------------------------------------------------------------ utils
+
+    def log(self, *a) -> None:
+        if self.verbose:
+            print(*a, flush=True)
+
+    def model_id(self, role: str) -> str:
+        return self.donor_id if role == "donor" else self.recipient_id
+
+    def load(self, role: str) -> LM:
+        mid = self.model_id(role)
+        t0 = time.time()
+        lm = load_lm(mid, revision=self.model_cfg[mid]["revision"], dtype=self.cfg.dtype, device=self.cfg.device)
+        self.model_info[role] = {
+            "model_id": mid,
+            "revision": lm.revision,
+            "n_layers": lm.n_layers,
+            "d_model": lm.d_model,
+            "n_params": lm.n_params,
+            "dtype": str(lm.dtype).replace("torch.", ""),
+            "device": str(lm.device),
+            "bos_prefix": lm.tokenizer.latkeys_bos_prefix,
+        }
+        self.log(
+            f"[{role}] {mid}: {lm.n_layers} capas, d={lm.d_model}, {lm.n_params / 1e9:.2f}B parámetros, "
+            f"{self.model_info[role]['dtype']} en {lm.device} (carga: {time.time() - t0:.0f} s)"
+        )
+        return lm
+
+    def _model_dir(self, lm: LM) -> Path:
+        dtype = str(lm.dtype).replace("torch.", "")
+        d = self.cache_root / f"{model_slug(lm.model_id)}@{(lm.revision or 'main')[:8]}_{dtype}"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def _role_dir(self, role: str) -> Path:
+        info = self.model_info[role]
+        return self.cache_root / f"{model_slug(info['model_id'])}@{(info['revision'] or 'main')[:8]}_{info['dtype']}"
+
+    def _chunks(self, items: np.ndarray) -> list[np.ndarray]:
+        """First a ~1% probe chunk (for the time estimate), then regular chunks."""
+        n = len(items)
+        if n == 0:
+            return []
+        bs = self.cfg.batch_size
+        first = min(n, max(bs, math.ceil(0.01 * n)))
+        size = 16 * bs
+        return [items[:first]] + [items[i:i + size] for i in range(first, n, size)]
+
+    def _timed(self, name: str, t0: float) -> None:
+        self.timings[name] = self.timings.get(name, 0.0) + time.time() - t0
+
+    def save_config(self) -> None:
+        if not self.env:
+            self.env = environment_report(verbose=False)
+        write_json(
+            self.out_dir / "config.json",
+            {
+                "pair": self.cfg.pair,
+                "spec": self.spec,
+                "config": asdict(self.cfg),
+                "models": self.model_info,
+                "environment": self.env,
+                "data_tag": self.data_tag,
+                "n_facts": len(self.facts),
+                "split_sizes": self.facts["split"].value_counts().to_dict(),
+                "best_layers": self.best_layers,
+                "timings_s": self.timings,
+            },
+        )
+
+    # ----------------------------------------------------------------- labels
+
+    def label(self, lm: LM, role: str) -> pd.DataFrame:
+        """Run the model on every fact: generation, correctness, first-token stats
+        and the log-prob of the full answer. Resumable."""
+        t0 = time.time()
+        d = self._model_dir(lm)
+        final, partial = d / "labels.parquet", d / "labels.partial.parquet"
+        if final.exists():
+            df = pd.read_parquet(final)
+            self.log(f"[{role}] etiquetas en caché: {final}")
+        else:
+            done = pd.read_parquet(partial) if partial.exists() else None
+            seen = set(done["fact_id"]) if done is not None else set()
+            todo = np.array([i for i, f in enumerate(self.facts["fact_id"]) if f not in seen], dtype=np.int64)
+            if seen:
+                self.log(f"[{role}] reanudando etiquetas: {len(seen)} hechos ya hechos")
+            eta = Eta(len(todo), f"etiquetas {role}", self.verbose)
+            for chunk in self._chunks(todo):
+                part = self._label_chunk(lm, chunk)
+                done = part if done is None else pd.concat([done, part], ignore_index=True)
+                done.to_parquet(partial, index=False)
+                eta.update(len(chunk))
+            df = done.set_index("fact_id").loc[self.facts["fact_id"]].reset_index()
+            df.to_parquet(final, index=False)
+            partial.unlink(missing_ok=True)
+        df.to_parquet(self.out_dir / f"labels_{role}.parquet", index=False)
+        self.labels[role] = df
+        self._timed(f"label_{role}", t0)
+        self.log(
+            f"[{role}] exactitud: {100 * df['correct'].mean():.1f}% de {len(df)} hechos; "
+            f"sujeto localizado en {100 * df['loc_ok'].mean():.2f}% "
+            f"(offsets y prefijo coinciden en {100 * df['offsets_agree'].mean():.2f}%)"
+        )
+        return df
+
+    def _label_chunk(self, lm: LM, idx: np.ndarray) -> pd.DataFrame:
+        sub = self.facts.iloc[idx]
+        prompts = [self.prompts[i] for i in idx]
+        kw = dict(batch_size=self.cfg.batch_size, verbose=False)
+        g = run_base(lm, prompts, max_new_tokens=self.cfg.max_new_tokens, **kw)
+        lp = answer_logprobs(lm, prompts, list(sub["answer"]), **kw)
+        from .keys import encode  # flags only; cheap
+
+        agree = np.concatenate(
+            [encode(lm.tokenizer, prompts[i:i + 256]).offsets_agree for i in range(0, len(prompts), 256)]
+        )
+        return pd.DataFrame(
+            {
+                "fact_id": sub["fact_id"].to_numpy(),
+                "generation": g.text,
+                "correct": [is_correct(t, a) for t, a in zip(g.text, sub["aliases"])],
+                "first_token": g.first_token,
+                "p1": g.p1,
+                "p2": g.p2,
+                "entropy": g.entropy,
+                "answer_logprob": lp,
+                "n_pre": g.n_pre,
+                "n_post": g.n_post,
+                "loc_ok": g.loc_ok,
+                "offsets_agree": agree,
+            }
+        )
+
+    # ------------------------------------------------------------------- keys
+
+    def extract_keys(self, lm: LM, role: str) -> tuple[np.ndarray, list[int]]:
+        """Keys of every fact at every grid layer, float16 on disk. Resumable."""
+        t0 = time.time()
+        d = self._model_dir(lm)
+        npy, meta_path = d / "keys.npy", d / "keys.json"
+        layers = mapping.layer_grid(lm.n_layers, self.cfg.grid_lo, self.cfg.grid_hi, self.cfg.grid_step)
+        N = len(self.facts)
+        shape = (N, len(layers), lm.d_model)
+        meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+        resumable = npy.exists() and meta.get("layers") == layers and meta.get("shape") == list(shape)
+        start = int(meta.get("done", 0)) if resumable else 0
+        if start < N:
+            arr = np.lib.format.open_memmap(npy, mode="r+" if resumable else "w+", dtype=np.float16, shape=shape)
+            if start:
+                self.log(f"[{role}] reanudando llaves desde el hecho {start}")
+            todo = np.arange(start, N)
+            eta = Eta(len(todo), f"llaves {role}", self.verbose)
+            for chunk in self._chunks(todo):
+                out = get_keys(lm, [self.prompts[i] for i in chunk], layers, self.cfg.batch_size, verbose=False)
+                arr[chunk] = out.keys
+                arr.flush()
+                write_json(meta_path, {"layers": layers, "shape": list(shape), "done": int(chunk[-1]) + 1})
+                eta.update(len(chunk))
+            del arr
+        else:
+            self.log(f"[{role}] llaves en caché: {npy}")
+        keys = np.load(npy, mmap_mode="r")
+        self._keys[role] = (keys, layers)
+        self.model_info[role]["grid_layers"] = layers
+        self._timed(f"keys_{role}", t0)
+        self.log(f"[{role}] llaves: {keys.shape} float16 ({keys.nbytes / 2**20:.0f} MB), capas {layers}")
+        return keys, layers
+
+    def keys(self, role: str, layer: int, idx: np.ndarray) -> np.ndarray:
+        arr, layers = self._keys[role]
+        return np.asarray(arr[np.sort(idx), layers.index(layer)], dtype=np.float32)[np.argsort(np.argsort(idx))]
+
+    # ----------------------------------------------------------------- splits
+
+    def known(self) -> pd.DataFrame:
+        """Per-fact table: split, who knows the fact, and whether it is usable."""
+        a, b = self.labels["donor"], self.labels["recipient"]
+        t = self.facts[["fact_id", "subject", "relation", "popularity", "pop_quintile", "split"]].copy()
+        t["donor_correct"] = a["correct"].to_numpy()
+        t["base_correct"] = b["correct"].to_numpy()
+        t["usable"] = (a["loc_ok"] & b["loc_ok"]).to_numpy()
+        t["both"] = t["donor_correct"] & t["base_correct"] & t["usable"]
+        return t
+
+    def split_report(self) -> pd.DataFrame:
+        t = self.known()
+        rep = t.groupby("split").agg(
+            hechos=("fact_id", "size"),
+            sujetos=("subject", "nunique"),
+            receptor_sabe=("base_correct", "sum"),
+            donante_sabe=("donor_correct", "sum"),
+            ambos_saben=("both", "sum"),
+        )
+        rep["receptor_falla_donante_sabe"] = t[~t["base_correct"] & t["donor_correct"]].groupby("split").size()
+        rep = rep.reindex(["fit", "val", "test"]).fillna(0).astype(int)
+        rep.to_csv(self.out_dir / "split_report.csv")
+        n_fit = int(rep.loc["fit", "ambos_saben"])
+        if self.verbose:
+            print(rep.to_string())
+            print(f"\nHechos para ajustar el mapa (fit, ambos saben): {min(n_fit, self.cfg.max_fit)}")
+            if n_fit < 2000:
+                print(
+                    f"*** AVISO: fit = {n_fit} < 2,000 hechos que ambos saben. Con menos hechos que dimensiones "
+                    "el mapa solo queda determinado en el subespacio que cubren. ***"
+                )
+        return rep
+
+    def _fit_idx(self) -> np.ndarray:
+        t = self.known()
+        idx = np.flatnonzero((t["split"] == "fit") & t["both"])
+        if len(idx) > self.cfg.max_fit:
+            order = sorted(idx, key=lambda i: _stable_int(f"fit:{self.cfg.seed}:{self.facts.at[i, 'fact_id']}"))
+            idx = np.sort(np.array(order[: self.cfg.max_fit]))
+        return idx
+
+    def _swap_pairs(self, split: str, cap: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """(X, Y) row indices for the transfer protocol within one split."""
+        t = self.known()
+        pool = self.facts[(t["split"] == split) & t["both"]]
+        partners = choose_swap_partners(pool, seed=self.cfg.seed)
+        pos = {f: i for i, f in enumerate(self.facts["fact_id"])}
+        x = np.array([pos[f] for f in partners["fact_id"]], dtype=np.int64)
+        y = np.array([pos[f] for f in partners["partner_id"]], dtype=np.int64)
+        if cap and len(x) > cap:
+            keep = np.sort(np.random.default_rng(self.cfg.seed).choice(len(x), cap, replace=False))
+            x, y = x[keep], y[keep]
+        return x, y
+
+    # -------------------------------------------------------------------- maps
+
+    def _svd_device(self) -> str:
+        if self.cfg.svd_device != "auto":
+            return self.cfg.svd_device
+        import torch
+
+        return "cuda" if torch.cuda.is_available() else "cpu"
+
+    def fit_map(self, layer_a: int, layer_b: int, kind: str = "procrustes") -> mapping.KeyMap:
+        key = (layer_a, layer_b, kind)
+        if key in self._maps:
+            return self._maps[key]
+        idx = self._fit_idx()
+        ka, kb = self.keys("donor", layer_a, idx), self.keys("recipient", layer_b, idx)
+        if kind == "procrustes":
+            m = mapping.fit_procrustes(ka, kb, device=self._svd_device())
+        elif kind == "shuffled":
+            m = mapping.fit_shuffled(ka, kb, seed=self.cfg.seed, device=self._svd_device())
+        elif kind == "random":
+            base = self.fit_map(layer_a, layer_b)
+            m = base.with_rotation(mapping.random_rotation(kb.shape[1], ka.shape[1], self.cfg.seed), "random")
+        else:
+            raise ValueError(kind)
+        self._maps[key] = m
+        return m
+
+    # ------------------------------------------------------------------- sweep
+
+    def sweep(self, lm_b: LM) -> pd.DataFrame:
+        """Transfer accuracy on `val` for every (l_a, l_b) of the grid. Resumable."""
+        t0 = time.time()
+        path = self.out_dir / "sweep.csv"
+        la_grid, lb_grid = self._keys["donor"][1], self._keys["recipient"][1]
+        x, y = self._swap_pairs("val", self.cfg.max_sweep_val)
+        if len(x) == 0:
+            raise RuntimeError("no hay pares de validación: ningún hecho de `val` lo saben ambos modelos")
+        if len(x) < 100:
+            self.log(f"*** AVISO: solo {len(x)} swaps de validación; la elección de capas será ruidosa. ***")
+        prompts = [self.prompts[i] for i in x]
+        ali_x, ali_y = [self.facts.at[i, "aliases"] for i in x], [self.facts.at[i, "aliases"] for i in y]
+        rows = pd.read_csv(path).to_dict("records") if path.exists() else []
+        rows = [r for r in rows if r["n"] == len(x)]
+        done = {(r["layer_a"], r["layer_b"]) for r in rows}
+        grid = [(la, lb) for la in la_grid for lb in lb_grid if (la, lb) not in done]
+        self.log(
+            f"[barrido] {len(la_grid)}x{len(lb_grid)} pares de capas, {len(x)} swaps de validación, "
+            f"mapa ajustado con {len(self._fit_idx())} hechos"
+        )
+        eta = Eta(len(grid) * len(x), "barrido de capas", self.verbose)
+        for la, lb in grid:
+            new = self.fit_map(la, lb).apply(self.keys("donor", la, y))
+            out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
+            rows.append(
+                {
+                    "layer_a": la,
+                    "layer_b": lb,
+                    "transfer_acc": float(np.mean([is_correct(t, a) for t, a in zip(out.text, ali_y)])),
+                    "kept_original": float(np.mean([is_correct(t, a) for t, a in zip(out.text, ali_x)])),
+                    "n": len(x),
+                }
+            )
+            pd.DataFrame(rows).to_csv(path, index=False)
+            self._maps.pop((la, lb, "procrustes"), None)  # keep memory flat
+            eta.update(len(x))
+        df = pd.DataFrame(rows).sort_values(["layer_a", "layer_b"]).reset_index(drop=True)
+        best = df.sort_values(["transfer_acc", "layer_a", "layer_b"], ascending=[False, True, True]).iloc[0]
+        self.best_layers = (int(best["layer_a"]), int(best["layer_b"]))
+        self._timed("sweep", t0)
+        la, lb = self.best_layers
+        self.log(
+            f"[barrido] mejores capas: l_A={la} ({100 * la / self.model_info['donor']['n_layers']:.0f}% de profundidad), "
+            f"l_B={lb} ({100 * lb / self.model_info['recipient']['n_layers']:.0f}%), "
+            f"transferencia en val = {100 * best['transfer_acc']:.1f}%"
+        )
+        self.save_config()
+        return df
+
+    # ---------------------------------------------------------------- transfer
+
+    def transfer(self, lm_b: LM) -> tuple[pd.DataFrame, dict]:
+        """Transfer accuracy on `test` at the chosen layers, with controls."""
+        t0 = time.time()
+        la, lb = self.best_layers
+        x, y = self._swap_pairs("test")
+        prompts = [self.prompts[i] for i in x]
+        ali_x, ali_y = [self.facts.at[i, "aliases"] for i in x], [self.facts.at[i, "aliases"] for i in y]
+        ka = self.keys("donor", la, y)
+        conditions = {
+            "rotation": self.fit_map(la, lb).apply(ka),
+            "random_rotation": self.fit_map(la, lb, "random").apply(ka),
+            "shuffled_rotation": self.fit_map(la, lb, "shuffled").apply(ka),
+            "self_swap": self.keys("recipient", lb, y),
+        }
+        frames, metrics = [], {"n_swaps": len(x), "layer_a": la, "layer_b": lb}
+        eta = Eta(len(conditions) * len(x), "transferencia (test)", self.verbose)
+        for name, new in conditions.items():
+            out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
+            f = pd.DataFrame(
+                {
+                    "fact_id": self.facts["fact_id"].to_numpy()[x],
+                    "partner_id": self.facts["fact_id"].to_numpy()[y],
+                    "pair": self.cfg.pair,
+                    "condition": name,
+                    "relation": self.facts["relation"].to_numpy()[x],
+                    "subject": self.facts["subject"].to_numpy()[x],
+                    "success": [is_correct(t, a) for t, a in zip(out.text, ali_y)],
+                    "kept_original": [is_correct(t, a) for t, a in zip(out.text, ali_x)],
+                    "generation": out.text,
+                    "layer_a": la,
+                    "layer_b": lb,
+                }
+            )
+            frames.append(f)
+            metrics[name] = bootstrap_ci(f["success"].to_numpy(), f["subject"].to_numpy(), seed=self.cfg.seed)
+            eta.update(len(x))
+        df = pd.concat(frames, ignore_index=True)
+        df.to_csv(self.out_dir / "transfer_per_question.csv", index=False)
+        ss = metrics["self_swap"]["estimate"]
+        metrics["retention_vs_self_swap"] = metrics["rotation"]["estimate"] / ss if ss else float("nan")
+        self._timed("transfer", t0)
+        return df, metrics
+
+    # ------------------------------------------------------------------ rescue
+
+    def rescue(self, lm_b: LM, n_identity_check: int = 256) -> tuple[pd.DataFrame, dict]:
+        """Rescue protocol on `test`: the donor key of the *same* subject.
+
+        Every test question is run under every key condition, so both the oracle
+        detector (intervene exactly on base failures) and "always intervene" can
+        be read from the same table.
+        """
+        t0 = time.time()
+        la, lb = self.best_layers
+        t = self.known()
+        idx = np.flatnonzero((t["split"] == "test") & t["usable"])
+        prompts = [self.prompts[i] for i in idx]
+        aliases = [self.facts.at[i, "aliases"] for i in idx]
+        lab_a, lab_b = self.labels["donor"].iloc[idx], self.labels["recipient"].iloc[idx]
+        base = lab_b["correct"].to_numpy()
+        own = self.keys("recipient", lb, idx)
+        ka = self.keys("donor", la, idx)
+        donor_mapped = self.fit_map(la, lb).apply(ka)
+        conditions = {
+            "donor_key": donor_mapped,
+            "random_rotation": self.fit_map(la, lb, "random").apply(ka),
+            "shuffled_rotation": self.fit_map(la, lb, "shuffled").apply(ka),
+            "noise": mapping.noise_keys(own, donor_mapped, seed=self.cfg.seed),
+        }
+        metrics: dict = {"n_test": len(idx), "layer_a": la, "layer_b": lb, "acc_base": float(base.mean())}
+
+        # Sanity check of the patching machinery: the recipient's own key must
+        # reproduce the unpatched run.
+        k = min(n_identity_check, len(idx))
+        ident = run_with_patched_key(lm_b, prompts[:k], lb, own[:k], self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
+        same = np.mean([a == b for a, b in zip(ident.text, lab_b["generation"].iloc[:k])])
+        metrics["identity_patch_agreement"] = float(same)
+        self.log(f"[rescate] parche identidad (llave propia): {100 * same:.1f}% de {k} generaciones idénticas a la base")
+
+        cm = CostModel(
+            self.model_info["donor"]["n_params"], self.model_info["recipient"]["n_params"],
+            la, self.model_info["donor"]["n_layers"], lb, self.model_info["recipient"]["n_layers"],
+        )
+        frames = []
+        eta = Eta(len(conditions) * len(idx), "rescate (test)", self.verbose)
+        for name, new in conditions.items():
+            out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
+            patched = np.array([is_correct(tx, a) for tx, a in zip(out.text, aliases)])
+            fired = ~base
+            f = pd.DataFrame(
+                {
+                    "fact_id": self.facts["fact_id"].to_numpy()[idx],
+                    "pair": self.cfg.pair,
+                    "condition": name,
+                    "relation": self.facts["relation"].to_numpy()[idx],
+                    "subject": self.facts["subject"].to_numpy()[idx],
+                    "popularity": self.facts["popularity"].to_numpy()[idx],
+                    "base_correct": base,
+                    "donor_correct": lab_a["correct"].to_numpy(),
+                    "gate_score": np.nan,
+                    "fired": fired,
+                    "patched_correct": patched,
+                    "accepted": fired,
+                    "final_correct": np.where(fired, patched, base),
+                    "n_pre": lab_b["n_pre"].to_numpy(),
+                    "n_post": lab_b["n_post"].to_numpy(),
+                    "layer_a": la,
+                    "layer_b": lb,
+                    "gate": "oracle",
+                    "n_pre_donor": lab_a["n_pre"].to_numpy(),
+                    "p1_base": lab_b["p1"].to_numpy(),
+                    "p1_patched": out.p1,
+                    "base_generation": lab_b["generation"].to_numpy(),
+                    "patched_generation": out.text,
+                }
+            )
+            frames.append(f)
+            metrics[name] = self._rescue_metrics(f, cm)
+            eta.update(len(idx))
+        df = pd.concat(frames, ignore_index=True)
+        df.to_csv(self.out_dir / "per_question.csv", index=False)
+        self._timed("rescue", t0)
+        return df, metrics
+
+    def _rescue_metrics(self, f: pd.DataFrame, cm: CostModel) -> dict:
+        base, patched = f["base_correct"].to_numpy(), f["patched_correct"].to_numpy()
+        subj = f["subject"].to_numpy()
+        rescued = ~base & patched
+        seed = self.cfg.seed
+        out = {
+            "oracle": {
+                **rescue_damage(base, f["final_correct"].to_numpy()),
+                "rescue_rate_ci": bootstrap_ci(rescued, subj, weights=~base, seed=seed),
+                "extra_cost": cm.extra_cost("oracle", f["n_pre_donor"], f["n_pre"], f["n_post"], f["fired"]),
+            },
+            "always": {
+                **rescue_damage(base, patched),
+                "mcnemar": mcnemar(base, patched),
+                "delta_acc_ci": bootstrap_ci(patched.astype(float) - base.astype(float), subj, seed=seed),
+                "extra_cost": cm.extra_cost("G0", f["n_pre_donor"], f["n_pre"], f["n_post"]),
+            },
+            "by_donor_knowledge": {},
+        }
+        for label, mask in (("donor_knows", f["donor_correct"].to_numpy()), ("donor_does_not_know", ~f["donor_correct"].to_numpy())):
+            miss = ~base & mask
+            out["by_donor_knowledge"][label] = {
+                "n_base_miss": int(miss.sum()),
+                "rescued": int((rescued & mask).sum()),
+                "rescue_rate_ci": bootstrap_ci(rescued & mask, subj, weights=miss, seed=seed),
+            }
+        return out
+
+    # ----------------------------------------------------------------- summary
+
+    def figures(self, sweep: pd.DataFrame, transfer: dict, rescue: dict) -> list[Path]:
+        from . import plots
+
+        a, b = self.model_info["donor"], self.model_info["recipient"]
+        name = f"{self.cfg.pair}: {self.donor_id.split('/')[-1]} -> {self.recipient_id.split('/')[-1]}"
+        la, lb = self.best_layers
+        return [
+            plots.plot_sweep(
+                sweep, a["n_layers"], b["n_layers"], self.out_dir / "fig_sweep.png",
+                f"{name}. Transferencia en validación por par de capas",
+            ),
+            plots.plot_transfer(
+                transfer, self.out_dir / "fig_transfer.png",
+                f"{name}. Transferencia (llave de otro sujeto), capas l_A={la}, l_B={lb}",
+            ),
+            plots.plot_rescue(
+                rescue, self.out_dir / "fig_rescue.png",
+                f"{name}. Rescate con detector oráculo (llave del mismo sujeto)",
+            ),
+        ]
+
+    def save_metrics(self, transfer: dict | None, rescue: dict | None, sweep: pd.DataFrame | None = None) -> dict:
+        metrics = {
+            "pair": self.cfg.pair,
+            "donor": self.donor_id,
+            "recipient": self.recipient_id,
+            "n_facts": len(self.facts),
+            "acc_donor": float(self.labels["donor"]["correct"].mean()),
+            "acc_recipient": float(self.labels["recipient"]["correct"].mean()),
+            "n_fit_map": int(len(self._fit_idx())),
+            "best_layers": self.best_layers,
+            "transfer": transfer,
+            "rescue": rescue,
+        }
+        if sweep is not None:
+            metrics["sweep_best_val"] = float(sweep["transfer_acc"].max())
+            metrics["sweep_n_val"] = int(sweep["n"].iloc[0])
+        write_json(self.out_dir / "metrics.json", metrics)
+        self.save_config()
+        return metrics
+
+
+def pct(ci: dict) -> str:
+    """'12.3% [10.1, 14.6]' from a bootstrap dict."""
+    e, lo, hi = ci["estimate"], ci["ci_low"], ci["ci_high"]
+    if e is None or not math.isfinite(e):
+        return "n/d"
+    return f"{100 * e:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]"
+
+
+def summary_text(metrics: dict, config: dict | None = None) -> str:
+    """Compact text block to paste back in the chat."""
+    L = [
+        f"=== Resumen {metrics['pair']}: {metrics['donor']} -> {metrics['recipient']} ===",
+        f"hechos: {metrics['n_facts']} | exactitud donante {100 * metrics['acc_donor']:.1f}% | "
+        f"receptor {100 * metrics['acc_recipient']:.1f}%",
+        f"mapa ajustado con {metrics['n_fit_map']} hechos | capas (l_A, l_B) = {tuple(metrics['best_layers'])}",
+    ]
+    tr = metrics.get("transfer")
+    if tr:
+        L.append(f"-- Transferencia en test ({tr['n_swaps']} swaps), IC 95% por sujeto --")
+        for k in ("rotation", "self_swap", "random_rotation", "shuffled_rotation"):
+            L.append(f"  {k:<18} {pct(tr[k])}")
+        r = tr["retention_vs_self_swap"]
+        L.append(f"  retención vs self-swap: {100 * r:.0f}%" if r is not None and math.isfinite(r) else "  retención: n/d")
+    rs = metrics.get("rescue")
+    if rs:
+        L.append(
+            f"-- Rescate en test ({rs['n_test']} preguntas, exactitud base {100 * rs['acc_base']:.1f}%), detector oráculo --"
+        )
+        L.append(f"  parche identidad: {100 * rs['identity_patch_agreement']:.1f}% idéntico a la base")
+        for k in ("donor_key", "random_rotation", "shuffled_rotation", "noise"):
+            o, a = rs[k]["oracle"], rs[k]["always"]
+            L.append(
+                f"  {k:<18} rescate {pct(o['rescue_rate_ci'])} ({o['rescued']}/{o['n_base_miss']}) | "
+                f"si interviene siempre: daño {100 * a['damage_rate']:.1f}% ({a['damaged']}/{a['n_base_hit']}), "
+                f"neto {a['net_gain']:+d}"
+            )
+        dk = rs["donor_key"]["by_donor_knowledge"]
+        L.append(
+            f"  donor_key, donante sabe: {pct(dk['donor_knows']['rescue_rate_ci'])} "
+            f"({dk['donor_knows']['rescued']}/{dk['donor_knows']['n_base_miss']}) | "
+            f"donante no sabe: {pct(dk['donor_does_not_know']['rescue_rate_ci'])} "
+            f"({dk['donor_does_not_know']['rescued']}/{dk['donor_does_not_know']['n_base_miss']})"
+        )
+    if config:
+        env = config.get("environment", {})
+        total = sum(config.get("timings_s", {}).values())
+        L.append(
+            f"entorno: {env.get('gpu') or 'CPU'} | torch {env.get('torch')} | transformers {env.get('transformers')} | "
+            f"commit {str(env.get('commit'))[:10]} | tiempo de cómputo {total / 60:.1f} min"
+        )
+    return "\n".join(L)
+
+
+def run_all(cfg: RunConfig, verbose: bool = True) -> dict:
+    """Every stage for one pair, one model in memory at a time."""
+    from .models import unload
+
+    exp = Experiment(cfg, verbose)
+    exp.env = environment_report(verbose)
+    lm = exp.load("donor")
+    exp.label(lm, "donor")
+    exp.extract_keys(lm, "donor")
+    unload(lm)
+    lm = exp.load("recipient")
+    exp.label(lm, "recipient")
+    exp.extract_keys(lm, "recipient")
+    exp.split_report()
+    sweep = exp.sweep(lm)
+    _, transfer = exp.transfer(lm)
+    _, rescue = exp.rescue(lm)
+    unload(lm)
+    metrics = exp.save_metrics(transfer, rescue, sweep)
+    exp.figures(sweep, transfer, rescue)
+    if verbose:
+        print()
+        print(summary_text(metrics, json.loads((exp.out_dir / "config.json").read_text())))
+    return metrics

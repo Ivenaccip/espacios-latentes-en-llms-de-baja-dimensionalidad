@@ -1,0 +1,118 @@
+"""Figures for the reports. Static PNGs; values also live in the CSV/JSON files."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg", force=False)
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+
+# One hue for the thing being tested, neutral gray for references and controls.
+BLUE = "#257de0"
+GRAY = "#9c9c9c"
+TEXT = "#191919"
+TEXT_2 = "#666666"
+GRID = "#e6e6e6"
+SEQ_BLUE = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+
+LABELS = {
+    "rotation": "Llave rotada del donante",
+    "self_swap": "Llave propia del receptor (self-swap)",
+    "random_rotation": "Control: rotación aleatoria",
+    "shuffled_rotation": "Control: rotación barajada",
+    "donor_key": "Llave rotada del donante",
+    "noise": "Control: ruido de igual norma",
+}
+
+
+def _style(ax) -> None:
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.tick_params(colors=TEXT_2, length=0, labelsize=9)
+    ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def _bars(ax, names, values, lows, highs, highlight, xlabel) -> None:
+    """Thin horizontal bars with a 95% CI whisker and the value at the tip."""
+    y = np.arange(len(names))[::-1]
+    values, lows, highs = (100 * np.asarray(v, dtype=float) for v in (values, lows, highs))
+    colors = [BLUE if n in highlight else GRAY for n in names]
+    ax.barh(y, values, height=0.42, color=colors, linewidth=0)
+    ax.hlines(y, lows, highs, color=TEXT, linewidth=1.2)
+    span = max(float(np.nanmax(highs)), 1.0)
+    for yi, v, hi in zip(y, values, highs):
+        ax.text(hi + 0.02 * span, yi, f"{v:.1f}%", va="center", ha="left", fontsize=9.5, color=TEXT)
+    ax.set_yticks(y, [LABELS.get(n, n) for n in names], fontsize=9.5, color=TEXT)
+    ax.set_xlim(0, span * 1.18)
+    ax.set_xlabel(xlabel, fontsize=9.5, color=TEXT_2)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:g}%")
+    _style(ax)
+
+
+def plot_sweep(sweep: pd.DataFrame, depth_a: int, depth_b: int, path: Path, title: str) -> Path:
+    """Heatmap of validation transfer accuracy over the layer grid."""
+    grid = sweep.pivot(index="layer_a", columns="layer_b", values="transfer_acc").sort_index(ascending=False)
+    fig, ax = plt.subplots(figsize=(1.1 + 0.62 * grid.shape[1] + 1.4, 1.3 + 0.5 * grid.shape[0]), dpi=150)
+    cmap = LinearSegmentedColormap.from_list("seq_blue", SEQ_BLUE)
+    im = ax.imshow(100 * grid.to_numpy(), cmap=cmap, aspect="auto", vmin=0)
+    ax.set_xticks(range(grid.shape[1]), [f"{l}\n{100 * l / depth_b:.0f}%" for l in grid.columns], fontsize=8.5)
+    ax.set_yticks(range(grid.shape[0]), [f"{l}  ({100 * l / depth_a:.0f}%)" for l in grid.index], fontsize=8.5)
+    ax.set_xlabel("Capa del receptor  l_B  (y % de profundidad)", fontsize=9.5, color=TEXT_2)
+    ax.set_ylabel("Capa del donante  l_A", fontsize=9.5, color=TEXT_2)
+    ax.tick_params(colors=TEXT_2, length=0)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_xticks(np.arange(-0.5, grid.shape[1]), minor=True)
+    ax.set_yticks(np.arange(-0.5, grid.shape[0]), minor=True)
+    ax.grid(which="minor", color="white", linewidth=2)
+    ax.tick_params(which="minor", length=0)
+    r, c = np.unravel_index(np.nanargmax(grid.to_numpy()), grid.shape)
+    best = 100 * grid.to_numpy()[r, c]
+    ax.text(c, r, f"{best:.1f}%", ha="center", va="center", fontsize=9.5, color="white", fontweight="bold")
+    cb = fig.colorbar(im, ax=ax, pad=0.03, fraction=0.08)
+    cb.outline.set_visible(False)
+    cb.ax.tick_params(colors=TEXT_2, length=0, labelsize=8.5)
+    cb.ax.yaxis.set_major_formatter(lambda v, _: f"{v:g}%")
+    ax.set_title(title, fontsize=10.5, color=TEXT, loc="left", pad=10)
+    fig.tight_layout()
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return path
+
+
+def plot_transfer(metrics: dict, path: Path, title: str) -> Path:
+    names = ["rotation", "self_swap", "random_rotation", "shuffled_rotation"]
+    ci = [metrics[n] for n in names]
+    fig, ax = plt.subplots(figsize=(7.4, 2.5), dpi=150)
+    _bars(
+        ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
+        {"rotation"}, f"Exactitud de transferencia en test ({metrics['n_swaps']} swaps; línea = IC 95%)",
+    )
+    ax.set_title(title, fontsize=10.5, color=TEXT, loc="left", pad=10)
+    fig.tight_layout()
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return path
+
+
+def plot_rescue(metrics: dict, path: Path, title: str) -> Path:
+    names = ["donor_key", "random_rotation", "shuffled_rotation", "noise"]
+    ci = [metrics[n]["oracle"]["rescue_rate_ci"] for n in names]
+    n_miss = metrics["donor_key"]["oracle"]["n_base_miss"]
+    fig, ax = plt.subplots(figsize=(7.4, 2.5), dpi=150)
+    _bars(
+        ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
+        {"donor_key"}, f"Tasa de rescate en test: fallo -> acierto, de {n_miss} fallos del receptor (línea = IC 95%)",
+    )
+    ax.set_title(title, fontsize=10.5, color=TEXT, loc="left", pad=10)
+    fig.tight_layout()
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+    return path

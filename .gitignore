@@ -1,0 +1,34 @@
+# secretos
+.env
+.env.*
+
+# cachés de Hugging Face y pesos
+hf_cache/
+.cache/
+*.safetensors
+*.bin
+*.gguf
+
+# activaciones y cachés pesados (se regeneran)
+cache/
+*.pt
+*.npy
+*.npz
+
+# datos crudos (se descargan con data/build_facts.py)
+data/raw/
+
+# python / jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# paquetes de resultados para descargar
+*.zip
+
+# corridas de prueba
+results/*_smoke/
