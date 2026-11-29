@@ -32,3 +32,5 @@ venv/
 
 # corridas de prueba
 results/*_smoke/
+*.tar.gz
+*.tgz
