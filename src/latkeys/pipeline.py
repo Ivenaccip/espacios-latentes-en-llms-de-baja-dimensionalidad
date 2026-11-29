@@ -168,12 +168,13 @@ class Experiment:
         mid = self.model_id(role)
         t0 = time.time()
         rev = self.model_cfg.get(mid, {}).get("revision")
-        lm = load_lm(mid, revision=rev, dtype=self.cfg.dtype, device=self.cfg.device)
+        extra = self.model_cfg.get(mid, {}).get("load_kwargs") or {}
+        lm = load_lm(mid, revision=rev, dtype=self.cfg.dtype, device=self.cfg.device, **extra)
         if not numerics_ok(lm) and self.cfg.dtype == "auto" and lm.device.type == "cuda":
             # Half precision can overflow on some model/GPU combinations (fp16 on a T4).
             self.log(f"[{role}] {mid}: salidas no finitas en {lm.dtype}; recargo en float32")
             unload(lm)
-            lm = load_lm(mid, revision=rev, dtype="fp32", device=self.cfg.device)
+            lm = load_lm(mid, revision=rev, dtype="fp32", device=self.cfg.device, **extra)
             if not numerics_ok(lm):
                 raise FloatingPointError(f"{mid}: salidas no finitas también en float32")
         self.model_info[role] = {
@@ -631,15 +632,15 @@ class Experiment:
         own = self.keys("recipient", lb, idx)
         ka = self.keys("donor", la, idx)
         donor_mapped = self.fit_map(la, lb, fit_on=fit_on).apply(ka)
-        conditions = {
-            "donor_key": donor_mapped,
-            "random_rotation": self.fit_map(la, lb, "random", fit_on).apply(ka),
-            "shuffled_rotation": self.fit_map(la, lb, "shuffled", fit_on).apply(ka),
-            "noise": mapping.noise_keys(own, donor_mapped, seed=self.cfg.seed),
-        }
+        seeds = [self.cfg.seed + i for i in range(max(1, self.cfg.n_control_seeds))]
+        # (condition, seed, keys as a thunk). The controls are repeated over several seeds.
+        runs = [("donor_key", self.cfg.seed, lambda: donor_mapped)]
+        runs += [("random_rotation", sd, lambda sd=sd: self.fit_map(la, lb, "random", fit_on, sd).apply(ka)) for sd in seeds]
+        runs += [("shuffled_rotation", sd, lambda sd=sd: self.fit_map(la, lb, "shuffled", fit_on, sd).apply(ka)) for sd in seeds]
+        runs += [("noise", sd, lambda sd=sd: mapping.noise_keys(own, donor_mapped, seed=sd)) for sd in seeds]
         metrics: dict = {
             "n_test": len(idx), "layer_a": la, "layer_b": lb, "acc_base": float(base.mean()),
-            "fit_on": fit_on, "n_fit": len(self._fit_idx(fit_on)),
+            "fit_on": fit_on, "n_fit": len(self._fit_idx(fit_on)), "n_control_seeds": len(seeds),
         }
 
         # Sanity check of the patching machinery: the recipient's own key must
@@ -659,23 +660,31 @@ class Experiment:
             f"[rescate] parche identidad (llave propia): {100 * same:.1f}% de {k} generaciones idénticas a la base"
             f" | misma corrida base en otros lotes: {100 * same_labels:.1f}%"
         )
+        if same < 1 and str(lm_b.dtype) == "torch.bfloat16":
+            # The keys are stored in float16. A bf16 value below 6e-5 loses bits
+            # there, and bf16 arithmetic amplifies that last-bit change enough to
+            # flip a late token now and then. In fp32 and fp16 the check is exact.
+            self.log("[rescate] (en bfloat16 no es exacto: las llaves se guardan en float16 y los valores "
+                     "muy chicos se redondean; es ruido numérico, no un fallo del parche)")
 
         cm = CostModel(
             self.model_info["donor"]["n_params"], self.model_info["recipient"]["n_params"],
             la, self.model_info["donor"]["n_layers"], lb, self.model_info["recipient"]["n_layers"],
         )
         frames = []
-        eta = Eta(len(conditions) * len(idx), f"rescate (test), fit={fit_on}", self.verbose)
+        eta = Eta(len(runs) * len(idx), f"rescate (test), fit={fit_on}", self.verbose)
         fact_ids = self.facts["fact_id"].to_numpy()[idx]
-        for name, new in conditions.items():
+        for name, sd, make_keys in runs:
             # Each condition is cached as soon as it finishes, so a dropped
             # session resumes at the next condition.
-            cache = self._role_dir("recipient") / f"rescue_{self.model_slug_donor()}_{fit_on}_{la}-{lb}_{name}.parquet"
+            tag = name if sd == self.cfg.seed else f"{name}_s{sd}"
+            cache = self._role_dir("recipient") / f"rescue_{self.model_slug_donor()}_{fit_on}_{la}-{lb}_{tag}.parquet"
             done = pd.read_parquet(cache) if cache.exists() else None
             if done is not None and done["fact_id"].tolist() == fact_ids.tolist() and int(done["n_fit"].iloc[0]) == metrics["n_fit"]:
-                self.log(f"[rescate, fit={fit_on}] {name}: en caché")
+                self.log(f"[rescate, fit={fit_on}] {tag}: en caché")
                 out_text, out_p1 = done["generation"].tolist(), done["p1"].to_numpy()
             else:
+                new = make_keys()
                 out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
                 out_text, out_p1 = out.text, out.p1
                 pd.DataFrame(
@@ -709,41 +718,88 @@ class Experiment:
                     "p1_patched": out_p1,
                     "base_generation": lab_b["generation"].to_numpy(),
                     "patched_generation": out_text,
+                    "seed": sd,
                 }
             )
             frames.append(f)
-            metrics[name] = self._rescue_metrics(f, cm)
             eta.update(len(idx))
         df = pd.concat(frames, ignore_index=True)
+        for name, f in df.groupby("condition", sort=False):
+            metrics[name] = self._rescue_metrics(f, cm)
+        metrics["donor_minus_control"] = self._rescue_vs_controls(df)
         df.to_csv(self.out_dir / f"per_question{self._suffix(fit_on)}.csv", index=False)
         self._timed(f"rescue{self._suffix(fit_on)}", t0)
         return df, metrics
 
     def _rescue_metrics(self, f: pd.DataFrame, cm: CostModel) -> dict:
+        """Metrics of one key condition. `f` may hold several seeds of a control.
+
+        Seeds are pooled: rates are means over seeds, counts are per-seed means,
+        and the bootstrap resamples subjects, which keeps a question's repeats
+        together. McNemar needs one outcome per question, so it is only reported
+        for single-seed conditions.
+        """
+        n_seeds = int(f["seed"].nunique()) if "seed" in f else 1
         base, patched = f["base_correct"].to_numpy(), f["patched_correct"].to_numpy()
         subj = f["subject"].to_numpy()
         rescued = ~base & patched
         seed = self.cfg.seed
+
+        def per_seed(d: dict) -> dict:
+            if n_seeds == 1:
+                return d
+            # sizes are the same for every seed; outcomes become per-seed means
+            d = {k: (v // n_seeds if k in SIZE_KEYS else v) for k, v in d.items()}
+            return {k: (v / n_seeds if k in OUTCOME_KEYS else v) for k, v in d.items()}
+
+        one = f[f["seed"] == f["seed"].iloc[0]] if "seed" in f else f
         out = {
+            "n_seeds": n_seeds,
             "oracle": {
-                **rescue_damage(base, f["final_correct"].to_numpy()),
+                **per_seed(rescue_damage(base, f["final_correct"].to_numpy())),
                 "rescue_rate_ci": bootstrap_ci(rescued, subj, weights=~base, seed=seed),
-                "extra_cost": cm.extra_cost("oracle", f["n_pre_donor"], f["n_pre"], f["n_post"], f["fired"]),
+                "extra_cost": cm.extra_cost("oracle", one["n_pre_donor"], one["n_pre"], one["n_post"], one["fired"]),
             },
             "always": {
-                **rescue_damage(base, patched),
-                "mcnemar": mcnemar(base, patched),
+                **per_seed(rescue_damage(base, patched)),
+                "mcnemar": mcnemar(base, patched) if n_seeds == 1 else None,
                 "delta_acc_ci": bootstrap_ci(patched.astype(float) - base.astype(float), subj, seed=seed),
-                "extra_cost": cm.extra_cost("G0", f["n_pre_donor"], f["n_pre"], f["n_post"]),
+                "extra_cost": cm.extra_cost("G0", one["n_pre_donor"], one["n_pre"], one["n_post"]),
             },
             "by_donor_knowledge": {},
         }
+        if n_seeds > 1:
+            out["oracle"]["rescue_rate_per_seed"] = [
+                float(g["patched_correct"][~g["base_correct"]].mean()) for _, g in f.groupby("seed")
+            ]
         for label, mask in (("donor_knows", f["donor_correct"].to_numpy()), ("donor_does_not_know", ~f["donor_correct"].to_numpy())):
             miss = ~base & mask
             out["by_donor_knowledge"][label] = {
-                "n_base_miss": int(miss.sum()),
-                "rescued": int((rescued & mask).sum()),
+                "n_base_miss": int(miss.sum()) // n_seeds,
+                "rescued": float((rescued & mask).sum()) / n_seeds if n_seeds > 1 else int((rescued & mask).sum()),
                 "rescue_rate_ci": bootstrap_ci(rescued & mask, subj, weights=miss, seed=seed),
+            }
+        return out
+
+    def _rescue_vs_controls(self, df: pd.DataFrame) -> dict:
+        """Rescue rate of the donor key minus each control, paired by question.
+
+        For every base failure: rescued by the donor key (0/1) minus the share of
+        the control's seeds that rescued it. Bootstrap over subjects. Reported on
+        all base failures and on those where the donor does / does not know the fact.
+        """
+        d = df[df["condition"] == "donor_key"].set_index("fact_id")
+        miss = ~d["base_correct"].to_numpy()
+        subj, knows = d["subject"].to_numpy(), d["donor_correct"].to_numpy()
+        got = d["patched_correct"].to_numpy().astype(float)
+        out = {}
+        for name, f in df[df["condition"] != "donor_key"].groupby("condition", sort=False):
+            ctrl = f.groupby("fact_id")["patched_correct"].mean().reindex(d.index).to_numpy()
+            diff = got - ctrl
+            # bootstrap_ci computes sum(values) / sum(weights): values must be 0 outside the subset
+            out[name] = {
+                label: bootstrap_ci(diff * mask, subj, weights=mask, seed=self.cfg.seed)
+                for label, mask in (("all", miss), ("donor_knows", miss & knows), ("donor_does_not_know", miss & ~knows))
             }
         return out
 
@@ -810,6 +866,9 @@ class Experiment:
         return metrics
 
 
+SIZE_KEYS = ("n", "n_base_miss", "n_base_hit")
+OUTCOME_KEYS = ("rescued", "damaged", "net_gain")
+
 FIT_LABELS = {"both": "hechos de fit que ambos saben", "all": "todos los hechos de fit"}
 
 
@@ -819,6 +878,14 @@ def pct(ci: dict) -> str:
     if e is None or not math.isfinite(e):
         return "n/d"
     return f"{100 * e:.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]"
+
+
+def pts(ci: dict) -> str:
+    """'+1.2 [+0.3, +2.1]' in percentage points, from a bootstrap dict of a difference."""
+    e, lo, hi = ci["estimate"], ci["ci_low"], ci["ci_high"]
+    if e is None or not math.isfinite(e):
+        return "n/d"
+    return f"{100 * e:+.1f} [{100 * lo:+.1f}, {100 * hi:+.1f}]"
 
 
 def _variant_lines(v: dict, fit_on: str) -> list[str]:
@@ -846,21 +913,34 @@ def _variant_lines(v: dict, fit_on: str) -> list[str]:
         if "rebatch_agreement" in rs:
             line += f" | base repetida en otros lotes: {100 * rs['rebatch_agreement']:.1f}% idéntica"
         L.append(line)
-        for k in ("donor_key", "random_rotation", "shuffled_rotation", "noise"):
+        num = lambda v: f"{v:d}" if isinstance(v, int) else f"{v:.1f}"
+        conds = ("donor_key", "random_rotation", "shuffled_rotation", "noise")
+        for k in conds:
             o, a = rs[k]["oracle"], rs[k]["always"]
-            L.append(
-                f"  {k:<18} rescate {pct(o['rescue_rate_ci'])} ({o['rescued']}/{o['n_base_miss']}) | "
-                f"si interviene siempre: daño {100 * a['damage_rate']:.1f}% ({a['damaged']}/{a['n_base_hit']}), "
-                f"neto {a['net_gain']:+d}"
+            line = (
+                f"  {k:<18} rescate {pct(o['rescue_rate_ci'])} ({num(o['rescued'])}/{num(o['n_base_miss'])}) | "
+                f"si interviene siempre: daño {100 * a['damage_rate']:.1f}% ({num(a['damaged'])}/{num(a['n_base_hit'])}), "
+                f"neto {a['net_gain']:+.0f}"
             )
+            if o.get("rescue_rate_per_seed"):
+                ps = o["rescue_rate_per_seed"]
+                line += f" | {len(ps)} semillas, de {100 * min(ps):.1f}% a {100 * max(ps):.1f}%"
+            L.append(line)
         L.append("  rescate según si el donante sabe el hecho (H3):")
-        for k in ("donor_key", "random_rotation", "shuffled_rotation", "noise"):
+        for k in conds:
             dk = rs[k]["by_donor_knowledge"]
             yes, no = dk["donor_knows"], dk["donor_does_not_know"]
             L.append(
-                f"    {k:<18} sabe: {pct(yes['rescue_rate_ci'])} ({yes['rescued']}/{yes['n_base_miss']}) | "
-                f"no sabe: {pct(no['rescue_rate_ci'])} ({no['rescued']}/{no['n_base_miss']})"
+                f"    {k:<18} sabe: {pct(yes['rescue_rate_ci'])} ({num(yes['rescued'])}/{num(yes['n_base_miss'])}) | "
+                f"no sabe: {pct(no['rescue_rate_ci'])} ({num(no['rescued'])}/{num(no['n_base_miss'])})"
             )
+        if rs.get("donor_minus_control"):
+            L.append("  llave del donante menos cada control, en puntos (pareado por pregunta, IC 95% por sujeto):")
+            for k, v in rs["donor_minus_control"].items():
+                L.append(
+                    f"    vs {k:<18} todos: {pts(v['all'])} | donante sabe: {pts(v['donor_knows'])} | "
+                    f"no sabe: {pts(v['donor_does_not_know'])}"
+                )
     return L
 
 

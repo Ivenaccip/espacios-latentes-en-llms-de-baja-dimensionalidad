@@ -98,3 +98,37 @@ def test_g1_scores_and_g2_probe():
     fails = x @ w + 0.3 * rng.normal(size=600) > 0
     probe = fit_g2_probe(x[:400], ~fails[:400])
     assert auroc(probe.score(x[400:]), fails[400:]) > 0.9
+
+
+def test_rescue_vs_controls_is_a_paired_difference_over_base_failures():
+    from types import SimpleNamespace
+
+    import pandas as pd
+
+    from latkeys.pipeline import Experiment
+
+    # 4 questions: q0 is a base hit (must not count), q1-q3 are base failures.
+    base = [True, False, False, False]
+    knows = [True, True, False, False]
+
+    def frame(condition, seed, patched):
+        return pd.DataFrame(
+            {
+                "fact_id": ["q0", "q1", "q2", "q3"], "subject": ["a", "b", "c", "d"], "condition": condition,
+                "seed": seed, "base_correct": base, "donor_correct": knows, "patched_correct": patched,
+            }
+        )
+
+    df = pd.concat(
+        [
+            frame("donor_key", 0, [True, True, True, False]),  # rescues q1, q2: 2/3
+            frame("noise", 0, [True, False, True, False]),  # rescues q2
+            frame("noise", 1, [False, False, False, False]),  # rescues nothing -> 0.5/3 on average
+        ],
+        ignore_index=True,
+    )
+    fake = SimpleNamespace(cfg=SimpleNamespace(seed=0))
+    out = Experiment._rescue_vs_controls(fake, df)["noise"]
+    assert np.isclose(out["all"]["estimate"], 2 / 3 - 0.5 / 3)
+    assert np.isclose(out["donor_knows"]["estimate"], 1.0)  # q1: donor 1, control 0
+    assert np.isclose(out["donor_does_not_know"]["estimate"], (1 - 0.5) / 2)  # q2 and q3

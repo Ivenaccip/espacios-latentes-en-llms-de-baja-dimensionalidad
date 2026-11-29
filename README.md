@@ -17,7 +17,8 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | H0 | Repo, datos, paquete y pruebas (sin GPU) | Listo |
 | H1 | Pipeline de juguete P0 | Listo: 12.6 min en una T4 (`results/h1/P0/`), repetido en CPU (`results/h1_cpu/P0/`) |
 | H2 | Reproducir el artículo en P1 | Listo: transferencia 36.7% y controles en 0.1–0.2%; cumple la guía para seguir |
-| H3–H5 | Rescate, detectores, reporte | Pendientes |
+| H3 | Rescate con detector oráculo en P1–P4 y Ref | Código listo; falta correrlo en la GPU rentada |
+| H4–H5 | Detectores, reporte | Pendientes |
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
 
@@ -62,7 +63,7 @@ Después del Hito 1 se acordaron tres cambios, que rigen desde el Hito 2:
    de transferencia, y en P1 "ambos saben" tiene un techo de 732 hechos, menos que el ancho del donante.
 2. **Semillas de los controles.** La rotación aleatoria y la barajada se repiten con **5 semillas** y se
    reporta el promedio (con una sola, el mismo control dio 3.5% y 7.3% en dos corridas de P0). En el
-   rescate (Hito 3) aplicará igual, también al control de ruido.
+   rescate aplica igual, también al control de ruido.
 3. **Elección del sujeto Y en la transferencia** (§4.3). Y es otro sujeto de la misma relación, y ahora
    además su respuesta no puede ser una **respuesta por defecto** de la relación: ni la más frecuente del
    dataset ni las que el receptor contesta en al menos 5% de las preguntas de `fit` de esa relación. Con
@@ -183,6 +184,40 @@ HF_HOME=../hf_home PYTHONPATH=src python -m latkeys.run --pair P1 --hito h2 --ex
 Las dos formas guardan lo mismo en `results/h2/P1/` e imprimen el bloque `=== Resumen P1 ... ===`, que
 incluye si se cumple la guía del Hito 2 (transferencia ≥ ~30%, controles ≤ ~3%).
 
+## Cómo correr el Hito 3
+
+Rescate con detector oráculo en las cinco parejas, una tras otra. GPU con ≥ 24 GB de VRAM (RTX 5090 o
+RTX PRO 6000) y ~60 GB de disco. Hace falta haber aceptado en Hugging Face las licencias de
+`meta-llama/Llama-3.2-3B`, `meta-llama/Llama-3.1-8B` y `google/gemma-2-9b`, y un token de lectura.
+
+El token se escribe una sola vez en la terminal de la instancia; este comando no lo muestra ni lo deja en
+el historial:
+
+```bash
+read -s -p "HF_TOKEN: " HF_TOKEN && export HF_TOKEN
+```
+
+Desde la carpeta del repo, con las dependencias instaladas como en el Hito 2:
+
+```bash
+HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_pairs --hito h3 --extra-fit-on both --purge-models > h3.log 2>&1 &
+```
+
+```bash
+tail -f h3.log
+```
+
+- Antes de cargar nada comprueba el acceso a cada modelo y avisa qué parejas no podrá correr.
+- Orden: P1, P3, P2, Ref, P4. Las parejas que comparten modelo van seguidas; sus etiquetas y llaves se
+  calculan una sola vez y, con `--purge-models`, sus pesos se borran en cuanto ya no hacen falta.
+- Si una pareja falla, las demás siguen. Repetir el comando retoma desde lo que quedó en disco.
+- Al final escribe `results/h3/summary_all.txt` (el texto para pegar en el chat) y `results/h3.tar.gz`.
+
+También está como notebook: `notebooks/h3_rescue.ipynb`.
+
+Por pregunta de `test` se generan 16 respuestas con parche (la llave del donante y 3 controles × 5
+semillas) con cada uno de los dos mapas.
+
 ## Pruebas
 
 ```bash
@@ -246,7 +281,11 @@ archivo documenta qué se midió y qué no se pudo validar.
 - **BOS.** Qwen y Granite no agregan BOS; se antepone su token de fin de texto para que ningún sujeto
   quede en la posición 0, cuyo estado oculto es atípico. Los demás tokenizers ya lo agregan.
 - **Precisión.** bf16 donde la GPU lo soporta de forma nativa, fp16 en la T4, fp32 en CPU.
-  Las llaves se guardan en float16.
+  Las llaves se guardan en float16. En bf16 el "parche identidad" (reponer la llave propia) puede no
+  reproducir la corrida base al 100%: los valores muy chicos se redondean al pasar por float16 y bf16
+  amplifica ese cambio. En fp32 es exacto (hay prueba) y en fp16 también, porque no hay conversión.
+- **Gemma 2** se carga con atención `eager`: su atención limita los logits (softcapping) y la
+  implementación `sdpa` de transformers 5.24 no lo soporta.
 - **Un modelo a la vez.** El donante se usa para etiquetar y sacar llaves y se libera; después solo hacen
   falta sus llaves en disco.
 
@@ -268,9 +307,11 @@ src/latkeys/
   cost.py       costo extra analítico
   pipeline.py   etapas reanudables: etiquetado, llaves, barrido, transferencia, rescate
   plots.py      figuras
-  run.py        línea de comandos
+  run.py        línea de comandos (una pareja)
+  run_pairs.py  varias parejas seguidas, con chequeo de licencias y limpieza de disco
 notebooks/h1_toy_pipeline.ipynb
 notebooks/h2_replicate_p1.ipynb
+notebooks/h3_rescue.ipynb
 results/<hito>/<pareja>/  config.json, metrics.json, per_question.csv, figuras
 tests/
 ```

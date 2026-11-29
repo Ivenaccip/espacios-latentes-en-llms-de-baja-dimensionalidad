@@ -115,10 +115,13 @@ def plot_rescue(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
     names = ["donor_key", "random_rotation", "shuffled_rotation", "noise"]
     ci = [metrics[n]["oracle"]["rescue_rate_ci"] for n in names]
     n_miss = metrics["donor_key"]["oracle"]["n_base_miss"]
+    n_seeds = metrics.get("n_control_seeds", 1)
+    seeds = f"\nControles: media de {n_seeds} semillas" if n_seeds > 1 else ""
     fig, ax = plt.subplots(figsize=(7.4, 2.9), dpi=150)
     _bars(
         ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
-        {"donor_key"}, f"Tasa de rescate en test: fallo -> acierto, de {n_miss} fallos del receptor (línea = IC 95%)",
+        {"donor_key"},
+        f"Tasa de rescate en test: fallo -> acierto, de {n_miss} fallos del receptor (línea = IC 95%){seeds}",
     )
     _titles(fig, title, subtitle)
     return _finish(fig, path)
