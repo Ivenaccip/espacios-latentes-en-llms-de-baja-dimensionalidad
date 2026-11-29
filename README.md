@@ -31,11 +31,11 @@ Después del Hito 1 se acordaron tres cambios, que rigen desde el Hito 2:
    reporta el promedio (con una sola, el mismo control dio 3.5% y 7.3% en dos corridas de P0). En el
    rescate (Hito 3) aplicará igual, también al control de ruido.
 3. **Elección del sujeto Y en la transferencia** (§4.3). Y es otro sujeto de la misma relación, y ahora
-   además su respuesta no puede ser la **respuesta por defecto** de la relación: ni la más frecuente del
-   dataset ni la que el receptor contesta más seguido en las preguntas de `fit`. Con una llave rota el
-   modelo cae en esa respuesta por defecto ("tennis" para deporte, "Islam" para religión), y si coincide
-   con la de Y el control acierta por tasa base. Las respuestas excluidas se fijan sin mirar `val` ni
-   `test` y se guardan en `avoided_answers.csv`.
+   además su respuesta no puede ser una **respuesta por defecto** de la relación: ni la más frecuente del
+   dataset ni las que el receptor contesta en al menos 5% de las preguntas de `fit` de esa relación. Con
+   una llave rota el modelo cae en una de esas respuestas ("tennis" para deporte, "Islam" para religión),
+   y si coincide con la de Y el control acierta por tasa base. Las respuestas excluidas se fijan sin mirar
+   `val` ni `test` y se guardan en `avoided_answers.csv`.
 
 Además, en el barrido de capas cada hecho de `val` se usa con 3 sujetos Y distintos: con un solo Y había
 52 swaps en P0 y un swap decidía la capa ganadora. El criterio no cambia (transferencia en `val`, solo

@@ -14,7 +14,7 @@ from latkeys.data import (
     load_facts,
     load_pairs,
     load_relations,
-    modal_generated_answers,
+    generated_answer_shares,
     render,
     subsample_facts,
 )
@@ -136,7 +136,7 @@ def test_several_swap_partners_per_fact(facts):
     assert three.groupby("fact_id", sort=False).head(1).reset_index(drop=True).equals(one)
 
 
-def test_modal_generated_answers():
+def test_generated_answer_shares():
     facts = pd.DataFrame(
         {
             "relation": ["sport"] * 4 + ["capital"] * 2,
@@ -147,9 +147,12 @@ def test_modal_generated_answers():
     )
     gens = [" tennis, and he", " soccer. He was", " tennis.", " the football team", " a city in", " unknown"]
     # "soccer" and "football" count for the same answer, which ties with tennis
-    # at 2; ties go to the alphabetically first answer.
-    assert modal_generated_answers(facts, gens) == {"sport": "association football"}
-    assert modal_generated_answers(facts, [" tennis"] * 4 + [" Rome is"] * 2) == {"sport": "tennis", "capital": "Rome"}
+    # at 2 of 4; ties go in alphabetical order. No capital is ever generated.
+    assert generated_answer_shares(facts, gens) == {
+        "sport": [("association football", 0.5), ("tennis", 0.5)], "capital": [],
+    }
+    shares = generated_answer_shares(facts, [" Tennis"] * 3 + [" golf"] + [" Rome is"] * 2)
+    assert shares == {"sport": [("tennis", 0.75), ("golf", 0.25)], "capital": [("Rome", 1.0)]}
 
 
 def test_fewshot_prompts(facts):

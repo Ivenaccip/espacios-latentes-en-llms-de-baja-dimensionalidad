@@ -25,7 +25,7 @@ from . import mapping
 from .cost import CostModel
 from .data import (
     frequent_answers,
-    modal_generated_answers,
+    generated_answer_shares,
     REPO_ROOT,
     build_prompts,
     choose_swap_partners,
@@ -68,8 +68,11 @@ class RunConfig:
     # Rotation controls (random, shuffled) are averaged over this many seeds.
     n_control_seeds: int = 5
     # Transfer protocol: Y's answer is never the relation's most frequent answer
-    # nor the recipient's default answer for the relation (see avoided_answers).
+    # nor one of the recipient's default answers for the relation, i.e. those it
+    # gives in at least `default_answer_share` of the relation's `fit` questions
+    # (see avoided_answers).
     avoid_default_answers: bool = True
+    default_answer_share: float = 0.05
     # Hito 2 only measures transfer; the rescue protocol starts in Hito 3.
     rescue: bool = True
     max_new_tokens: int = 8
@@ -402,10 +405,11 @@ class Experiment:
         """Answers a swap partner Y must not have, per relation.
 
         With a broken key the recipient falls back to a default answer for the
-        relation; when that is Y's answer the controls succeed by base rate. Two
-        answers are barred, both fixed without looking at `val` or `test` results:
-        the most frequent answer of the relation in the dataset, and the answer the
-        recipient generates most often for the relation on the `fit` questions.
+        relation ("tennis" for every athlete); when that is Y's answer the
+        controls succeed by base rate. Barred, per relation: the most frequent
+        answer in the dataset, and every answer the recipient gives in at least
+        `default_answer_share` of the relation's `fit` questions. Both are fixed
+        without looking at `val` or `test` results.
         """
         if not self.cfg.avoid_default_answers:
             return {}
@@ -413,14 +417,23 @@ class Experiment:
             freq = frequent_answers(self.facts)
             fit = self.facts["split"] == "fit"
             gens = self.labels["recipient"]["generation"].to_numpy()[fit.to_numpy()]
-            modal = modal_generated_answers(self.facts[fit], gens, vocabulary=self.facts)
-            self._avoid = {r: sorted({freq[r], modal.get(r, freq[r])}) for r in freq}
-            pd.DataFrame(
-                [
-                    {"relation": r, "most_frequent_answer": freq[r], "recipient_default_answer": modal.get(r, "")}
-                    for r in freq
-                ]
-            ).to_csv(self.out_dir / "avoided_answers.csv", index=False)
+            shares = generated_answer_shares(self.facts[fit], gens, vocabulary=self.facts)
+            rows, avoid = [], {}
+            for r in freq:
+                given = dict(shares.get(r, []))
+                defaults = [a for a, p in given.items() if p >= self.cfg.default_answer_share]
+                avoid[r] = sorted({freq[r], *defaults})
+                for a in avoid[r]:
+                    rows.append(
+                        {
+                            "relation": r,
+                            "answer": a,
+                            "most_frequent_in_dataset": a == freq[r],
+                            "recipient_share_in_fit": round(given.get(a, 0.0), 4),
+                        }
+                    )
+            self._avoid = avoid
+            pd.DataFrame(rows).to_csv(self.out_dir / "avoided_answers.csv", index=False)
         return self._avoid
 
     def _swap_pairs(self, split: str, cap: int | None = None, k: int = 1) -> tuple[np.ndarray, np.ndarray]:
@@ -486,8 +499,10 @@ class Experiment:
             self.log(f"*** AVISO: solo {len(x)} swaps de validación; la elección de capas será ruidosa. ***")
         prompts = [self.prompts[i] for i in x]
         ali_x, ali_y = [self.facts.at[i, "aliases"] for i in x], [self.facts.at[i, "aliases"] for i in y]
+        ids = self.facts["fact_id"].to_numpy()
+        swaps_tag = hashlib.sha256("|".join(f"{ids[i]}>{ids[j]}" for i, j in zip(x, y)).encode()).hexdigest()[:12]
         rows = pd.read_csv(path).to_dict("records") if path.exists() else []
-        rows = [r for r in rows if r["n"] == len(x) and r.get("n_fit") == n_fit]
+        rows = [r for r in rows if r.get("swaps") == swaps_tag and r.get("n_fit") == n_fit]
         done = {(r["layer_a"], r["layer_b"]) for r in rows}
         grid = [(la, lb) for la in la_grid for lb in lb_grid if (la, lb) not in done]
         self.log(
@@ -507,6 +522,7 @@ class Experiment:
                     "kept_original": float(np.mean([is_correct(t, a) for t, a in zip(out.text, ali_x)])),
                     "n": len(x),
                     "n_fit": n_fit,
+                    "swaps": swaps_tag,
                 }
             )
             pd.DataFrame(rows).to_csv(path, index=False)

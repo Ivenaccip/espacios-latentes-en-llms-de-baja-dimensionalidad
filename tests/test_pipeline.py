@@ -55,10 +55,13 @@ def test_transfer_protocol(run):
     assert df.groupby("condition")["seed"].nunique().to_dict() == {
         "rotation": 1, "self_swap": 1, "random_rotation": 2, "shuffled_rotation": 2,
     }
-    avoided = pd.read_csv(out / "avoided_answers.csv").set_index("relation")
-    assert avoided.loc["sport", "most_frequent_answer"] == "association football"
-    assert set(avoided.index) == {"capital", "country", "sport"}
+    avoided = pd.read_csv(out / "avoided_answers.csv")
+    assert set(avoided["relation"]) == {"capital", "country", "sport"}
+    top = avoided[avoided["most_frequent_in_dataset"]].set_index("relation")["answer"]
+    assert top["sport"] == "association football" and len(top) == 3
+    assert (avoided["most_frequent_in_dataset"] | (avoided["recipient_share_in_fit"] >= 0.05)).all()
     barred = metrics["transfer"]["avoided_answers"]
+    assert {r: sorted(g) for r, g in avoided.groupby("relation")["answer"]} == barred
     facts = Experiment(run[0], verbose=False).facts.set_index("fact_id")
     y = facts.loc[df["partner_id"]]
     assert not any(a in barred[r] for a, r in zip(y["answer"], y["relation"]))

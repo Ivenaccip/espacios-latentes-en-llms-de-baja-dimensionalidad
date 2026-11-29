@@ -209,13 +209,15 @@ def frequent_answers(facts: pd.DataFrame) -> dict[str, str]:
     return out
 
 
-def modal_generated_answers(facts: pd.DataFrame, generations, vocabulary: pd.DataFrame | None = None) -> dict[str, str]:
-    """Per relation, the answer a model generates most often, whatever the subject.
+def generated_answer_shares(
+    facts: pd.DataFrame, generations, vocabulary: pd.DataFrame | None = None
+) -> dict[str, list[tuple[str, float]]]:
+    """Per relation, how often a model generates each answer, whatever the subject.
 
     `generations[i]` is the model's output for `facts` row i. A generation counts
     for an answer when it starts with that answer or one of its aliases; the
-    candidate answers are those of `vocabulary` (default: `facts`). Relations
-    where no generation matches any answer are omitted.
+    candidate answers are those of `vocabulary` (default: `facts`). Returns, per
+    relation, [(answer, share of the relation's questions)], most frequent first.
     """
     vocabulary = facts if vocabulary is None else vocabulary
     out = {}
@@ -240,9 +242,7 @@ def modal_generated_answers(facts: pd.DataFrame, generations, vocabulary: pd.Dat
                 if c is not None:
                     counts[c] = counts.get(c, 0) + 1
                     break
-        if counts:
-            best = sorted(counts, key=lambda c: (-counts[c], c))[0]
-            out[rel] = canonical[best]
+        out[rel] = [(canonical[c], counts[c] / len(g)) for c in sorted(counts, key=lambda c: (-counts[c], c))]
     return out
 
 
