@@ -169,10 +169,10 @@ def choose_swap_partners(
     """For each fact X pick up to `k` facts Y of the same relation to take the key from.
 
     Y must have a different subject and an answer that cannot be confused with
-    X's. `avoid` maps a relation to answers Y must not have (see
-    `frequent_answers` and `modal_generated_answers`): a broken key makes a
-    model fall back to its default answer for the relation, and if that is Y's
-    answer the controls "succeed" by base rate.
+    X's. `avoid` maps a relation to answers Y must not have, with their aliases
+    (see `frequent_answers` and `generated_answer_shares`): a broken key makes a
+    model fall back to a default answer for the relation, and if that would be
+    graded as Y's answer the controls "succeed" by base rate.
 
     Returns columns [fact_id, partner_id]; facts without a valid partner are
     omitted. Deterministic given the set of facts and the seed.

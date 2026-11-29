@@ -41,7 +41,7 @@ from .keys import Eta, get_keys
 from .metrics import bootstrap_ci, mcnemar, rescue_damage
 from .models import LM, environment_report, load_lm, unload
 from .patching import answer_logprobs, run_base, run_with_patched_key
-from .scoring import is_correct
+from .scoring import is_correct, normalize
 
 
 @dataclass
@@ -153,6 +153,7 @@ class Experiment:
         self._maps: dict = {}
         self.layers: dict[str, tuple[int, int]] = {}  # chosen (l_a, l_b) per fit set
         self._avoid: dict[str, list[str]] | None = None
+        self._avoid_forms: dict[str, list[str]] | None = None
 
     # ------------------------------------------------------------------ utils
 
@@ -436,11 +437,23 @@ class Experiment:
             pd.DataFrame(rows).to_csv(self.out_dir / "avoided_answers.csv", index=False)
         return self._avoid
 
+    def _avoided_forms(self) -> dict[str, list[str]]:
+        """The barred answers with all their aliases, as the grader would accept them."""
+        if self._avoid_forms is None:
+            forms = {}
+            norm = self.facts["answer"].map(normalize)
+            for rel, answers in self.avoided_answers().items():
+                barred = {normalize(a) for a in answers}
+                rows = self.facts[(self.facts["relation"] == rel) & norm.isin(barred)]
+                forms[rel] = sorted({f for aliases in rows["aliases"] for f in aliases} | set(answers))
+            self._avoid_forms = forms
+        return self._avoid_forms
+
     def _swap_pairs(self, split: str, cap: int | None = None, k: int = 1) -> tuple[np.ndarray, np.ndarray]:
         """(X, Y) row indices for the transfer protocol within one split."""
         t = self.known()
         pool = self.facts[(t["split"] == split) & t["both"]]
-        partners = choose_swap_partners(pool, seed=self.cfg.seed, avoid=self.avoided_answers(), k=k)
+        partners = choose_swap_partners(pool, seed=self.cfg.seed, avoid=self._avoided_forms(), k=k)
         pos = {f: i for i, f in enumerate(self.facts["fact_id"])}
         x = np.array([pos[f] for f in partners["fact_id"]], dtype=np.int64)
         y = np.array([pos[f] for f in partners["partner_id"]], dtype=np.int64)

@@ -14,6 +14,7 @@ import pytest
 
 from conftest import TINY_MODEL
 from latkeys.pipeline import Experiment, RunConfig, run_all, summary_text
+from latkeys.scoring import is_correct
 
 pytestmark = [pytest.mark.hub, pytest.mark.slow]
 
@@ -65,6 +66,8 @@ def test_transfer_protocol(run):
     facts = Experiment(run[0], verbose=False).facts.set_index("fact_id")
     y = facts.loc[df["partner_id"]]
     assert not any(a in barred[r] for a, r in zip(y["answer"], y["relation"]))
+    # nor an alias in common with a barred answer ("football" is American football too)
+    assert not any(is_correct(b, list(al)) for al, r in zip(y["aliases"], y["relation"]) for b in barred[r])
     sweep = pd.read_csv(out / "sweep.csv")
     assert sweep["n"].iloc[0] > metrics["transfer"]["n_swaps"] / 4  # 3 partners per validation fact
 
