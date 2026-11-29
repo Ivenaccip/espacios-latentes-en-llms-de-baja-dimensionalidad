@@ -30,7 +30,7 @@ def run(tmp_path_factory, tiny_lm):
     cfg = RunConfig(
         pair="P0", donor=TINY_MODEL, recipient=TINY_MODEL, dtype="fp32", device="cpu",
         relations=["capital", "country", "sport"], max_facts=700, batch_size=32,
-        grid_lo=0.2, grid_hi=0.4, grid_step=3, fit_on="both", extra_fit_on=("all",),
+        grid_lo=0.2, grid_hi=0.4, grid_step=3, fit_on="both", extra_fit_on=("all",), n_control_seeds=2,
         cache_dir=str(tmp / "cache"), results_root=str(tmp / "results"),
     )
     metrics = run_all(cfg, verbose=False)
@@ -47,6 +47,23 @@ def test_outputs_exist(run):
     config = json.loads((out / "config.json").read_text())
     assert config["models"]["donor"]["n_layers"] == 24 and config["best_layers"]
     assert "Resumen P0" in summary_text(json.loads((out / "metrics.json").read_text()), config)
+
+
+def test_transfer_protocol(run):
+    _, metrics, out = run
+    df = pd.read_csv(out / "transfer_per_question.csv")
+    assert df.groupby("condition")["seed"].nunique().to_dict() == {
+        "rotation": 1, "self_swap": 1, "random_rotation": 2, "shuffled_rotation": 2,
+    }
+    avoided = pd.read_csv(out / "avoided_answers.csv").set_index("relation")
+    assert avoided.loc["sport", "most_frequent_answer"] == "association football"
+    assert set(avoided.index) == {"capital", "country", "sport"}
+    barred = metrics["transfer"]["avoided_answers"]
+    facts = Experiment(run[0], verbose=False).facts.set_index("fact_id")
+    y = facts.loc[df["partner_id"]]
+    assert not any(a in barred[r] for a, r in zip(y["answer"], y["relation"]))
+    sweep = pd.read_csv(out / "sweep.csv")
+    assert sweep["n"].iloc[0] > metrics["transfer"]["n_swaps"] / 4  # 3 partners per validation fact
 
 
 def test_per_question_schema(run):
@@ -68,7 +85,9 @@ def test_identity_pair_transfers_and_controls_do_not(run):
     rot, own = tr["rotation"]["estimate"], tr["self_swap"]["estimate"]
     assert own > 0.2
     assert rot > 0.6 * own
-    assert tr["random_rotation"]["estimate"] < 0.08 and tr["shuffled_rotation"]["estimate"] < 0.08
+    # Y never has the relation's default answer, so the controls have no base rate to hit
+    assert tr["random_rotation"]["estimate"] < 0.03 and tr["shuffled_rotation"]["estimate"] < 0.03
+    assert len(tr["random_rotation"]["per_seed"]) == 2 and "per_seed" not in tr["rotation"]
     # more fit facts, better map
     assert rot > both["transfer"]["rotation"]["estimate"]
     for v in (both, full):

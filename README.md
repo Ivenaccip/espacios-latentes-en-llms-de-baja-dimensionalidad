@@ -16,7 +16,30 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 |---|---|---|
 | H0 | Repo, datos, paquete y pruebas (sin GPU) | Listo |
 | H1 | Pipeline de juguete P0 | Listo: 12.6 min en una T4 (`results/h1/P0/`), repetido en CPU (`results/h1_cpu/P0/`) |
-| H2–H5 | Réplica en P1, rescate, detectores, reporte | Pendientes |
+| H2 | Reproducir el artículo en P1 | Notebook listo (`notebooks/h2_replicate_p1.ipynb`); falta correrlo en la GPU rentada |
+| H3–H5 | Rescate, detectores, reporte | Pendientes |
+
+## Cambios acordados al handoff
+
+Después del Hito 1 se acordaron tres cambios, que rigen desde el Hito 2:
+
+1. **Con qué hechos se ajusta el mapa** (§4.2 decía "hechos que ambos modelos saben"). El mapa principal
+   se ajusta con **todos** los hechos de `fit` (hasta 4,000), los sepan o no los modelos. El mapa con solo
+   los hechos que ambos saben se sigue corriendo como comparación. En P0 la diferencia fue de +10.8 puntos
+   de transferencia, y en P1 "ambos saben" tiene un techo de 732 hechos, menos que el ancho del donante.
+2. **Semillas de los controles.** La rotación aleatoria y la barajada se repiten con **5 semillas** y se
+   reporta el promedio (con una sola, el mismo control dio 3.5% y 7.3% en dos corridas de P0). En el
+   rescate (Hito 3) aplicará igual, también al control de ruido.
+3. **Elección del sujeto Y en la transferencia** (§4.3). Y es otro sujeto de la misma relación, y ahora
+   además su respuesta no puede ser la **respuesta por defecto** de la relación: ni la más frecuente del
+   dataset ni la que el receptor contesta más seguido en las preguntas de `fit`. Con una llave rota el
+   modelo cae en esa respuesta por defecto ("tennis" para deporte, "Islam" para religión), y si coincide
+   con la de Y el control acierta por tasa base. Las respuestas excluidas se fijan sin mirar `val` ni
+   `test` y se guardan en `avoided_answers.csv`.
+
+Además, en el barrido de capas cada hecho de `val` se usa con 3 sujetos Y distintos: con un solo Y había
+52 swaps en P0 y un swap decidía la capa ganadora. El criterio no cambia (transferencia en `val`, solo
+hechos que ambos saben).
 
 ## Resultados del Hito 1 (P0: Qwen2.5-0.5B → Qwen2.5-1.5B)
 
@@ -90,6 +113,28 @@ pip install -r requirements.txt
 ```bash
 PYTHONPATH=src python -m latkeys.run --pair P0 --extra-fit-on all
 ```
+
+## Cómo correr el Hito 2
+
+En la GPU rentada (RTX PRO 6000; hacen falta ~20 GB de VRAM, así que no cabe en la T4 de Colab). Los dos
+modelos son públicos: no hace falta token. Se descargan ~18 GB.
+
+```bash
+git clone --branch claude/focused-cori-sahjee https://github.com/Ivenaccip/espacios-latentes-en-llms-de-baja-dimensionalidad.git
+```
+
+Con Jupyter, abre `notebooks/h2_replicate_p1.ipynb` y ejecuta todo. Sin Jupyter, desde la carpeta del repo:
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+HF_HOME=../hf_home PYTHONPATH=src python -m latkeys.run --pair P1 --hito h2 --extra-fit-on both --no-rescue
+```
+
+Las dos formas guardan lo mismo en `results/h2/P1/` e imprimen el bloque `=== Resumen P1 ... ===`, que
+incluye si se cumple la guía del Hito 2 (transferencia ≥ ~30%, controles ≤ ~3%).
 
 ## Pruebas
 
@@ -178,6 +223,7 @@ src/latkeys/
   plots.py      figuras
   run.py        línea de comandos
 notebooks/h1_toy_pipeline.ipynb
+notebooks/h2_replicate_p1.ipynb
 results/<hito>/<pareja>/  config.json, metrics.json, per_question.csv, figuras
 tests/
 ```

@@ -24,6 +24,8 @@ import pandas as pd
 from . import mapping
 from .cost import CostModel
 from .data import (
+    frequent_answers,
+    modal_generated_answers,
     REPO_ROOT,
     build_prompts,
     choose_swap_partners,
@@ -54,12 +56,22 @@ class RunConfig:
     grid_hi: float = 0.50
     grid_step: int = 2
     max_fit: int = 4000
-    # Which `fit` facts the map is fitted on: "both" = facts both models know
-    # (HANDOFF §4.2); "all" = every fact of the split, known or not.
-    fit_on: str = "both"
+    # Which `fit` facts the map is fitted on: "all" = every fact of the split,
+    # known or not (agreed after Hito 1); "both" = facts both models know
+    # (the original HANDOFF §4.2 rule, kept as a comparison).
+    fit_on: str = "all"
     # Other fit sets to run as an ablation (sweep, transfer and rescue again).
     extra_fit_on: tuple[str, ...] = ()
     max_sweep_val: int = 500
+    # Swaps per validation fact in the layer sweep (each with a different Y).
+    sweep_partners: int = 3
+    # Rotation controls (random, shuffled) are averaged over this many seeds.
+    n_control_seeds: int = 5
+    # Transfer protocol: Y's answer is never the relation's most frequent answer
+    # nor the recipient's default answer for the relation (see avoided_answers).
+    avoid_default_answers: bool = True
+    # Hito 2 only measures transfer; the rescue protocol starts in Hito 3.
+    rescue: bool = True
     max_new_tokens: int = 8
     seed: int = 0
     cache_dir: str = str(REPO_ROOT / "cache")
@@ -137,6 +149,7 @@ class Experiment:
         self._keys: dict[str, tuple[np.ndarray, list[int]]] = {}
         self._maps: dict = {}
         self.layers: dict[str, tuple[int, int]] = {}  # chosen (l_a, l_b) per fit set
+        self._avoid: dict[str, list[str]] | None = None
 
     # ------------------------------------------------------------------ utils
 
@@ -385,11 +398,36 @@ class Experiment:
             idx = np.sort(np.array(order[: self.cfg.max_fit]))
         return idx
 
-    def _swap_pairs(self, split: str, cap: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    def avoided_answers(self) -> dict[str, list[str]]:
+        """Answers a swap partner Y must not have, per relation.
+
+        With a broken key the recipient falls back to a default answer for the
+        relation; when that is Y's answer the controls succeed by base rate. Two
+        answers are barred, both fixed without looking at `val` or `test` results:
+        the most frequent answer of the relation in the dataset, and the answer the
+        recipient generates most often for the relation on the `fit` questions.
+        """
+        if not self.cfg.avoid_default_answers:
+            return {}
+        if self._avoid is None:
+            freq = frequent_answers(self.facts)
+            fit = self.facts["split"] == "fit"
+            gens = self.labels["recipient"]["generation"].to_numpy()[fit.to_numpy()]
+            modal = modal_generated_answers(self.facts[fit], gens, vocabulary=self.facts)
+            self._avoid = {r: sorted({freq[r], modal.get(r, freq[r])}) for r in freq}
+            pd.DataFrame(
+                [
+                    {"relation": r, "most_frequent_answer": freq[r], "recipient_default_answer": modal.get(r, "")}
+                    for r in freq
+                ]
+            ).to_csv(self.out_dir / "avoided_answers.csv", index=False)
+        return self._avoid
+
+    def _swap_pairs(self, split: str, cap: int | None = None, k: int = 1) -> tuple[np.ndarray, np.ndarray]:
         """(X, Y) row indices for the transfer protocol within one split."""
         t = self.known()
         pool = self.facts[(t["split"] == split) & t["both"]]
-        partners = choose_swap_partners(pool, seed=self.cfg.seed)
+        partners = choose_swap_partners(pool, seed=self.cfg.seed, avoid=self.avoided_answers(), k=k)
         pos = {f: i for i, f in enumerate(self.facts["fact_id"])}
         x = np.array([pos[f] for f in partners["fact_id"]], dtype=np.int64)
         y = np.array([pos[f] for f in partners["partner_id"]], dtype=np.int64)
@@ -407,9 +445,13 @@ class Experiment:
 
         return "cuda" if torch.cuda.is_available() else "cpu"
 
-    def fit_map(self, layer_a: int, layer_b: int, kind: str = "procrustes", fit_on: str | None = None) -> mapping.KeyMap:
+    def fit_map(
+        self, layer_a: int, layer_b: int, kind: str = "procrustes", fit_on: str | None = None, seed: int | None = None
+    ) -> mapping.KeyMap:
+        """`seed` only matters for the controls ("random", "shuffled")."""
         fit_on = self._fit_on(fit_on)
-        key = (layer_a, layer_b, kind, fit_on)
+        seed = self.cfg.seed if seed is None else seed
+        key = (layer_a, layer_b, kind, fit_on, seed if kind != "procrustes" else None)
         if key in self._maps:
             return self._maps[key]
         idx = self._fit_idx(fit_on)
@@ -419,10 +461,10 @@ class Experiment:
         if kind == "procrustes":
             m = mapping.fit_procrustes(ka, kb, device=self._svd_device())
         elif kind == "shuffled":
-            m = mapping.fit_shuffled(ka, kb, seed=self.cfg.seed, device=self._svd_device())
+            m = mapping.fit_shuffled(ka, kb, seed=seed, device=self._svd_device())
         elif kind == "random":
             base = self.fit_map(layer_a, layer_b, fit_on=fit_on)
-            m = base.with_rotation(mapping.random_rotation(kb.shape[1], ka.shape[1], self.cfg.seed), "random")
+            m = base.with_rotation(mapping.random_rotation(kb.shape[1], ka.shape[1], seed), "random")
         else:
             raise ValueError(kind)
         self._maps[key] = m
@@ -437,7 +479,7 @@ class Experiment:
         n_fit = len(self._fit_idx(fit_on))
         path = self.out_dir / f"sweep{self._suffix(fit_on)}.csv"
         la_grid, lb_grid = self._keys["donor"][1], self._keys["recipient"][1]
-        x, y = self._swap_pairs("val", self.cfg.max_sweep_val)
+        x, y = self._swap_pairs("val", self.cfg.max_sweep_val, k=self.cfg.sweep_partners)
         if len(x) == 0:
             raise RuntimeError("no hay pares de validación: ningún hecho de `val` lo saben ambos modelos")
         if len(x) < 100:
@@ -449,7 +491,8 @@ class Experiment:
         done = {(r["layer_a"], r["layer_b"]) for r in rows}
         grid = [(la, lb) for la in la_grid for lb in lb_grid if (la, lb) not in done]
         self.log(
-            f"[barrido, fit={fit_on}] {len(la_grid)}x{len(lb_grid)} pares de capas, {len(x)} swaps de validación, "
+            f"[barrido, fit={fit_on}] {len(la_grid)}x{len(lb_grid)} pares de capas, {len(x)} swaps de validación "
+            f"({len(np.unique(x))} hechos), "
             f"mapa ajustado con {n_fit} hechos"
         )
         eta = Eta(len(grid) * len(x), f"barrido de capas, fit={fit_on}", self.verbose)
@@ -467,7 +510,7 @@ class Experiment:
                 }
             )
             pd.DataFrame(rows).to_csv(path, index=False)
-            self._maps.pop((la, lb, "procrustes", fit_on), None)  # keep memory flat
+            self._maps.pop((la, lb, "procrustes", fit_on, None), None)  # keep memory flat
             eta.update(len(x))
         df = pd.DataFrame(rows).sort_values(["layer_a", "layer_b"]).reset_index(drop=True)
         best = df.sort_values(["transfer_acc", "layer_a", "layer_b"], ascending=[False, True, True]).iloc[0]
@@ -493,38 +536,45 @@ class Experiment:
         prompts = [self.prompts[i] for i in x]
         ali_x, ali_y = [self.facts.at[i, "aliases"] for i in x], [self.facts.at[i, "aliases"] for i in y]
         ka = self.keys("donor", la, y)
-        conditions = {
-            "rotation": self.fit_map(la, lb, fit_on=fit_on).apply(ka),
-            "random_rotation": self.fit_map(la, lb, "random", fit_on).apply(ka),
-            "shuffled_rotation": self.fit_map(la, lb, "shuffled", fit_on).apply(ka),
-            "self_swap": self.keys("recipient", lb, y),
-        }
+        seeds = [self.cfg.seed + i for i in range(max(1, self.cfg.n_control_seeds))]
+        # (condition, seed, keys). The controls are repeated over several seeds.
+        runs = [("rotation", self.cfg.seed, self.fit_map(la, lb, fit_on=fit_on).apply(ka))]
+        runs += [("random_rotation", sd, self.fit_map(la, lb, "random", fit_on, sd).apply(ka)) for sd in seeds]
+        runs += [("shuffled_rotation", sd, self.fit_map(la, lb, "shuffled", fit_on, sd).apply(ka)) for sd in seeds]
+        runs.append(("self_swap", self.cfg.seed, self.keys("recipient", lb, y)))
         frames, metrics = [], {
             "n_swaps": len(x), "layer_a": la, "layer_b": lb, "fit_on": fit_on, "n_fit": len(self._fit_idx(fit_on)),
+            "n_control_seeds": len(seeds), "avoided_answers": self.avoided_answers(),
         }
-        eta = Eta(len(conditions) * len(x), f"transferencia (test), fit={fit_on}", self.verbose)
-        for name, new in conditions.items():
+        eta = Eta(len(runs) * len(x), f"transferencia (test), fit={fit_on}", self.verbose)
+        for name, sd, new in runs:
             out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
-            f = pd.DataFrame(
-                {
-                    "fact_id": self.facts["fact_id"].to_numpy()[x],
-                    "partner_id": self.facts["fact_id"].to_numpy()[y],
-                    "pair": self.cfg.pair,
-                    "condition": name,
-                    "relation": self.facts["relation"].to_numpy()[x],
-                    "subject": self.facts["subject"].to_numpy()[x],
-                    "success": [is_correct(t, a) for t, a in zip(out.text, ali_y)],
-                    "kept_original": [is_correct(t, a) for t, a in zip(out.text, ali_x)],
-                    "generation": out.text,
-                    "layer_a": la,
-                    "layer_b": lb,
-                    "map_fit": fit_on,
-                }
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "fact_id": self.facts["fact_id"].to_numpy()[x],
+                        "partner_id": self.facts["fact_id"].to_numpy()[y],
+                        "pair": self.cfg.pair,
+                        "condition": name,
+                        "seed": sd,
+                        "relation": self.facts["relation"].to_numpy()[x],
+                        "subject": self.facts["subject"].to_numpy()[x],
+                        "success": [is_correct(t, a) for t, a in zip(out.text, ali_y)],
+                        "kept_original": [is_correct(t, a) for t, a in zip(out.text, ali_x)],
+                        "generation": out.text,
+                        "layer_a": la,
+                        "layer_b": lb,
+                        "map_fit": fit_on,
+                    }
+                )
             )
-            frames.append(f)
-            metrics[name] = bootstrap_ci(f["success"].to_numpy(), f["subject"].to_numpy(), seed=self.cfg.seed)
             eta.update(len(x))
         df = pd.concat(frames, ignore_index=True)
+        for name, f in df.groupby("condition", sort=False):
+            # Seeds are pooled; resampling subjects keeps a subject's repeats together.
+            metrics[name] = bootstrap_ci(f["success"].to_numpy(), f["subject"].to_numpy(), seed=self.cfg.seed)
+            if f["seed"].nunique() > 1:
+                metrics[name]["per_seed"] = [float(v) for v in f.groupby("seed")["success"].mean()]
         df.to_csv(self.out_dir / f"transfer_per_question{self._suffix(fit_on)}.csv", index=False)
         ss = metrics["self_swap"]["estimate"]
         metrics["retention_vs_self_swap"] = metrics["rotation"]["estimate"] / ss if ss else float("nan")
@@ -670,7 +720,7 @@ class Experiment:
 
     # ----------------------------------------------------------------- summary
 
-    def figures(self, sweep: pd.DataFrame, transfer: dict, rescue: dict, fit_on: str | None = None) -> list[Path]:
+    def figures(self, sweep: pd.DataFrame, transfer: dict, rescue: dict | None = None, fit_on: str | None = None) -> list[Path]:
         from . import plots
 
         fit_on = self._fit_on(fit_on)
@@ -679,7 +729,7 @@ class Experiment:
         name = f"{self.cfg.pair}: {self.donor_id.split('/')[-1]} -> {self.recipient_id.split('/')[-1]}"
         la, lb = self.layers[fit_on]
         sub = f"{name} · mapa ajustado con {FIT_LABELS[fit_on]} ({transfer['n_fit']})"
-        return [
+        figs = [
             plots.plot_sweep(
                 sweep, a["n_layers"], b["n_layers"], self.out_dir / f"fig_sweep{suf}.png",
                 "Transferencia en validación por par de capas", sub,
@@ -688,11 +738,15 @@ class Experiment:
                 transfer, self.out_dir / f"fig_transfer{suf}.png",
                 f"Transferencia: llave de otro sujeto (l_A={la}, l_B={lb})", sub,
             ),
-            plots.plot_rescue(
-                rescue, self.out_dir / f"fig_rescue{suf}.png",
-                f"Rescate con detector oráculo: llave del mismo sujeto (l_A={la}, l_B={lb})", sub,
-            ),
         ]
+        if rescue:
+            figs.append(
+                plots.plot_rescue(
+                    rescue, self.out_dir / f"fig_rescue{suf}.png",
+                    f"Rescate con detector oráculo: llave del mismo sujeto (l_A={la}, l_B={lb})", sub,
+                )
+            )
+        return figs
 
     def save_metrics(self, variants: dict[str, dict]) -> dict:
         """`variants[fit_on]` holds {"sweep": DataFrame, "transfer": dict, "rescue": dict}.
@@ -712,6 +766,7 @@ class Experiment:
         main = out_variants[self.cfg.fit_on]
         metrics = {
             "pair": self.cfg.pair,
+            "hito": self.cfg.hito,
             "donor": self.donor_id,
             "recipient": self.recipient_id,
             "n_facts": len(self.facts),
@@ -746,7 +801,11 @@ def _variant_lines(v: dict, fit_on: str) -> list[str]:
     if tr:
         L.append(f"-- Transferencia en test ({tr['n_swaps']} swaps), IC 95% por sujeto --")
         for k in ("rotation", "self_swap", "random_rotation", "shuffled_rotation"):
-            L.append(f"  {k:<18} {pct(tr[k])}")
+            line = f"  {k:<18} {pct(tr[k])}"
+            if tr[k].get("per_seed"):
+                ps = tr[k]["per_seed"]
+                line += f" | media de {len(ps)} semillas, de {100 * min(ps):.1f}% a {100 * max(ps):.1f}%"
+            L.append(line)
         r = tr["retention_vs_self_swap"]
         L.append(f"  retención vs self-swap: {100 * r:.0f}%" if r is not None and math.isfinite(r) else "  retención: n/d")
     rs = v.get("rescue")
@@ -776,6 +835,36 @@ def _variant_lines(v: dict, fit_on: str) -> list[str]:
     return L
 
 
+H2_MIN_TRANSFER = 0.30  # HANDOFF §8: "como guía, >= ~30%"
+H2_MAX_CONTROL = 0.03  # HANDOFF §8: "los controles quedan <= ~3%"
+
+
+def h2_guide(metrics: dict) -> dict:
+    """The Hito 2 condition to go on (HANDOFF §8), on the main fit set."""
+    tr = metrics["transfer"]
+    rot = tr["rotation"]["estimate"]
+    controls = {k: tr[k]["estimate"] for k in ("random_rotation", "shuffled_rotation")}
+    return {
+        "transfer": rot,
+        "transfer_ok": bool(rot >= H2_MIN_TRANSFER),
+        "controls": controls,
+        "controls_ok": bool(max(controls.values()) <= H2_MAX_CONTROL),
+        "fit_on": metrics["fit_on"],
+    }
+
+
+def h2_guide_lines(metrics: dict) -> list[str]:
+    g = h2_guide(metrics)
+    yes = lambda ok: "cumple" if ok else "NO cumple"
+    worst = max(g["controls"].values())
+    L = [
+        f"## Guía del Hito 2 (mapa principal: {FIT_LABELS[g['fit_on']]})",
+        f"  transferencia {100 * g['transfer']:.1f}% (guía: >= {100 * H2_MIN_TRANSFER:.0f}%): {yes(g['transfer_ok'])}",
+        f"  peor control {100 * worst:.1f}% (guía: <= {100 * H2_MAX_CONTROL:.0f}%): {yes(g['controls_ok'])}",
+    ]
+    return L
+
+
 def summary_text(metrics: dict, config: dict | None = None) -> str:
     """Compact text block to paste back in the chat."""
     L = [
@@ -788,6 +877,8 @@ def summary_text(metrics: dict, config: dict | None = None) -> str:
         L.append(f"splits (hechos): fit {ss.get('fit')} | val {ss.get('val')} | test {ss.get('test')}")
     for fit_on, v in metrics["variants"].items():
         L += _variant_lines(v, fit_on)
+    if str(metrics.get("hito", "")).startswith("h2") and metrics.get("transfer"):
+        L += h2_guide_lines(metrics)
     if config:
         env = config.get("environment", {})
         total = sum(v for k, v in config.get("timings_s", {}).items() if k != "wall_total")
@@ -814,12 +905,14 @@ def run_all(cfg: RunConfig, verbose: bool = True) -> dict:
     for fit_on in (cfg.fit_on, *cfg.extra_fit_on):
         sweep = exp.sweep(lm, fit_on)
         _, transfer = exp.transfer(lm, fit_on)
-        _, rescue = exp.rescue(lm, fit_on)
+        rescue = exp.rescue(lm, fit_on)[1] if cfg.rescue else None
         variants[fit_on] = {"sweep": sweep, "transfer": transfer, "rescue": rescue}
         exp.figures(sweep, transfer, rescue, fit_on)
     unload(lm)
     metrics = exp.save_metrics(variants)
+    text = summary_text(metrics, json.loads((exp.out_dir / "config.json").read_text()))
+    (exp.out_dir / "summary.txt").write_text(text + "\n")
     if verbose:
         print()
-        print(summary_text(metrics, json.loads((exp.out_dir / "config.json").read_text())))
+        print(text)
     return metrics

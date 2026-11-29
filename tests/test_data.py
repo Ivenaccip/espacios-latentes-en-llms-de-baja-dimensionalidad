@@ -10,9 +10,11 @@ from latkeys.data import (
     build_fewshot_prompts,
     build_prompts,
     choose_swap_partners,
+    frequent_answers,
     load_facts,
     load_pairs,
     load_relations,
+    modal_generated_answers,
     render,
     subsample_facts,
 )
@@ -108,6 +110,46 @@ def test_swap_partners(facts):
     assert (x["subject"].to_numpy() != y["subject"].to_numpy()).all()
     assert not any(answers_overlap(a, b) for a, b in zip(x["aliases"], y["aliases"]))
     assert len(pairs) > 0.95 * len(pool)
+
+
+def test_swap_partners_avoid_default_answers(facts):
+    pool = facts[facts["split"] == "test"]
+    avoid = {r: [a] for r, a in frequent_answers(facts).items()}
+    assert avoid["sport"] == ["association football"] and avoid["country"] == ["United States of America"]
+    pairs = choose_swap_partners(pool, seed=0, avoid=avoid)
+    by_id = pool.set_index("fact_id")
+    y = by_id.loc[pairs["partner_id"]]
+    assert not any(answers_overlap(a, avoid[r]) for a, r in zip(y["aliases"], y["relation"]))
+    # X keeps every fact, including those whose own answer is the frequent one
+    x = by_id.loc[pairs["fact_id"]]
+    assert any(answers_overlap(a, avoid[r]) for a, r in zip(x["aliases"], x["relation"]))
+    assert len(pairs) > 0.95 * len(pool)
+    assert choose_swap_partners(pool, seed=0, avoid={}).equals(choose_swap_partners(pool, seed=0))
+
+
+def test_several_swap_partners_per_fact(facts):
+    pool = facts[(facts["split"] == "val") & facts["relation"].isin(["capital", "sport"])]
+    one, three = choose_swap_partners(pool, seed=0), choose_swap_partners(pool, seed=0, k=3)
+    assert len(three) == 3 * len(one)
+    assert not three.duplicated().any()
+    # the first partner of each fact is the one chosen with k=1
+    assert three.groupby("fact_id", sort=False).head(1).reset_index(drop=True).equals(one)
+
+
+def test_modal_generated_answers():
+    facts = pd.DataFrame(
+        {
+            "relation": ["sport"] * 4 + ["capital"] * 2,
+            "answer": ["tennis", "association football", "association football", "golf", "Paris", "Rome"],
+            "aliases": [["tennis"], ["association football", "soccer"], ["association football", "football"], ["golf"],
+                        ["Paris"], ["Rome"]],
+        }
+    )
+    gens = [" tennis, and he", " soccer. He was", " tennis.", " the football team", " a city in", " unknown"]
+    # "soccer" and "football" count for the same answer, which ties with tennis
+    # at 2; ties go to the alphabetically first answer.
+    assert modal_generated_answers(facts, gens) == {"sport": "association football"}
+    assert modal_generated_answers(facts, [" tennis"] * 4 + [" Rome is"] * 2) == {"sport": "tennis", "capital": "Rome"}
 
 
 def test_fewshot_prompts(facts):

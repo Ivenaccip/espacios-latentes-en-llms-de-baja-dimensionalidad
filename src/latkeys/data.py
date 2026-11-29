@@ -160,28 +160,90 @@ def subsample_facts(facts: pd.DataFrame, n: int, seed: int = 0) -> pd.DataFrame:
 # ------------------------------------------------------------ transfer partners
 
 
-def choose_swap_partners(facts: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
-    """For each fact X pick a fact Y of the same relation to take the key from.
+def choose_swap_partners(
+    facts: pd.DataFrame,
+    seed: int = 0,
+    avoid: dict[str, list[str]] | None = None,
+    k: int = 1,
+) -> pd.DataFrame:
+    """For each fact X pick up to `k` facts Y of the same relation to take the key from.
 
     Y must have a different subject and an answer that cannot be confused with
-    X's. Returns columns [fact_id, partner_id]; facts without a valid partner are
+    X's. `avoid` maps a relation to answers Y must not have (see
+    `frequent_answers` and `modal_generated_answers`): a broken key makes a
+    model fall back to its default answer for the relation, and if that is Y's
+    answer the controls "succeed" by base rate.
+
+    Returns columns [fact_id, partner_id]; facts without a valid partner are
     omitted. Deterministic given the set of facts and the seed.
     """
     rows = []
     for rel, g in facts.groupby("relation", sort=True):
         g = g.sort_values("fact_id").reset_index(drop=True)
         answers = [list(a) for a in g["aliases"]]
+        barred = (avoid or {}).get(rel) or []
+        ok = [not (barred and answers_overlap(a, barred)) for a in answers]
         rng = np.random.default_rng(_stable_int(f"partners:{seed}:{rel}"))
         for i in range(len(g)):
+            found = 0
             for j in rng.permutation(len(g))[:64]:
                 j = int(j)
-                if j == i or g.at[j, "subject"] == g.at[i, "subject"]:
+                if j == i or not ok[j] or g.at[j, "subject"] == g.at[i, "subject"]:
                     continue
                 if answers_overlap(answers[i], answers[j]):
                     continue
                 rows.append((g.at[i, "fact_id"], g.at[j, "fact_id"]))
-                break
+                found += 1
+                if found == k:
+                    break
     return pd.DataFrame(rows, columns=["fact_id", "partner_id"])
+
+
+def frequent_answers(facts: pd.DataFrame) -> dict[str, str]:
+    """Per relation, the answer shared by the most facts (ties: alphabetical)."""
+    out = {}
+    for rel, g in facts.groupby("relation", sort=True):
+        counts = g["answer"].map(normalize).value_counts()
+        top = sorted(counts[counts == counts.max()].index)[0]
+        out[rel] = g.loc[g["answer"].map(normalize) == top, "answer"].iloc[0]
+    return out
+
+
+def modal_generated_answers(facts: pd.DataFrame, generations, vocabulary: pd.DataFrame | None = None) -> dict[str, str]:
+    """Per relation, the answer a model generates most often, whatever the subject.
+
+    `generations[i]` is the model's output for `facts` row i. A generation counts
+    for an answer when it starts with that answer or one of its aliases; the
+    candidate answers are those of `vocabulary` (default: `facts`). Relations
+    where no generation matches any answer are omitted.
+    """
+    vocabulary = facts if vocabulary is None else vocabulary
+    out = {}
+    gens = pd.Series(list(generations), index=facts.index)
+    for rel, g in facts.groupby("relation", sort=True):
+        v = vocabulary[vocabulary["relation"] == rel]
+        freq = v["answer"].map(normalize).value_counts()
+        surface: dict[str, str] = {}  # normalized surface form -> normalized canonical answer
+        canonical: dict[str, str] = {}
+        for answer, aliases in zip(v["answer"], v["aliases"]):
+            c = normalize(answer)
+            canonical.setdefault(c, answer)
+            for form in [answer, *aliases]:
+                f = normalize(form)
+                if f and (f not in surface or freq[c] > freq[surface[f]]):
+                    surface[f] = c
+        counts: dict[str, int] = {}
+        for gen in gens[g.index]:
+            words = normalize(gen).split()
+            for n in range(len(words), 0, -1):
+                c = surface.get(" ".join(words[:n]))
+                if c is not None:
+                    counts[c] = counts.get(c, 0) + 1
+                    break
+        if counts:
+            best = sorted(counts, key=lambda c: (-counts[c], c))[0]
+            out[rel] = canonical[best]
+    return out
 
 
 def model_slug(model_id: str) -> str:
