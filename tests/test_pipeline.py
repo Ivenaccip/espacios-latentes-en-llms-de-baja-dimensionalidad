@@ -72,7 +72,8 @@ def test_identity_pair_transfers_and_controls_do_not(run):
     # more fit facts, better map
     assert rot > both["transfer"]["rotation"]["estimate"]
     for v in (both, full):
-        assert v["rescue"]["identity_patch_agreement"] > 0.95
+        assert v["rescue"]["identity_patch_agreement"] == 1.0
+        assert v["rescue"]["rebatch_agreement"] > 0.95
     # the main fit set is mirrored at the top level
     assert metrics["transfer"] == both["transfer"] and metrics["fit_on"] == "both"
 

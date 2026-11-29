@@ -564,12 +564,22 @@ class Experiment:
         }
 
         # Sanity check of the patching machinery: the recipient's own key must
-        # reproduce the unpatched run.
+        # reproduce the unpatched run. The reference is a fresh unpatched run in
+        # the same batches, so the check is exact even in half precision. The
+        # agreement with the stored labels (other batches, other padding) is
+        # reported apart: it measures numerical noise, not the patching.
         k = min(n_identity_check, len(idx))
-        ident = run_with_patched_key(lm_b, prompts[:k], lb, own[:k], self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
-        same = np.mean([a == b for a, b in zip(ident.text, lab_b["generation"].iloc[:k])])
+        gen = dict(max_new_tokens=self.cfg.max_new_tokens, batch_size=self.cfg.batch_size, verbose=False)
+        ident = run_with_patched_key(lm_b, prompts[:k], lb, own[:k], **gen)
+        fresh = run_base(lm_b, prompts[:k], **gen)
+        same = np.mean([a == b for a, b in zip(ident.text, fresh.text)])
+        same_labels = np.mean([a == b for a, b in zip(fresh.text, lab_b["generation"].iloc[:k])])
         metrics["identity_patch_agreement"] = float(same)
-        self.log(f"[rescate] parche identidad (llave propia): {100 * same:.1f}% de {k} generaciones idénticas a la base")
+        metrics["rebatch_agreement"] = float(same_labels)
+        self.log(
+            f"[rescate] parche identidad (llave propia): {100 * same:.1f}% de {k} generaciones idénticas a la base"
+            f" | misma corrida base en otros lotes: {100 * same_labels:.1f}%"
+        )
 
         cm = CostModel(
             self.model_info["donor"]["n_params"], self.model_info["recipient"]["n_params"],
@@ -744,7 +754,10 @@ def _variant_lines(v: dict, fit_on: str) -> list[str]:
         L.append(
             f"-- Rescate en test ({rs['n_test']} preguntas, exactitud base {100 * rs['acc_base']:.1f}%), detector oráculo --"
         )
-        L.append(f"  parche identidad: {100 * rs['identity_patch_agreement']:.1f}% idéntico a la base")
+        line = f"  parche identidad: {100 * rs['identity_patch_agreement']:.1f}% idéntico a la base"
+        if "rebatch_agreement" in rs:
+            line += f" | base repetida en otros lotes: {100 * rs['rebatch_agreement']:.1f}% idéntica"
+        L.append(line)
         for k in ("donor_key", "random_rotation", "shuffled_rotation", "noise"):
             o, a = rs[k]["oracle"], rs[k]["always"]
             L.append(

@@ -1,0 +1,41 @@
+=== Resumen P0: Qwen/Qwen2.5-0.5B -> Qwen/Qwen2.5-1.5B ===
+hechos: 12208 | exactitud donante 7.6% | receptor 11.3%
+splits (hechos): fit 6142 | val 1242 | test 4824
+## Mapa ajustado con hechos de fit que ambos saben: 340 hechos | capas (l_A, l_B) = (5, 11) | transferencia en val 21.2% (52 swaps)
+-- Transferencia en test (260 swaps), IC 95% por sujeto --
+  rotation           35.0% [29.6, 40.8]
+  self_swap          61.2% [55.6, 67.3]
+  random_rotation    5.4% [2.7, 8.1]
+  shuffled_rotation  3.5% [1.5, 5.8]
+  retención vs self-swap: 57%
+-- Rescate en test (4824 preguntas, exactitud base 11.2%), detector oráculo --
+  parche identidad: 98.4% idéntico a la base
+  donor_key          rescate 0.9% [0.6, 1.2] (39/4284) | si interviene siempre: daño 33.5% (181/540), neto -142
+  random_rotation    rescate 0.9% [0.6, 1.2] (39/4284) | si interviene siempre: daño 58.7% (317/540), neto -278
+  shuffled_rotation  rescate 0.6% [0.4, 0.8] (26/4284) | si interviene siempre: daño 59.3% (320/540), neto -294
+  noise              rescate 0.7% [0.5, 1.0] (32/4284) | si interviene siempre: daño 11.7% (63/540), neto -31
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 13.8% [7.3, 20.4] (15/109) | no sabe: 0.6% [0.4, 0.8] (24/4175)
+    random_rotation    sabe: 6.4% [2.0, 11.4] (7/109) | no sabe: 0.8% [0.5, 1.0] (32/4175)
+    shuffled_rotation  sabe: 4.6% [0.9, 9.1] (5/109) | no sabe: 0.5% [0.3, 0.7] (21/4175)
+    noise              sabe: 4.6% [0.9, 8.8] (5/109) | no sabe: 0.6% [0.4, 0.9] (27/4175)
+## Mapa ajustado con todos los hechos de fit: 4000 hechos | capas (l_A, l_B) = (7, 13) | transferencia en val 21.2% (52 swaps)
+-- Transferencia en test (260 swaps), IC 95% por sujeto --
+  rotation           45.8% [40.0, 51.5]
+  self_swap          61.5% [56.0, 67.4]
+  random_rotation    3.1% [1.2, 5.4]
+  shuffled_rotation  3.5% [1.5, 5.8]
+  retención vs self-swap: 74%
+-- Rescate en test (4824 preguntas, exactitud base 11.2%), detector oráculo --
+  parche identidad: 98.4% idéntico a la base
+  donor_key          rescate 0.9% [0.6, 1.1] (37/4284) | si interviene siempre: daño 27.8% (150/540), neto -113
+  random_rotation    rescate 1.2% [0.9, 1.6] (53/4284) | si interviene siempre: daño 52.8% (285/540), neto -232
+  shuffled_rotation  rescate 0.9% [0.6, 1.1] (37/4284) | si interviene siempre: daño 51.7% (279/540), neto -242
+  noise              rescate 0.8% [0.5, 1.1] (34/4284) | si interviene siempre: daño 10.6% (57/540), neto -23
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 8.3% [3.7, 14.3] (9/109) | no sabe: 0.7% [0.4, 0.9] (28/4175)
+    random_rotation    sabe: 12.8% [7.1, 19.4] (14/109) | no sabe: 0.9% [0.7, 1.2] (39/4175)
+    shuffled_rotation  sabe: 7.3% [3.1, 12.6] (8/109) | no sabe: 0.7% [0.5, 1.0] (29/4175)
+    noise              sabe: 2.8% [0.0, 6.0] (3/109) | no sabe: 0.7% [0.5, 1.0] (31/4175)
+entorno: Tesla T4 | torch 2.14.1+cu130 | transformers 5.24.1 | commit de76bd9b59 | tiempo de cómputo 11.4 min
+tiempo total del notebook: 12.6 min

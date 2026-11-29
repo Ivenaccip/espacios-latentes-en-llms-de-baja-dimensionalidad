@@ -1,0 +1,119 @@
+{
+  "pair": "P0",
+  "spec": {
+    "donor": "Qwen/Qwen2.5-0.5B",
+    "recipient": "Qwen/Qwen2.5-1.5B",
+    "kind": "same_family",
+    "purpose": "Juguete para depurar el pipeline en Colab gratis."
+  },
+  "config": {
+    "pair": "P0",
+    "hito": "h1",
+    "max_facts": null,
+    "batch_size": 64,
+    "dtype": "auto",
+    "device": "auto",
+    "grid_lo": 0.1,
+    "grid_hi": 0.5,
+    "grid_step": 2,
+    "max_fit": 4000,
+    "fit_on": "both",
+    "extra_fit_on": [
+      "all"
+    ],
+    "max_sweep_val": 500,
+    "max_new_tokens": 8,
+    "seed": 0,
+    "cache_dir": "/content/espacios-latentes/cache",
+    "results_root": "/content/espacios-latentes/results",
+    "svd_device": "auto",
+    "results_subdir": null,
+    "relations": null,
+    "donor": null,
+    "recipient": null
+  },
+  "models": {
+    "donor": {
+      "model_id": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "n_layers": 24,
+      "d_model": 896,
+      "n_params": 494032768,
+      "dtype": "float16",
+      "device": "cuda",
+      "bos_prefix": "<|endoftext|>",
+      "grid_layers": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ]
+    },
+    "recipient": {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+      "n_layers": 28,
+      "d_model": 1536,
+      "n_params": 1543714304,
+      "dtype": "float16",
+      "device": "cuda",
+      "bos_prefix": "<|endoftext|>",
+      "grid_layers": [
+        3,
+        5,
+        7,
+        9,
+        11,
+        13
+      ]
+    }
+  },
+  "environment": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "cuda_build": "13.0",
+    "commit": "de76bd9b59bef998c0cfd7a44f8a185f1839a22d",
+    "gpu": "Tesla T4",
+    "vram_gb": 14.6,
+    "capability": [
+      7,
+      5
+    ],
+    "gpu_ok": true
+  },
+  "data_tag": "d2d33119af16",
+  "n_facts": 12208,
+  "split_sizes": {
+    "fit": 6142,
+    "test": 4824,
+    "val": 1242
+  },
+  "best_layers": [
+    5,
+    11
+  ],
+  "best_layers_by_fit_set": {
+    "both": [
+      5,
+      11
+    ],
+    "all": [
+      7,
+      13
+    ]
+  },
+  "timings_s": {
+    "label_donor": 71.89562439918518,
+    "keys_donor": 6.8395349979400635,
+    "label_recipient": 116.98308801651001,
+    "keys_recipient": 13.202575922012329,
+    "sweep": 129.0149142742157,
+    "sweep_fit-all": 68.84703373908997,
+    "transfer": 17.612597703933716,
+    "transfer_fit-all": 12.93453860282898,
+    "rescue": 121.95535659790039,
+    "rescue_fit-all": 122.22232389450073,
+    "wall_total": 753.6381969451904
+  }
+}

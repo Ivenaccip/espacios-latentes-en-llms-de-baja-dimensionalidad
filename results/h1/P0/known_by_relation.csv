@@ -1,0 +1,17 @@
+relation,hechos,donante_sabe,receptor_sabe,ambos_saben
+author,1325,0.9,3.2,10
+capital,502,45.4,55.0,210
+capital of,218,21.6,28.0,42
+color,33,12.1,60.6,4
+composer,832,1.0,1.8,8
+country,784,19.8,55.0,134
+director,1635,0.1,0.6,1
+father,523,0.4,3.3,2
+genre,1460,6.4,9.4,66
+mother,187,0.5,2.1,1
+occupation,530,4.5,6.6,13
+place of birth,579,5.4,5.7,14
+producer,1234,0.0,0.2,0
+religion,319,21.6,39.8,57
+screenwriter,1533,0.3,1.7,3
+sport,514,48.8,26.8,95

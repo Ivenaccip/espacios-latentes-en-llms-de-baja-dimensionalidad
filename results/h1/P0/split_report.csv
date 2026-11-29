@@ -1,0 +1,4 @@
+split,hechos,sujetos,receptor_sabe,donante_sabe,ambos_saben,receptor_falla_donante_sabe
+fit,6142,5059,732,468,340,128
+val,1242,1008,103,88,53,35
+test,4824,4001,540,376,267,109

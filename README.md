@@ -15,45 +15,61 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | Hito | Qué es | Estado |
 |---|---|---|
 | H0 | Repo, datos, paquete y pruebas (sin GPU) | Listo |
-| H1 | Pipeline de juguete P0 | Corrido completo en CPU (`results/h1_cpu/P0/`); falta la corrida en T4 para confirmar el tiempo |
+| H1 | Pipeline de juguete P0 | Listo: 12.6 min en una T4 (`results/h1/P0/`), repetido en CPU (`results/h1_cpu/P0/`) |
 | H2–H5 | Réplica en P1, rescate, detectores, reporte | Pendientes |
 
-## Resultados del Hito 1 (P0: Qwen2.5-0.5B → Qwen2.5-1.5B, CPU, float32)
+## Resultados del Hito 1 (P0: Qwen2.5-0.5B → Qwen2.5-1.5B)
 
-Los 12,208 hechos, 224 min de cómputo. Archivos en [`results/h1_cpu/P0/`](results/h1_cpu/P0/).
-Los modelos saben 7.7% (donante) y 11.3% (receptor) de los hechos.
+Los 12,208 hechos. Corrida principal en Colab con una **Tesla T4** (float16): **12.6 min** el notebook
+completo, commit `de76bd9`. Archivos en [`results/h1/P0/`](results/h1/P0/). La misma corrida en CPU
+(float32, 224 min) está en [`results/h1_cpu/P0/`](results/h1_cpu/P0/) y sirve de réplica.
+Los modelos saben 7.6% (donante) y 11.3% (receptor) de los hechos.
 
 El mapa se ajustó de dos formas: con los hechos de `fit` que **ambos** saben (la decisión del handoff;
-quedan 341) y con **todos** los hechos de `fit` (4,000, el tope).
+quedan 340) y con **todos** los hechos de `fit` (4,000, el tope).
 
-| Transferencia en `test` (261 swaps) | Mapa con 341 hechos | Mapa con 4,000 hechos |
+| Transferencia en `test` (260 swaps, T4) | Mapa con 340 hechos | Mapa con 4,000 hechos |
 |---|---|---|
-| Llave rotada del donante | 34.1% [28.5, 40.0] | **42.9%** [36.9, 49.0] |
-| Llave propia del receptor (self-swap) | 60.9% | 66.3% |
-| Control: rotación aleatoria | 6.1% | 4.2% |
-| Control: rotación barajada | 7.3% | 4.6% |
-| Retención frente al self-swap | 56% | 65% |
+| Llave rotada del donante | 35.0% [29.6, 40.8] | **45.8%** [40.0, 51.5] |
+| Llave propia del receptor (self-swap) | 61.2% | 61.5% |
+| Control: rotación aleatoria | 5.4% | 3.1% |
+| Control: rotación barajada | 3.5% | 3.5% |
+| Retención frente al self-swap | 57% | 74% |
+| Capas elegidas (ℓ_A, ℓ_B) | (5, 11) | (7, 13) |
 
-La diferencia entre los dos mapas, sobre los mismos swaps, es de +8.8 puntos (IC 95% [3.8, 13.8];
-McNemar p = 0.0014). Los controles no llegan a 0 por tasa base: en relaciones con pocas respuestas
-posibles (país, deporte, color) una llave rota hace contestar la respuesta más frecuente, que a veces es
-la del otro sujeto. En capitales y géneros los controles dan 0%.
+La diferencia entre los dos mapas, sobre los mismos swaps, es de +10.8 puntos (IC 95% [5.0, 16.4];
+McNemar p = 0.0003). En CPU fue +8.8 (p = 0.0014). Los controles no llegan a 0 por tasa base: en
+relaciones con pocas respuestas posibles (país, deporte, género, religión, color) una llave rota hace
+contestar la respuesta más frecuente, que a veces es la del otro sujeto. En capitales y autores dan 0%.
 
-| Rescate en `test` (4,281 fallos del receptor, detector oráculo) | Mapa con 341 hechos | Mapa con 4,000 hechos |
+| Rescate en `test` (4,284 fallos del receptor, detector oráculo, T4) | Mapa con 340 hechos | Mapa con 4,000 hechos |
 |---|---|---|
-| Llave rotada del donante | 1.0% (41) | 0.9% (40) |
-| Control: rotación aleatoria | 0.9% (38) | 1.1% (47) |
-| Control: rotación barajada | 1.1% (45) | 1.3% (55) |
-| Control: ruido de igual norma | 0.7% (31) | 1.0% (42) |
+| Llave rotada del donante | 0.9% (39) | 0.9% (37) |
+| Control: rotación aleatoria | 0.9% (39) | 1.2% (53) |
+| Control: rotación barajada | 0.6% (26) | 0.9% (37) |
+| Control: ruido de igual norma | 0.7% (32) | 0.8% (34) |
 
-En P0 **no hay rescate por encima de los controles**. Tampoco en los 109 fallos donde el donante sí sabe
-el hecho: 14.7% con la llave del donante contra 11.9% con la rotación barajada (mapa de 341 hechos). Ese
+En P0 **no hay rescate por encima de los controles**. En los 109 fallos donde el donante sí sabe el hecho
+tampoco hay una señal estable: juntando las cuatro corridas (T4 y CPU, dos mapas) la llave del donante
+rescata 13.8%, 8.3%, 14.7% y 13.8%, y el mejor control de cada corrida 6.4%, 12.8%, 11.9% y 14.7%. Ese
 subconjunto hay que compararlo siempre con los controles del mismo subconjunto, porque los hechos que un
 modelo chico sabe tienen respuestas frecuentes. El handoff no fija umbral para P0: el receptor de 1.5B
 ignora de verdad la mayoría de lo que falla.
 
+**T4 contra CPU.** Las etiquetas coinciden en 99.9% de los hechos (9 y 5 cambian de acierto a fallo o al
+revés, de 12,208). Lo que sí cambia entre corridas:
+
+- La **capa elegida** para el mapa de 4,000 hechos: (7, 13) en la T4 y (9, 5) en CPU. Con 52 swaps de
+  validación, un swap decide el ganador; la transferencia en `test` es parecida con cualquiera (45.8% y 42.9%).
+- Los **controles**: la rotación barajada dio 3.5% en la T4 y 7.3% en CPU con las mismas capas. Cada control
+  usa una sola semilla; desde el Hito 2 conviene promediar varias.
+- El "parche identidad" salió en 98.4% en la T4 (100% en CPU). No es un fallo del parcheo: se comparaba
+  contra las etiquetas, generadas en otros lotes, y en media precisión el relleno del lote cambia algún
+  token tardío. Desde este commit la comprobación compara contra una corrida base en los mismos lotes
+  (debe dar 100%) y reporta aparte el efecto de cambiar de lote.
+
 **Pendiente de decidir:** con qué hechos ajustar el mapa del Hito 2 en adelante. Para P1 el donante es el
-modelo de 1.5B, que sabe 733 hechos de `fit`: ese es el techo de "ambos saben", menos que su ancho (1,536).
+modelo de 1.5B, que sabe 732 hechos de `fit`: ese es el techo de "ambos saben", menos que su ancho (1,536).
 
 Como control del pipeline, la pareja "Qwen2.5-0.5B consigo mismo" (el mapa correcto es la identidad)
 retiene 92% del self-swap con 370 hechos de ajuste y controles en ~0% (`tests/test_pipeline.py`).
