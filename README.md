@@ -16,8 +16,31 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 |---|---|---|
 | H0 | Repo, datos, paquete y pruebas (sin GPU) | Listo |
 | H1 | Pipeline de juguete P0 | Listo: 12.6 min en una T4 (`results/h1/P0/`), repetido en CPU (`results/h1_cpu/P0/`) |
-| H2 | Reproducir el artículo en P1 | Notebook listo (`notebooks/h2_replicate_p1.ipynb`); falta correrlo en la GPU rentada |
+| H2 | Reproducir el artículo en P1 | Listo: transferencia 36.7% y controles en 0.1–0.2%; cumple la guía para seguir |
 | H3–H5 | Rescate, detectores, reporte | Pendientes |
+
+## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
+
+Los 12,208 hechos en una RTX 5090 (bfloat16), 8.5 min de cómputo, commit `5bd972f`. Los modelos saben
+11.3% (donante) y 13.5% (receptor) de los hechos. Se usa el protocolo de la sección siguiente.
+
+| Transferencia en `test` (360 swaps) | Mapa con 4,000 hechos | Mapa con 498 hechos (ambos saben) |
+|---|---|---|
+| Llave rotada del donante | **36.7%** [32.2, 41.8] | 30.0% [25.6, 35.1] |
+| Llave propia del receptor (self-swap) | 60.3% [55.8, 65.5] | 60.3% |
+| Control: rotación aleatoria (5 semillas) | 0.1% (de 0.0% a 0.6%) | 0.3% (de 0.0% a 0.6%) |
+| Control: rotación barajada (5 semillas) | 0.2% (de 0.0% a 0.6%) | 0.4% (de 0.0% a 1.4%) |
+| Retención frente al self-swap | 61% | 50% |
+| Capas elegidas (ℓ_A, ℓ_B) | (11, 9) | (9, 9) |
+| Transferencia en `val` (151 swaps) | 42.4% | 39.7% |
+
+**Guía del Hito 2** (transferencia ≥ ~30%, controles ≤ ~3%): **se cumple**. El artículo reporta para esta
+pareja 43% de transferencia con 65% de self-swap (retención 66%); aquí salen 36.7% y 60.3% (retención
+61%), dentro del rango de 34–46% que da para sus parejas. La transferencia en `val` es más alta que en
+`test` porque es el máximo de 36 pares de capas.
+
+Para el Hito 3: el receptor falla 4,183 de las 4,824 preguntas de `test`, y el donante sabe la respuesta
+en solo 184 de esos fallos.
 
 ## Cambios acordados al handoff
 
