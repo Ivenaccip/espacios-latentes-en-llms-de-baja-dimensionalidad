@@ -1,0 +1,373 @@
+{
+  "pair": "P1",
+  "hito": "h2",
+  "donor": "Qwen/Qwen2.5-1.5B",
+  "recipient": "Qwen/Qwen2.5-7B",
+  "n_facts": 12208,
+  "acc_donor": 0.11312254259501967,
+  "acc_recipient": 0.1350753604193971,
+  "fit_on": "all",
+  "n_fit_map": 4000,
+  "best_layers": [
+    11,
+    9
+  ],
+  "sweep_best_val": 0.423841059602649,
+  "sweep_n_val": 151,
+  "transfer": {
+    "n_swaps": 360,
+    "layer_a": 11,
+    "layer_b": 9,
+    "fit_on": "all",
+    "n_fit": 4000,
+    "n_control_seeds": 5,
+    "avoided_answers": {
+      "author": [
+        "Isaac Asimov"
+      ],
+      "capital": [
+        "London",
+        "Winchester"
+      ],
+      "capital of": [
+        "United States of America"
+      ],
+      "color": [
+        "black",
+        "red"
+      ],
+      "composer": [
+        "Ilaiyaraaja"
+      ],
+      "country": [
+        "United States of America"
+      ],
+      "director": [
+        "Kim Manners"
+      ],
+      "father": [
+        "Zeus"
+      ],
+      "genre": [
+        "comedy film",
+        "horror film",
+        "rock music"
+      ],
+      "mother": [
+        "Adela of Normandy"
+      ],
+      "occupation": [
+        "actor",
+        "politician"
+      ],
+      "place of birth": [
+        "New York City",
+        "Paris"
+      ],
+      "producer": [
+        "Andy Warhol",
+        "BBC"
+      ],
+      "religion": [
+        "Catholic Church",
+        "Islam",
+        "The Church of Jesus Christ of Latter-day Saints"
+      ],
+      "screenwriter": [
+        "Charlie Chaplin",
+        "David Koepp"
+      ],
+      "sport": [
+        "association football",
+        "baseball",
+        "basketball",
+        "cricket",
+        "tennis"
+      ]
+    },
+    "rotation": {
+      "estimate": 0.36666666666666664,
+      "ci_low": 0.32222222222222224,
+      "ci_high": 0.4178272980501393,
+      "n_boot": 1000
+    },
+    "random_rotation": {
+      "estimate": 0.0011111111111111111,
+      "ci_low": 0.0,
+      "ci_high": 0.002785515320334262,
+      "n_boot": 1000,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.005555555555555556,
+        0.0,
+        0.0
+      ]
+    },
+    "shuffled_rotation": {
+      "estimate": 0.0022222222222222222,
+      "ci_low": 0.0005509641873278236,
+      "ci_high": 0.004469273743016759,
+      "n_boot": 1000,
+      "per_seed": [
+        0.002777777777777778,
+        0.0,
+        0.002777777777777778,
+        0.005555555555555556,
+        0.0
+      ]
+    },
+    "self_swap": {
+      "estimate": 0.6027777777777777,
+      "ci_low": 0.5580030811729707,
+      "ci_high": 0.6546177523934364,
+      "n_boot": 1000
+    },
+    "retention_vs_self_swap": 0.6082949308755761
+  },
+  "rescue": null,
+  "variants": {
+    "all": {
+      "n_fit_map": 4000,
+      "best_layers": [
+        11,
+        9
+      ],
+      "sweep_best_val": 0.423841059602649,
+      "sweep_n_val": 151,
+      "transfer": {
+        "n_swaps": 360,
+        "layer_a": 11,
+        "layer_b": 9,
+        "fit_on": "all",
+        "n_fit": 4000,
+        "n_control_seeds": 5,
+        "avoided_answers": {
+          "author": [
+            "Isaac Asimov"
+          ],
+          "capital": [
+            "London",
+            "Winchester"
+          ],
+          "capital of": [
+            "United States of America"
+          ],
+          "color": [
+            "black",
+            "red"
+          ],
+          "composer": [
+            "Ilaiyaraaja"
+          ],
+          "country": [
+            "United States of America"
+          ],
+          "director": [
+            "Kim Manners"
+          ],
+          "father": [
+            "Zeus"
+          ],
+          "genre": [
+            "comedy film",
+            "horror film",
+            "rock music"
+          ],
+          "mother": [
+            "Adela of Normandy"
+          ],
+          "occupation": [
+            "actor",
+            "politician"
+          ],
+          "place of birth": [
+            "New York City",
+            "Paris"
+          ],
+          "producer": [
+            "Andy Warhol",
+            "BBC"
+          ],
+          "religion": [
+            "Catholic Church",
+            "Islam",
+            "The Church of Jesus Christ of Latter-day Saints"
+          ],
+          "screenwriter": [
+            "Charlie Chaplin",
+            "David Koepp"
+          ],
+          "sport": [
+            "association football",
+            "baseball",
+            "basketball",
+            "cricket",
+            "tennis"
+          ]
+        },
+        "rotation": {
+          "estimate": 0.36666666666666664,
+          "ci_low": 0.32222222222222224,
+          "ci_high": 0.4178272980501393,
+          "n_boot": 1000
+        },
+        "random_rotation": {
+          "estimate": 0.0011111111111111111,
+          "ci_low": 0.0,
+          "ci_high": 0.002785515320334262,
+          "n_boot": 1000,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.005555555555555556,
+            0.0,
+            0.0
+          ]
+        },
+        "shuffled_rotation": {
+          "estimate": 0.0022222222222222222,
+          "ci_low": 0.0005509641873278236,
+          "ci_high": 0.004469273743016759,
+          "n_boot": 1000,
+          "per_seed": [
+            0.002777777777777778,
+            0.0,
+            0.002777777777777778,
+            0.005555555555555556,
+            0.0
+          ]
+        },
+        "self_swap": {
+          "estimate": 0.6027777777777777,
+          "ci_low": 0.5580030811729707,
+          "ci_high": 0.6546177523934364,
+          "n_boot": 1000
+        },
+        "retention_vs_self_swap": 0.6082949308755761
+      },
+      "rescue": null
+    },
+    "both": {
+      "n_fit_map": 498,
+      "best_layers": [
+        9,
+        9
+      ],
+      "sweep_best_val": 0.3973509933774834,
+      "sweep_n_val": 151,
+      "transfer": {
+        "n_swaps": 360,
+        "layer_a": 9,
+        "layer_b": 9,
+        "fit_on": "both",
+        "n_fit": 498,
+        "n_control_seeds": 5,
+        "avoided_answers": {
+          "author": [
+            "Isaac Asimov"
+          ],
+          "capital": [
+            "London",
+            "Winchester"
+          ],
+          "capital of": [
+            "United States of America"
+          ],
+          "color": [
+            "black",
+            "red"
+          ],
+          "composer": [
+            "Ilaiyaraaja"
+          ],
+          "country": [
+            "United States of America"
+          ],
+          "director": [
+            "Kim Manners"
+          ],
+          "father": [
+            "Zeus"
+          ],
+          "genre": [
+            "comedy film",
+            "horror film",
+            "rock music"
+          ],
+          "mother": [
+            "Adela of Normandy"
+          ],
+          "occupation": [
+            "actor",
+            "politician"
+          ],
+          "place of birth": [
+            "New York City",
+            "Paris"
+          ],
+          "producer": [
+            "Andy Warhol",
+            "BBC"
+          ],
+          "religion": [
+            "Catholic Church",
+            "Islam",
+            "The Church of Jesus Christ of Latter-day Saints"
+          ],
+          "screenwriter": [
+            "Charlie Chaplin",
+            "David Koepp"
+          ],
+          "sport": [
+            "association football",
+            "baseball",
+            "basketball",
+            "cricket",
+            "tennis"
+          ]
+        },
+        "rotation": {
+          "estimate": 0.3,
+          "ci_low": 0.25618227731864096,
+          "ci_high": 0.35082872928176795,
+          "n_boot": 1000
+        },
+        "random_rotation": {
+          "estimate": 0.002777777777777778,
+          "ci_low": 0.0,
+          "ci_high": 0.006666666666666667,
+          "n_boot": 1000,
+          "per_seed": [
+            0.005555555555555556,
+            0.0,
+            0.002777777777777778,
+            0.002777777777777778,
+            0.002777777777777778
+          ]
+        },
+        "shuffled_rotation": {
+          "estimate": 0.0038888888888888888,
+          "ci_low": 0.0011142061281337048,
+          "ci_high": 0.0067226890756302525,
+          "n_boot": 1000,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.002777777777777778,
+            0.013888888888888888,
+            0.002777777777777778
+          ]
+        },
+        "self_swap": {
+          "estimate": 0.6027777777777777,
+          "ci_low": 0.5580030811729707,
+          "ci_high": 0.6546177523934364,
+          "n_boot": 1000
+        },
+        "retention_vs_self_swap": 0.4976958525345622
+      },
+      "rescue": null
+    }
+  }
+}

@@ -21,8 +21,9 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
 
-Los 12,208 hechos en una RTX 5090 (bfloat16), 8.5 min de cómputo, commit `5bd972f`. Los modelos saben
-11.3% (donante) y 13.5% (receptor) de los hechos. Se usa el protocolo de la sección siguiente.
+Los 12,208 hechos en una RTX 5090 (bfloat16), 8.5 min de cómputo, commit `5bd972f`. Archivos en
+[`results/h2/P1/`](results/h2/P1/). Los modelos saben 11.3% (donante) y 13.5% (receptor) de los hechos.
+Se usa el protocolo de la sección siguiente.
 
 | Transferencia en `test` (360 swaps) | Mapa con 4,000 hechos | Mapa con 498 hechos (ambos saben) |
 |---|---|---|
@@ -37,7 +38,16 @@ Los 12,208 hechos en una RTX 5090 (bfloat16), 8.5 min de cómputo, commit `5bd97
 **Guía del Hito 2** (transferencia ≥ ~30%, controles ≤ ~3%): **se cumple**. El artículo reporta para esta
 pareja 43% de transferencia con 65% de self-swap (retención 66%); aquí salen 36.7% y 60.3% (retención
 61%), dentro del rango de 34–46% que da para sus parejas. La transferencia en `val` es más alta que en
-`test` porque es el máximo de 36 pares de capas.
+`test` porque es el máximo de 36 pares de capas. La diferencia entre los dos mapas, sobre los mismos
+swaps, es de +6.7 puntos (IC 95% [3.1, 10.3]; McNemar p = 0.0007).
+
+**La relación de deporte no mide la llave.** Aporta 55 de los 360 swaps y da 0% con la llave rotada y
+1.8% con la llave propia del receptor. Tras excluir las respuestas por defecto solo quedan dos respuestas
+posibles para Y (bádminton y rugby), y los sujetos X son casi todos equipos cuyo nombre ya dice el deporte
+("Birmingham City F.C.", "1952 NFL season"): el modelo lo lee del nombre y conserva su respuesta original
+en 85–89% de los casos, pongas la llave que pongas. Sin esa relación, sobre 305 swaps, la transferencia es
+43.3% [37.6, 49.2] y el self-swap 70.8% [65.5, 75.7]. La cifra oficial sigue siendo la de todas las
+relaciones (36.7%); la otra es un análisis hecho después de ver los datos.
 
 Para el Hito 3: el receptor falla 4,183 de las 4,824 preguntas de `test`, y el donante sabe la respuesta
 en solo 184 de esos fallos.

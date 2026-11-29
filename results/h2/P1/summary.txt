@@ -1,0 +1,21 @@
+=== Resumen P1: Qwen/Qwen2.5-1.5B -> Qwen/Qwen2.5-7B ===
+hechos: 12208 | exactitud donante 11.3% | receptor 13.5%
+splits (hechos): fit 6142 | val 1242 | test 4824
+## Mapa ajustado con todos los hechos de fit: 4000 hechos | capas (l_A, l_B) = (11, 9) | transferencia en val 42.4% (151 swaps)
+-- Transferencia en test (360 swaps), IC 95% por sujeto --
+  rotation           36.7% [32.2, 41.8]
+  self_swap          60.3% [55.8, 65.5]
+  random_rotation    0.1% [0.0, 0.3] | media de 5 semillas, de 0.0% a 0.6%
+  shuffled_rotation  0.2% [0.1, 0.4] | media de 5 semillas, de 0.0% a 0.6%
+  retención vs self-swap: 61%
+## Mapa ajustado con hechos de fit que ambos saben: 498 hechos | capas (l_A, l_B) = (9, 9) | transferencia en val 39.7% (151 swaps)
+-- Transferencia en test (360 swaps), IC 95% por sujeto --
+  rotation           30.0% [25.6, 35.1]
+  self_swap          60.3% [55.8, 65.5]
+  random_rotation    0.3% [0.0, 0.7] | media de 5 semillas, de 0.0% a 0.6%
+  shuffled_rotation  0.4% [0.1, 0.7] | media de 5 semillas, de 0.0% a 1.4%
+  retención vs self-swap: 50%
+## Guía del Hito 2 (mapa principal: todos los hechos de fit)
+  transferencia 36.7% (guía: >= 30%): cumple
+  peor control 0.2% (guía: <= 3%): cumple
+entorno: NVIDIA GeForce RTX 5090 | torch 2.11.0+cu128 | transformers 5.24.1 | commit 5bd972f530 | tiempo de cómputo 8.5 min
