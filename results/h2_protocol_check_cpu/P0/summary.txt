@@ -1,0 +1,21 @@
+=== Resumen P0: Qwen/Qwen2.5-0.5B -> Qwen/Qwen2.5-1.5B ===
+hechos: 12208 | exactitud donante 7.7% | receptor 11.3%
+splits (hechos): fit 6142 | val 1242 | test 4824
+## Mapa ajustado con todos los hechos de fit: 4000 hechos | capas (l_A, l_B) = (7, 7) | transferencia en val 22.6% (115 swaps)
+-- Transferencia en test (218 swaps), IC 95% por sujeto --
+  rotation           39.0% [32.7, 45.4]
+  self_swap          71.6% [65.6, 77.4]
+  random_rotation    0.2% [0.0, 0.5] | media de 5 semillas, de 0.0% a 0.9%
+  shuffled_rotation  0.1% [0.0, 0.3] | media de 5 semillas, de 0.0% a 0.5%
+  retención vs self-swap: 54%
+## Mapa ajustado con hechos de fit que ambos saben: 341 hechos | capas (l_A, l_B) = (9, 3) | transferencia en val 16.5% (115 swaps)
+-- Transferencia en test (218 swaps), IC 95% por sujeto --
+  rotation           31.2% [24.9, 37.3]
+  self_swap          63.8% [57.6, 70.5]
+  random_rotation    0.4% [0.1, 0.7] | media de 5 semillas, de 0.0% a 1.8%
+  shuffled_rotation  0.0% [0.0, 0.0] | media de 5 semillas, de 0.0% a 0.0%
+  retención vs self-swap: 49%
+## Guía del Hito 2 (mapa principal: todos los hechos de fit)
+  transferencia 39.0% (guía: >= 30%): cumple
+  peor control 0.2% (guía: <= 3%): cumple
+entorno: CPU | torch 2.15.0+cu132 | transformers 5.24.1 | commit 1630160ca8 | tiempo de cómputo 41.2 min

@@ -1,0 +1,118 @@
+{
+  "pair": "P0",
+  "spec": {
+    "donor": "Qwen/Qwen2.5-0.5B",
+    "recipient": "Qwen/Qwen2.5-1.5B",
+    "kind": "same_family",
+    "purpose": "Juguete para depurar el pipeline en Colab gratis."
+  },
+  "config": {
+    "pair": "P0",
+    "hito": "h2_protocol_check_cpu",
+    "max_facts": null,
+    "batch_size": 64,
+    "dtype": "fp32",
+    "device": "auto",
+    "grid_lo": 0.1,
+    "grid_hi": 0.5,
+    "grid_step": 2,
+    "max_fit": 4000,
+    "fit_on": "all",
+    "extra_fit_on": [
+      "both"
+    ],
+    "max_sweep_val": 500,
+    "sweep_partners": 3,
+    "n_control_seeds": 5,
+    "avoid_default_answers": true,
+    "default_answer_share": 0.05,
+    "rescue": false,
+    "max_new_tokens": 8,
+    "seed": 0,
+    "cache_dir": "/tmp/claude-0/-home-user-espacios-latentes-en-llms-de-baja-dimensionalidad/b505bda1-ca87-5b33-93b6-835080de59cf/scratchpad/cache_full",
+    "results_root": "/home/user/espacios-latentes-en-llms-de-baja-dimensionalidad/results",
+    "svd_device": "auto",
+    "results_subdir": null,
+    "relations": null,
+    "donor": null,
+    "recipient": null
+  },
+  "models": {
+    "donor": {
+      "model_id": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "n_layers": 24,
+      "d_model": 896,
+      "n_params": 494032768,
+      "dtype": "float32",
+      "device": "cpu",
+      "bos_prefix": "<|endoftext|>",
+      "grid_layers": [
+        3,
+        5,
+        7,
+        9,
+        11
+      ]
+    },
+    "recipient": {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+      "n_layers": 28,
+      "d_model": 1536,
+      "n_params": 1543714304,
+      "dtype": "float32",
+      "device": "cpu",
+      "bos_prefix": "<|endoftext|>",
+      "grid_layers": [
+        3,
+        5,
+        7,
+        9,
+        11,
+        13
+      ]
+    }
+  },
+  "environment": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.24.1",
+    "cuda_build": "13.2",
+    "commit": "1630160ca8f9de5f88ac3f7fb0f679dd9c823efa",
+    "gpu": null,
+    "vram_gb": null,
+    "capability": null,
+    "gpu_ok": false
+  },
+  "data_tag": "d2d33119af16",
+  "n_facts": 12208,
+  "split_sizes": {
+    "fit": 6142,
+    "test": 4824,
+    "val": 1242
+  },
+  "best_layers": [
+    7,
+    7
+  ],
+  "best_layers_by_fit_set": {
+    "all": [
+      7,
+      7
+    ],
+    "both": [
+      9,
+      3
+    ]
+  },
+  "timings_s": {
+    "label_donor": 0.06914448738098145,
+    "keys_donor": 0.0007224082946777344,
+    "label_recipient": 0.031694889068603516,
+    "keys_recipient": 0.0006597042083740234,
+    "sweep": 691.7834496498108,
+    "transfer": 544.6098110675812,
+    "sweep_fit-both": 737.0849869251251,
+    "transfer_fit-both": 496.6661550998688
+  }
+}

@@ -37,6 +37,20 @@ Después del Hito 1 se acordaron tres cambios, que rigen desde el Hito 2:
    y si coincide con la de Y el control acierta por tasa base. Las respuestas excluidas se fijan sin mirar
    `val` ni `test` y se guardan en `avoided_answers.csv`.
 
+**Comprobación con P0.** Antes de gastar GPU, el protocolo nuevo se corrió con la pareja de juguete en
+CPU, sobre las mismas etiquetas y llaves del Hito 1 ([`results/h2_protocol_check_cpu/P0/`](results/h2_protocol_check_cpu/P0/)):
+
+| Transferencia en `test` (218 swaps, P0, CPU) | Mapa con 4,000 hechos | Mapa con 341 hechos |
+|---|---|---|
+| Llave rotada del donante | **39.0%** [32.7, 45.4] | 31.2% [24.9, 37.3] |
+| Llave propia del receptor (self-swap) | 71.6% | 63.8% |
+| Control: rotación aleatoria (5 semillas) | 0.2% (de 0.0% a 0.9%) | 0.4% (de 0.0% a 1.8%) |
+| Control: rotación barajada (5 semillas) | 0.1% (de 0.0% a 0.5%) | 0.0% |
+
+Los controles bajan de 3–7% a menos de 0.5%, y la transferencia queda en el mismo rango que antes. El
+costo: quedan 218 swaps de 260, porque casi todos los hechos de deporte que saben los dos modelos tienen
+una respuesta por defecto (fútbol, tenis, béisbol, críquet) y esa relación se queda sin sujetos Y.
+
 Además, en el barrido de capas cada hecho de `val` se usa con 3 sujetos Y distintos: con un solo Y había
 52 swaps en P0 y un swap decidía la capa ganadora. El criterio no cambia (transferencia en `val`, solo
 hechos que ambos saben).
