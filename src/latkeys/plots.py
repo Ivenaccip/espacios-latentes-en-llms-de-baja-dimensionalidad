@@ -100,10 +100,12 @@ def plot_sweep(sweep: pd.DataFrame, depth_a: int, depth_b: int, path: Path, titl
 def plot_transfer(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
     names = ["rotation", "self_swap", "random_rotation", "shuffled_rotation"]
     ci = [metrics[n] for n in names]
+    n_seeds = metrics.get("n_control_seeds", 1)
+    seeds = f"\nControles: media de {n_seeds} semillas" if n_seeds > 1 else ""
     fig, ax = plt.subplots(figsize=(7.4, 2.9), dpi=150)
     _bars(
         ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
-        {"rotation"}, f"Exactitud de transferencia en test ({metrics['n_swaps']} swaps; línea = IC 95%)",
+        {"rotation"}, f"Exactitud de transferencia en test ({metrics['n_swaps']} swaps; línea = IC 95%){seeds}",
     )
     _titles(fig, title, subtitle)
     return _finish(fig, path)
