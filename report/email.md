@@ -19,6 +19,8 @@ While replicating I found differences with the article that I could not reconcil
 
 I do not know whether these come from my setup or from something substantive: I had to choose the templates, the grading rule and the construction of the controls myself. Sections 6 and 7 of the report list the differences and five concrete questions. The two that would help me most are how the controls of the dark-memory experiment are built, and how the swap partner is chosen. If you plan to release the code, I would gladly rerun everything under your exact setup.
 
+There is a second reason I am asking. I would like to build a follow-up on your chaining and compression results: testing whether the pairwise maps can be replaced by one shared low-dimensional space with a single adapter per model. That work rests entirely on the transfer pipeline, so I want to be sure my baseline is faithful to yours before I start. If anything in my setup looks wrong to you (the templates, the layer selection, the way the swaps are built), I would much rather hear it now than build on it. The gap on the shared pair is the one that matters most for this.
+
 For transparency: the code and the analysis were produced with the assistance of an AI coding assistant; I directed the study and ran the experiments.
 
 Thank you for the article, and for your time.
