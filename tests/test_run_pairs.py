@@ -10,7 +10,7 @@ from latkeys.data import load_pairs
 
 def test_default_order_keeps_shared_models_together():
     pairs = load_pairs()
-    assert set(rp.DEFAULT_ORDER) == set(pairs["pairs"]) - {"P0"}
+    assert set(rp.DEFAULT_ORDER) == set(pairs["pairs"]) - {"P0", "P5", "P6"}  # the Hito 3 pairs
     # A model's pairs are consecutive, so its weights can be deleted right after.
     for model in {m for p in rp.DEFAULT_ORDER for m in rp.models_of(p, pairs)}:
         where = [i for i, p in enumerate(rp.DEFAULT_ORDER) if model in rp.models_of(p, pairs)]

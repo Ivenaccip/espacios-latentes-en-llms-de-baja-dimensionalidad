@@ -75,6 +75,12 @@ class RunConfig:
     default_answer_share: float = 0.05
     # Hito 2 only measures transfer; the rescue protocol starts in Hito 3.
     rescue: bool = True
+    # Rescue control with no intervention at all: the unpatched run repeated in
+    # the same batches as the patched runs. It measures how many "rescues" are
+    # numerical noise (half precision, other batch composition than the labels).
+    no_patch_control: bool = True
+    # Write the per-question rescue table as parquet (10x smaller than CSV).
+    per_question_parquet: bool = False
     max_new_tokens: int = 8
     seed: int = 0
     cache_dir: str = str(REPO_ROOT / "cache")
@@ -638,6 +644,8 @@ class Experiment:
         runs += [("random_rotation", sd, lambda sd=sd: self.fit_map(la, lb, "random", fit_on, sd).apply(ka)) for sd in seeds]
         runs += [("shuffled_rotation", sd, lambda sd=sd: self.fit_map(la, lb, "shuffled", fit_on, sd).apply(ka)) for sd in seeds]
         runs += [("noise", sd, lambda sd=sd: mapping.noise_keys(own, donor_mapped, seed=sd)) for sd in seeds]
+        if self.cfg.no_patch_control:
+            runs.append(("no_patch", self.cfg.seed, None))
         metrics: dict = {
             "n_test": len(idx), "layer_a": la, "layer_b": lb, "acc_base": float(base.mean()),
             "fit_on": fit_on, "n_fit": len(self._fit_idx(fit_on)), "n_control_seeds": len(seeds),
@@ -687,8 +695,12 @@ class Experiment:
                 self.log(f"[rescate, fit={fit_on}] {tag}: en caché")
                 out_text, out_p1 = done["generation"].tolist(), done["p1"].to_numpy()
             else:
-                new = make_keys()
-                out = run_with_patched_key(lm_b, prompts, lb, new, self.cfg.max_new_tokens, self.cfg.batch_size, verbose=False)
+                if make_keys is None:  # no intervention
+                    out = run_base(lm_b, prompts, max_new_tokens=self.cfg.max_new_tokens,
+                                   batch_size=self.cfg.batch_size, verbose=False)
+                else:
+                    out = run_with_patched_key(lm_b, prompts, lb, make_keys(), self.cfg.max_new_tokens,
+                                               self.cfg.batch_size, verbose=False)
                 out_text, out_p1 = out.text, out.p1
                 pd.DataFrame(
                     {"fact_id": fact_ids, "generation": out_text, "p1": out_p1, "n_fit": metrics["n_fit"]}
@@ -730,7 +742,10 @@ class Experiment:
         for name, f in df.groupby("condition", sort=False):
             metrics[name] = self._rescue_metrics(f, cm)
         metrics["donor_minus_control"] = self._rescue_vs_controls(df)
-        df.to_csv(self.out_dir / f"per_question{self._suffix(fit_on)}.csv", index=False)
+        if self.cfg.per_question_parquet:
+            df.to_parquet(self.out_dir / f"per_question{self._suffix(fit_on)}.parquet", index=False, compression="zstd")
+        else:
+            df.to_csv(self.out_dir / f"per_question{self._suffix(fit_on)}.csv", index=False)
         self._timed(f"rescue{self._suffix(fit_on)}", t0)
         return df, metrics
 
@@ -917,7 +932,7 @@ def _variant_lines(v: dict, fit_on: str) -> list[str]:
             line += f" | base repetida en otros lotes: {100 * rs['rebatch_agreement']:.1f}% idéntica"
         L.append(line)
         num = lambda v: f"{v:d}" if isinstance(v, int) else f"{v:.1f}"
-        conds = ("donor_key", "random_rotation", "shuffled_rotation", "noise")
+        conds = tuple(k for k in ("donor_key", "random_rotation", "shuffled_rotation", "noise", "no_patch") if k in rs)
         for k in conds:
             o, a = rs[k]["oracle"], rs[k]["always"]
             line = (

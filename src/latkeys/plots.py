@@ -27,6 +27,7 @@ LABELS = {
     "shuffled_rotation": "Control: rotación barajada",
     "donor_key": "Llave rotada del donante",
     "noise": "Control: ruido de igual norma",
+    "no_patch": "Control: sin parche",
 }
 
 
@@ -112,12 +113,12 @@ def plot_transfer(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
 
 
 def plot_rescue(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
-    names = ["donor_key", "random_rotation", "shuffled_rotation", "noise"]
+    names = [n for n in ("donor_key", "random_rotation", "shuffled_rotation", "noise", "no_patch") if n in metrics]
     ci = [metrics[n]["oracle"]["rescue_rate_ci"] for n in names]
     n_miss = metrics["donor_key"]["oracle"]["n_base_miss"]
     n_seeds = metrics.get("n_control_seeds", 1)
     seeds = f"\nControles: media de {n_seeds} semillas" if n_seeds > 1 else ""
-    fig, ax = plt.subplots(figsize=(7.4, 2.9), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.4, 2.0 + 0.3 * len(names)), dpi=150)
     _bars(
         ax, names, [c["estimate"] for c in ci], [c["ci_low"] for c in ci], [c["ci_high"] for c in ci],
         {"donor_key"},

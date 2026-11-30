@@ -76,7 +76,10 @@ def test_per_question_schema(run):
     _, _, out = run
     df = pd.read_csv(out / "per_question.csv")
     assert list(df.columns[: len(PER_QUESTION_COLUMNS)]) == PER_QUESTION_COLUMNS
-    assert set(df["condition"]) == {"donor_key", "random_rotation", "shuffled_rotation", "noise"}
+    assert set(df["condition"]) == {"donor_key", "random_rotation", "shuffled_rotation", "noise", "no_patch"}
+    # with no intervention and full precision, the repeated run is the base run
+    again = df[df["condition"] == "no_patch"]
+    assert (again["patched_correct"] == again["base_correct"]).all()
     assert df.groupby("condition")["fact_id"].nunique().nunique() == 1
     oracle = df[df["gate"] == "oracle"]
     assert (oracle["fired"] == ~oracle["base_correct"]).all()

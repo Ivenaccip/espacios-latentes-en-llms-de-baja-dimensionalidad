@@ -175,7 +175,7 @@ def test_fewshot_prompts(facts):
 
 def test_pairs_config():
     cfg = load_pairs()
-    assert set(cfg["pairs"]) == {"P0", "P1", "P2", "P3", "P4", "Ref"}
+    assert set(cfg["pairs"]) == {"P0", "P1", "P2", "P3", "P4", "Ref", "P5", "P6"}
     for spec in cfg["pairs"].values():
         for role in ("donor", "recipient"):
             assert len(cfg["models"][spec[role]]["revision"]) == 40

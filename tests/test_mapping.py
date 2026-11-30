@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from latkeys import mapping
 from latkeys.mapping import fit_procrustes, fit_shuffled, layer_grid, noise_keys, random_rotation
 
 
@@ -109,3 +110,44 @@ def test_layer_grid():
     assert layer_grid(28) == [3, 5, 7, 9, 11, 13]
     assert layer_grid(32) == [4, 6, 8, 10, 12, 14, 16]
     assert layer_grid(42) == [5, 7, 9, 11, 13, 15, 17, 19, 21]
+
+
+def _steep_keys(d_a, d_b, n, decades, seed=3):
+    """Paired keys whose spread across directions covers `decades` orders of magnitude."""
+    rng = np.random.default_rng(seed)
+    scale = np.logspace(0, -decades, d_a)
+    a = rng.standard_normal((n, d_a)) * scale
+    q, _ = np.linalg.qr(rng.standard_normal((max(d_a, d_b), max(d_a, d_b))))
+    b = 1.7 * a @ q[:d_b, :d_a].T + 0.01 * scale.mean() * rng.standard_normal((n, d_b))
+    return a, b, rng.standard_normal((50, d_a)) * scale
+
+
+def _gram_rotation(a, b):
+    ac, bc = a - a.mean(0), b - b.mean(0)
+    u, sv, vt = mapping._svd_via_gram(bc.T @ ac, "cpu")
+    rank = min(len(a) - 1, int((sv > mapping.RANK_TOL["gram"] * sv[0]).sum()))
+    return u[:, :rank] @ vt[:rank], rank
+
+
+@pytest.mark.parametrize("d_a,d_b,n", [(48, 64, 400), (64, 48, 400), (64, 64, 30)])
+def test_gram_route_matches_svd(d_a, d_b, n):
+    """The fast route used on the GPU gives the same map as the exact SVD.
+
+    Real keys: the singular values of the cross-covariance span ~3-4 orders of
+    magnitude (measured on Qwen2.5 keys), as here.
+    """
+    a, b, x = _steep_keys(d_a, d_b, n, decades=2)
+    exact = mapping.fit_procrustes(a, b, device="cpu")
+    R, rank = _gram_rotation(a, b)
+    assert rank == exact.rank
+    assert np.allclose(x @ R.T, x @ exact.R.T, atol=1e-6 * np.abs(x @ exact.R.T).max())
+
+
+def test_gram_route_drops_directions_it_cannot_resolve():
+    """Past ~7 orders of magnitude the Gram route loses precision: those
+    directions are cut (mapped to the mean), not filled with noise."""
+    a, b, x = _steep_keys(48, 64, 400, decades=4)
+    exact = mapping.fit_procrustes(a, b, device="cpu")
+    R, rank = _gram_rotation(a, b)
+    assert rank < exact.rank
+    assert np.abs(x @ R.T - x @ exact.R.T).max() < 1e-3 * np.abs(x @ exact.R.T).max()

@@ -18,7 +18,8 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | H1 | Pipeline de juguete P0 | Listo: 12.6 min en una T4 (`results/h1/P0/`), repetido en CPU (`results/h1_cpu/P0/`) |
 | H2 | Reproducir el artículo en P1 | Listo: transferencia 36.7% y controles en 0.1–0.2%; cumple la guía para seguir |
 | H3 | Rescate con detector oráculo en P1–P4 y Ref | Listo: el rescate supera a todos los controles solo en P2 y Ref, y por menos de un punto |
-| H4–H5 | Detectores, reporte | Pendientes |
+| H4 | Detectores y costo | No se corre: el detector oráculo del Hito 3 ya da su techo (+1.4 a +2.1 puntos con 22–33% de costo extra) |
+| H5 | Cierre: control sin parche, competidores, memorias oscuras y dos parejas con receptor de 14B | Código listo; falta correrlo en la GPU rentada |
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
 
@@ -157,6 +158,15 @@ Los controles bajan de 3–7% a menos de 0.5%, y la transferencia queda en el mi
 costo: quedan 218 swaps de 260, porque casi todos los hechos de deporte que saben los dos modelos tienen
 una respuesta por defecto (fútbol, tenis, béisbol, críquet) y esa relación se queda sin sujetos Y.
 
+Después del Hito 3 se acordaron dos cambios más:
+
+4. **Se salta el Hito 4 (detectores).** Un detector solo decide cuándo intervenir, y el oráculo del Hito 3,
+   que interviene exactamente en los fallos, ya marca el máximo alcanzable.
+5. **Se añaden dos parejas con receptor de 14B** (§4.1): P5 `Qwen2.5-7B → Qwen2.5-14B` y P6
+   `Llama-3.1-8B → Qwen2.5-14B`. El efecto del Hito 3 apareció con donantes de 3B y 7B; estas parejas
+   prueban si un donante de la mitad del tamaño rescata a un receptor más grande. Solo se corren con el
+   mapa principal (todos los hechos de `fit`).
+
 Además, en el barrido de capas cada hecho de `val` se usa con 3 sujetos Y distintos: con un solo Y había
 52 swaps en P0 y un swap decidía la capa ganadora. El criterio no cambia (transferencia en `val`, solo
 hechos que ambos saben).
@@ -290,6 +300,32 @@ También está como notebook: `notebooks/h3_rescue.ipynb`.
 Por pregunta de `test` se generan 16 respuestas con parche (la llave del donante y 3 controles × 5
 semillas) con cada uno de los dos mapas.
 
+## Cómo correr el Hito 5
+
+GPU con ≥ 40 GB de VRAM (L40S o RTX PRO 6000: Qwen2.5-14B ocupa ~30 GB en bf16 y no cabe en 32 GB) y
+~70 GB de disco libres. Hacen falta las licencias de Llama-3.1-8B y Gemma-2-9B y el `HF_TOKEN`, igual que
+en el Hito 3. Desde la carpeta del repo:
+
+```bash
+HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_h5 --purge-models > h5.log 2>&1 &
+```
+
+```bash
+tail -f h5.log
+```
+
+Pasos, en este orden (cada modelo se descarga una vez y nunca hay más de dos en disco):
+
+1. **Sondas** de los receptores del Hito 3 y del nuevo, sin donante: Gemma-2-9B, Qwen2.5-7B, Qwen2.5-14B y
+   Llama-3.1-8B. Para cada pregunta de `test`: la corrida base repetida sin parche (mide el ruido
+   numérico), la paráfrasis, el 3-shot y la posición de la respuesta correcta entre ≤ 50 candidatas de la
+   misma relación. Un fallo es **memoria oscura** si pasa al menos una de las tres últimas.
+2. **Parejas P5 y P6**, con el mismo pipeline del Hito 3 más el control sin parche.
+
+Al final escribe `results/h5/summary_all.txt` y un paquete por paso (`results/h5_probes.tar.gz`,
+`results/h5_P5.tar.gz`, `results/h5_P6.tar.gz`), todos de pocos MB. Si un paso falla, los demás siguen;
+repetir el comando retoma desde lo que quedó en disco. Para repetir solo un paso: `--only P6`.
+
 ## Pruebas
 
 ```bash
@@ -353,9 +389,13 @@ archivo documenta qué se midió y qué no se pudo validar.
 - **BOS.** Qwen y Granite no agregan BOS; se antepone su token de fin de texto para que ningún sujeto
   quede en la posición 0, cuyo estado oculto es atípico. Los demás tokenizers ya lo agregan.
 - **Precisión.** bf16 donde la GPU lo soporta de forma nativa, fp16 en la T4, fp32 en CPU.
-  Las llaves se guardan en float16. En bf16 el "parche identidad" (reponer la llave propia) puede no
-  reproducir la corrida base al 100%: los valores muy chicos se redondean al pasar por float16 y bf16
-  amplifica ese cambio. En fp32 es exacto (hay prueba) y en fp16 también, porque no hay conversión.
+  Las llaves se guardan en float16. En media precisión el "parche identidad" (reponer la llave propia) no
+  reproduce la corrida base al 100%: las llaves se leyeron en otros lotes y el estado depende un poco del
+  lote. En fp32 es exacto (hay prueba).
+- **Ajuste del mapa en GPU.** La descomposición se obtiene de los autovectores de MᵀM, que es mucho más
+  rápido que la SVD directa en matrices de 4096 × 4096 (en el Hito 3 la SVD dominaba el barrido de
+  capas). Coincide con la SVD exacta hasta ~1e-12 en llaves reales; las direcciones con valor singular
+  relativo menor a 1e-7 se descartan.
 - **Gemma 2** se carga con atención `eager`: su atención limita los logits (softcapping) y la
   implementación `sdpa` de transformers 5.24 no lo soporta.
 - **Un modelo a la vez.** El donante se usa para etiquetar y sacar llaves y se libera; después solo hacen
@@ -381,6 +421,8 @@ src/latkeys/
   plots.py      figuras
   run.py        línea de comandos (una pareja)
   run_pairs.py  varias parejas seguidas, con chequeo de licencias y limpieza de disco
+  probes.py     sondas del receptor: control sin parche, paráfrasis, 3-shot, ranking, memorias oscuras
+  run_h5.py     el Hito 5 completo en un comando
 notebooks/h1_toy_pipeline.ipynb
 notebooks/h2_replicate_p1.ipynb
 notebooks/h3_rescue.ipynb

@@ -25,6 +25,7 @@ def main() -> None:
     ap.add_argument("--control-seeds", dest="n_control_seeds", type=int, default=None)
     ap.add_argument("--sweep-partners", type=int, default=None)
     ap.add_argument("--no-rescue", dest="rescue", action="store_false", default=None)
+    ap.add_argument("--parquet", dest="per_question_parquet", action="store_true", default=None)
     ap.add_argument(
         "--allow-default-answers", dest="avoid_default_answers", action="store_false", default=None,
         help="protocolo del Hito 1: Y puede tener la respuesta por defecto de la relación",

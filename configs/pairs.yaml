@@ -12,6 +12,11 @@ models:
   Qwen/Qwen2.5-7B:
     revision: d149729398750b98c0af14eb82c78cfe92750796
     gated: false
+  Qwen/Qwen2.5-14B:
+    revision: 97e1e76335b7017d8f67c08a19d103c0504298c9
+    gated: false
+    # Añadido en el Hito 5 (verificado en la API de Hugging Face el 30-nov-2026):
+    # 48 capas, d=5120, 14.8B parámetros. No cabe en una GPU de 32 GB en bf16.
   meta-llama/Llama-3.2-3B:
     revision: 13afe5124825b4f3751f836b40dafda64c1ed062
     gated: true
@@ -64,3 +69,15 @@ pairs:
     recipient: meta-llama/Llama-3.1-8B
     kind: same_size
     purpose: Medir cuánto se pierde al achicar el donante.
+  # Hito 5: receptor de 14B con un donante de la mitad de tamaño, que es el rango
+  # donde apareció el efecto en el Hito 3.
+  P5:
+    donor: Qwen/Qwen2.5-7B
+    recipient: Qwen/Qwen2.5-14B
+    kind: same_family
+    purpose: Receptor de 14B, misma familia.
+  P6:
+    donor: meta-llama/Llama-3.1-8B
+    recipient: Qwen/Qwen2.5-14B
+    kind: cross_family
+    purpose: Receptor de 14B, cruzada.

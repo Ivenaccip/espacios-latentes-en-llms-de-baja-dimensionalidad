@@ -37,20 +37,53 @@ class KeyMap:
         return KeyMap(self.mu_a, self.mu_b, R, self.s, min(R.shape), self.n_fit, kind)
 
 
+def _svd_via_gram(m: np.ndarray, device: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Thin SVD of `m` from the eigendecomposition of its smaller Gram matrix.
+
+    On a GPU `torch.linalg.svd` of a 4096 x 4096 float64 matrix takes tens of
+    seconds (longer when it is rank deficient), and the layer sweep fits one map
+    per pair of layers. `eigh` of M^T M is many times faster. The price is
+    precision on tiny singular values: a direction with s_i / s_max below ~1e-7
+    comes out inaccurate. Those carry no usable signal in the keys, and the rank
+    cut in `fit_procrustes` drops the ones that are exactly null.
+    """
+    t = torch.as_tensor(m, dtype=torch.float64, device=device)
+    tall = t.shape[0] >= t.shape[1]
+    gram = t.T @ t if tall else t @ t.T
+    w, q = torch.linalg.eigh(gram)
+    order = torch.argsort(w, descending=True)
+    sv = torch.sqrt(torch.clamp(w[order], min=0.0))
+    q = q[:, order]
+    safe = torch.where(sv > 0, sv, torch.ones_like(sv))
+    if tall:  # q holds the right singular vectors
+        u, vt = (t @ q) / safe, q.T
+    else:  # q holds the left singular vectors
+        u, vt = q, (q.T @ t) / safe[:, None]
+    return u.cpu().numpy(), sv.cpu().numpy(), vt.cpu().numpy()
+
+
 def _svd(m: np.ndarray, device: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     if device == "cpu":
         u, sv, vt = np.linalg.svd(m, full_matrices=False)
         return u, sv, vt
-    t = torch.as_tensor(m, dtype=torch.float64, device=device)
-    u, sv, vt = torch.linalg.svd(t, full_matrices=False)
-    return u.cpu().numpy(), sv.cpu().numpy(), vt.cpu().numpy()
+    try:
+        return _svd_via_gram(m, device)
+    except RuntimeError:  # eigh did not converge: fall back to the slow, exact route
+        t = torch.as_tensor(m, dtype=torch.float64, device=device)
+        u, sv, vt = torch.linalg.svd(t, full_matrices=False)
+        return u.cpu().numpy(), sv.cpu().numpy(), vt.cpu().numpy()
+
+
+# Relative singular-value cut. With the Gram route (GPU) values below ~1e-8 of
+# the largest are numerical noise, so the cut sits just above that.
+RANK_TOL = {"cpu": 1e-12, "gram": 1e-7}
 
 
 def fit_procrustes(
     keys_a: np.ndarray,
     keys_b: np.ndarray,
     device: str = "cpu",
-    rank_tol: float = 1e-12,
+    rank_tol: float | None = None,
 ) -> KeyMap:
     """Fit the map on paired keys: row i of both matrices is the same fact.
 
@@ -67,6 +100,8 @@ def fit_procrustes(
     mu_a, mu_b = a.mean(0), b.mean(0)
     ac, bc = a - mu_a, b - mu_b
     u, sv, vt = _svd(bc.T @ ac, device)
+    if rank_tol is None:
+        rank_tol = RANK_TOL["cpu" if device == "cpu" else "gram"]
     rank = min(a.shape[0] - 1, int((sv > rank_tol * sv[0]).sum())) if sv[0] > 0 else 0
     R = u[:, :rank] @ vt[:rank]
     s = float(np.linalg.norm(bc) / np.linalg.norm(ac))
