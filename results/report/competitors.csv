@@ -1,0 +1,6 @@
+Pareja,Fallos,Llave del donante,Paráfrasis,3-shot,Rescates de la llave,…que también logra paráfrasis o 3-shot,…que son memorias oscuras
+P1 · Qwen 1.5B → Qwen 7B,4183,1.8%,9.1%,8.6%,77,53,63
+P3 · Qwen 1.5B → Llama 8B,3716,1.9%,6.1%,13.8%,72,42,57
+P4 · Granite 2B → Gemma 9B,3931,1.8%,13.0%,13.8%,69,52,59
+P2 · Llama 3B → Llama 8B,3716,2.1%,6.1%,13.8%,78,44,65
+Ref · Mistral 7B → Llama 8B,3716,2.7%,6.1%,13.8%,102,62,88

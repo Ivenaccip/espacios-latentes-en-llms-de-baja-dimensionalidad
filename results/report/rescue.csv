@@ -1,0 +1,6 @@
+Pareja,Fallos,Llave del donante,Rot. aleatoria,Rot. barajada,Ruido,Sin parche,Donante − ruido (puntos),Daño si interviene siempre
+P1 · Qwen 1.5B → Qwen 7B,4183,1.8% (77),2.0%,1.9%,1.7%,0.14%,"+0.1 [-0.3, +0.5]",34.6%
+P3 · Qwen 1.5B → Llama 8B,3716,1.9% (72),1.4%,1.4%,1.7%,0.11%,"+0.2 [-0.2, +0.6]",48.8%
+P4 · Granite 2B → Gemma 9B,3931,1.8% (69),1.0%,0.9%,1.4%,0.00%,"+0.3 [-0.1, +0.7]",41.2%
+P2 · Llama 3B → Llama 8B,3716,2.1% (78),1.4%,1.5%,1.6%,0.11%,"+0.5 [+0.1, +1.0]",24.6%
+Ref · Mistral 7B → Llama 8B,3716,2.7% (102),1.4%,1.6%,2.0%,0.11%,"+0.7 [+0.2, +1.2]",32.9%

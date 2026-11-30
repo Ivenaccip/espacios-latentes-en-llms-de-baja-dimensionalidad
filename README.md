@@ -8,7 +8,8 @@ una rotación más una escala global, ajustadas en forma cerrada, bastan para qu
 donante **chico** puede servir de parche barato para que un receptor **grande** recupere hechos que tiene
 guardados pero no logra decir.
 
-El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`](HANDOFF.md).
+El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`](HANDOFF.md). **Los
+resultados y la conclusión están en [`REPORT.md`](REPORT.md).**
 
 ## Estado
 
@@ -19,7 +20,7 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | H2 | Reproducir el artículo en P1 | Listo: transferencia 36.7% y controles en 0.1–0.2%; cumple la guía para seguir |
 | H3 | Rescate con detector oráculo en P1–P4 y Ref | Listo: el rescate supera a todos los controles solo en P2 y Ref, y por menos de un punto |
 | H4 | Detectores y costo | No se corre: el detector oráculo del Hito 3 ya da su techo (+1.4 a +2.1 puntos con 22–33% de costo extra) |
-| H5 | Cierre: control sin parche, competidores (paráfrasis, 3-shot) y memorias oscuras en los receptores del Hito 3; reporte | Código listo; falta correrlo en la GPU rentada |
+| H5 | Cierre: control sin parche, competidores (paráfrasis, 3-shot) y memorias oscuras en los receptores del Hito 3; reporte | Listo: ver [`REPORT.md`](REPORT.md) |
 | H6 | Expansión, después del cierre: dos parejas con receptor de 14B | Código listo; se corre aparte |
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
@@ -103,7 +104,7 @@ donante recupera 17–27%, pero los controles también recuperan mucho.
 chico sabe suelen tener la respuesta por defecto de su relación ("United States of America" para país):
 una llave rota hace que el receptor conteste esa respuesta y acierte por tasa base. Quitando las preguntas
 cuya respuesta es una de las excluidas en `avoided_answers.csv`, las rotaciones de control bajan a 1–8%
-(salvo en P1) y la llave del donante queda en 16–35% en cuatro parejas:
+en P4, P2 y Ref (en P1 y P3 siguen en 13–17%) y la llave del donante queda en 16–35% en cuatro parejas:
 
 | Pareja | Fallos (donante sabe, respuesta no por defecto) | Llave del donante | Rot. aleatoria | Rot. barajada | Ruido |
 |---|---|---|---|---|---|
@@ -121,8 +122,9 @@ que son hechos que el receptor casi sabe.
 - El "parche identidad" no reproduce la corrida base al 100% en bfloat16 (87–96% de las generaciones
   idénticas): las llaves propias se leyeron en otros lotes y la media precisión hace que el estado dependa
   un poco del lote. Todas las condiciones corren en los mismos lotes, así que las diferencias entre ellas
-  no se ven afectadas, pero parte del 1–2% que "rescata" cualquier condición puede ser ese ruido. Falta un
-  control sin parche que lo mida.
+  no se ven afectadas.
+- El control sin parche se corrió después, en el Hito 5: recupera entre 0 y 6 fallos por receptor
+  (≤ 0.14%), así que ese ruido es despreciable.
 - En P1 no hay efecto ni donde el donante sabe el hecho; no sé por qué esta pareja se comporta distinto.
 - Las capas se eligieron por transferencia. El handoff permite reelegirlas por tasa de rescate en `val`;
   no se hizo.
@@ -433,6 +435,7 @@ src/latkeys/
   run_pairs.py  varias parejas seguidas, con chequeo de licencias y limpieza de disco
   probes.py     sondas del receptor: control sin parche, paráfrasis, 3-shot, ranking, memorias oscuras
   run_h5.py     el Hito 5 completo en un comando
+analysis/report_tables.py   tablas y figuras de REPORT.md, a partir de results/
 notebooks/h1_toy_pipeline.ipynb
 notebooks/h2_replicate_p1.ipynb
 notebooks/h3_rescue.ipynb

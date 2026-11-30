@@ -1,0 +1,26 @@
+Pareja,Quintil de popularidad,Fallos,Llave del donante,Ruido,3-shot
+P1 · Qwen 1.5B → Qwen 7B,1,863,2.5%,2.0%,11.8%
+P1 · Qwen 1.5B → Qwen 7B,2,900,0.9%,0.8%,3.8%
+P1 · Qwen 1.5B → Qwen 7B,3,906,1.3%,1.3%,5.5%
+P1 · Qwen 1.5B → Qwen 7B,4,857,1.4%,1.1%,6.2%
+P1 · Qwen 1.5B → Qwen 7B,5,657,3.5%,4.0%,18.3%
+P3 · Qwen 1.5B → Llama 8B,1,820,1.2%,0.7%,7.7%
+P3 · Qwen 1.5B → Llama 8B,2,860,1.5%,1.3%,9.4%
+P3 · Qwen 1.5B → Llama 8B,3,810,1.9%,1.5%,12.5%
+P3 · Qwen 1.5B → Llama 8B,4,727,1.4%,1.4%,17.1%
+P3 · Qwen 1.5B → Llama 8B,5,499,4.8%,4.9%,29.1%
+P4 · Granite 2B → Gemma 9B,1,834,1.9%,1.2%,7.7%
+P4 · Granite 2B → Gemma 9B,2,886,0.3%,0.6%,5.8%
+P4 · Granite 2B → Gemma 9B,3,855,0.9%,0.8%,9.0%
+P4 · Granite 2B → Gemma 9B,4,767,1.0%,1.7%,14.6%
+P4 · Granite 2B → Gemma 9B,5,589,5.8%,3.9%,40.4%
+P2 · Llama 3B → Llama 8B,1,820,1.2%,0.7%,7.7%
+P2 · Llama 3B → Llama 8B,2,860,1.7%,1.3%,9.4%
+P2 · Llama 3B → Llama 8B,3,810,1.4%,1.4%,12.5%
+P2 · Llama 3B → Llama 8B,4,727,2.5%,1.2%,17.1%
+P2 · Llama 3B → Llama 8B,5,499,4.8%,4.1%,29.1%
+Ref · Mistral 7B → Llama 8B,1,820,1.0%,1.0%,7.7%
+Ref · Mistral 7B → Llama 8B,2,860,2.0%,1.4%,9.4%
+Ref · Mistral 7B → Llama 8B,3,810,1.6%,1.7%,12.5%
+Ref · Mistral 7B → Llama 8B,4,727,3.7%,1.7%,17.1%
+Ref · Mistral 7B → Llama 8B,5,499,7.4%,5.9%,29.1%

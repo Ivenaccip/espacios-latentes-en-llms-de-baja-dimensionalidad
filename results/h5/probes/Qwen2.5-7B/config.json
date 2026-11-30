@@ -1,0 +1,81 @@
+{
+  "pair": "P1",
+  "spec": {
+    "kind": "probe",
+    "model": "Qwen/Qwen2.5-7B",
+    "note": "sin donante; `pair` es solo un marcador"
+  },
+  "config": {
+    "pair": "P1",
+    "hito": "h5",
+    "max_facts": null,
+    "batch_size": 64,
+    "dtype": "auto",
+    "device": "auto",
+    "grid_lo": 0.1,
+    "grid_hi": 0.5,
+    "grid_step": 2,
+    "max_fit": 4000,
+    "fit_on": "all",
+    "extra_fit_on": [],
+    "max_sweep_val": 500,
+    "sweep_partners": 3,
+    "n_control_seeds": 5,
+    "avoid_default_answers": true,
+    "default_answer_share": 0.05,
+    "rescue": false,
+    "no_patch_control": true,
+    "per_question_parquet": false,
+    "max_new_tokens": 8,
+    "seed": 0,
+    "cache_dir": "/home/ubuntu/espacios-latentes-en-llms-de-baja-dimensionalidad/cache",
+    "results_root": "/home/ubuntu/espacios-latentes-en-llms-de-baja-dimensionalidad/results",
+    "svd_device": "auto",
+    "results_subdir": "h5/probes/Qwen2.5-7B",
+    "relations": null,
+    "donor": "Qwen/Qwen2.5-7B",
+    "recipient": "Qwen/Qwen2.5-7B"
+  },
+  "models": {
+    "recipient": {
+      "model_id": "Qwen/Qwen2.5-7B",
+      "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+      "n_layers": 28,
+      "d_model": 3584,
+      "n_params": 7615616512,
+      "dtype": "bfloat16",
+      "device": "cuda",
+      "bos_prefix": "<|endoftext|>"
+    }
+  },
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.1",
+    "cuda_build": "12.8",
+    "commit": "6c800e36023b06cd6ae07c85228cd8b77951220e",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "vram_gb": 31.4,
+    "capability": [
+      12,
+      0
+    ],
+    "gpu_ok": true
+  },
+  "data_tag": "d2d33119af16",
+  "n_facts": 12208,
+  "split_sizes": {
+    "fit": 6142,
+    "test": 4824,
+    "val": 1242
+  },
+  "best_layers": null,
+  "best_layers_by_fit_set": {},
+  "timings_s": {
+    "label_recipient": 63.83383059501648,
+    "probe_rerun": 18.113622903823853,
+    "probe_paraphrase": 20.350707054138184,
+    "probe_fewshot": 32.243847370147705,
+    "probe_rank": 283.42445158958435,
+    "wall_total": 452.6657383441925
+  }
+}

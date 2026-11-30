@@ -1,0 +1,11 @@
+Pareja,El donante,Fallos,Llave del donante,Rot. aleatoria,Rot. barajada,Ruido,Donante − ruido (puntos)
+P1 · Qwen 1.5B → Qwen 7B,sabe,184,19.0%,19.6%,20.3%,15.1%,"+3.9 [-1.7, +9.4]"
+P1 · Qwen 1.5B → Qwen 7B,no sabe,3999,1.1%,1.2%,1.1%,1.1%,"-0.1 [-0.4, +0.2]"
+P3 · Qwen 1.5B → Llama 8B,sabe,150,27.3%,17.7%,16.8%,10.5%,"+16.8 [+10.5, +23.5]"
+P3 · Qwen 1.5B → Llama 8B,no sabe,3566,0.9%,0.7%,0.8%,1.4%,"-0.5 [-0.8, -0.2]"
+P4 · Granite 2B → Gemma 9B,sabe,150,17.3%,3.6%,3.6%,12.9%,"+4.4 [-1.5, +10.9]"
+P4 · Granite 2B → Gemma 9B,no sabe,3781,1.1%,0.9%,0.8%,1.0%,"+0.1 [-0.2, +0.4]"
+P2 · Llama 3B → Llama 8B,sabe,111,23.4%,7.9%,8.8%,16.0%,"+7.4 [-0.2, +15.9]"
+P2 · Llama 3B → Llama 8B,no sabe,3605,1.4%,1.2%,1.3%,1.1%,"+0.3 [-0.0, +0.7]"
+Ref · Mistral 7B → Llama 8B,sabe,231,21.2%,7.7%,7.9%,11.1%,"+10.1 [+5.0, +15.2]"
+Ref · Mistral 7B → Llama 8B,no sabe,3485,1.5%,1.0%,1.2%,1.4%,"+0.1 [-0.3, +0.5]"

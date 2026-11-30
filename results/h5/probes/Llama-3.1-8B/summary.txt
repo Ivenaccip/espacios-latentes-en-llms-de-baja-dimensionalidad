@@ -1,0 +1,12 @@
+=== Sondas meta-llama/Llama-3.1-8B ===
+preguntas de test: 4824 | aciertos de base: 1108 (23.0%) | fallos: 3716
+-- Corrida repetida sin parche (otros lotes) --
+  generaciones idénticas a las etiquetas: 94.0%
+  fallo -> acierto por ruido numérico: 0.1% (4/3716)
+  acierto -> fallo por ruido numérico: 0.5% (6/1108)
+-- Competidores sin donante (una pasada extra del receptor) --
+  paráfrasis  exactitud 16.7% | rescata 6.1% (226/3716) de los fallos | daña 47.7% (528/1108) de los aciertos
+  3-shot      exactitud 29.2% | rescata 13.8% (514/3716) de los fallos | daña 19.1% (212/1108) de los aciertos
+-- Memorias oscuras entre los fallos (pasan al menos una prueba) --
+  3-shot: 13.8% (514/3716) | paráfrasis: 6.1% (226/3716) | primer lugar entre <= 50 candidatas: 28.5% (1059/3716)
+  memorias oscuras: 34.3% (1275/3716)

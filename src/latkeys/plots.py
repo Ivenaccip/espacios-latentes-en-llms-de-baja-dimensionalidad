@@ -154,3 +154,39 @@ def plot_advantage_by_pair(rows: list[dict], path: Path, title: str, subtitle: s
     _style(ax)
     _titles(fig, title, subtitle)
     return _finish(fig, path)
+
+
+def plot_dots_by_pair(rows: list[dict], series: list[tuple[str, str, str, str]], path: Path, title: str, subtitle: str, xlabel: str) -> Path:
+    """One row per pair, one marker per method (values are fractions in [0, 1]).
+
+    `series`: [(key in the row, legend label, marker, color)]. A thin line joins
+    the smallest and largest value of each row.
+    """
+    fig, ax = plt.subplots(figsize=(7.4, 1.9 + 0.5 * len(rows)), dpi=150)
+    y = np.arange(len(rows))[::-1]
+    top = max(100 * r[k] for r in rows for k, *_ in series)
+    for yi, r in zip(y, rows):
+        vals = [100 * r[k] for k, *_ in series]
+        ax.hlines(yi, min(vals), max(vals), color=GRID, linewidth=1.6, zorder=1)
+    for key, label, marker, color in series:
+        hollow = color == TEXT
+        ax.scatter([100 * r[key] for r in rows], y, marker=marker, s=44, zorder=3, label=label,
+                   facecolors="white" if hollow else color, edgecolors=color, linewidths=1.4)
+    for yi, r in zip(y, rows):
+        best_key = max(series, key=lambda s_: r[s_[0]])[0]
+        first = series[0][0]
+        ax.text(100 * r[best_key] + 0.02 * top, yi, f"{100 * r[best_key]:.1f}%", va="center", ha="left", fontsize=9, color=TEXT_2)
+        if first != best_key:
+            ax.text(100 * r[first], yi + 0.27, f"{100 * r[first]:.1f}%", va="bottom", ha="center", fontsize=9, color=BLUE)
+    ax.set_yticks(y, [r["label"] for r in rows], fontsize=9.5, color=TEXT)
+    ax.set_ylim(-0.6, len(rows) - 0.3)
+    ax.set_xlim(0, top * 1.14)
+    ax.set_xlabel(xlabel, fontsize=9.5, color=TEXT_2)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:g}%")
+    _style(ax)
+    leg = ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.2 - 0.03 * (5 - len(rows))), ncol=min(4, len(series)), frameon=False,
+                    fontsize=9, handletextpad=0.3, columnspacing=1.4)
+    for t in leg.get_texts():
+        t.set_color(TEXT_2)
+    _titles(fig, title, subtitle)
+    return _finish(fig, path)
