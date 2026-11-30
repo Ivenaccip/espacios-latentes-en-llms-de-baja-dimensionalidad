@@ -1,0 +1,126 @@
+{
+  "pair": "Ref",
+  "spec": {
+    "donor": "mistralai/Mistral-7B-v0.3",
+    "recipient": "meta-llama/Llama-3.1-8B",
+    "kind": "same_size",
+    "purpose": "Medir cuánto se pierde al achicar el donante."
+  },
+  "config": {
+    "pair": "Ref",
+    "hito": "h3",
+    "max_facts": null,
+    "batch_size": 64,
+    "dtype": "auto",
+    "device": "auto",
+    "grid_lo": 0.1,
+    "grid_hi": 0.5,
+    "grid_step": 2,
+    "max_fit": 4000,
+    "fit_on": "all",
+    "extra_fit_on": [
+      "both"
+    ],
+    "max_sweep_val": 500,
+    "sweep_partners": 3,
+    "n_control_seeds": 5,
+    "avoid_default_answers": true,
+    "default_answer_share": 0.05,
+    "rescue": true,
+    "max_new_tokens": 8,
+    "seed": 0,
+    "cache_dir": "/home/ubuntu/espacios-latentes-en-llms-de-baja-dimensionalidad/cache",
+    "results_root": "/home/ubuntu/espacios-latentes-en-llms-de-baja-dimensionalidad/results",
+    "svd_device": "auto",
+    "results_subdir": null,
+    "relations": null,
+    "donor": null,
+    "recipient": null
+  },
+  "models": {
+    "donor": {
+      "model_id": "mistralai/Mistral-7B-v0.3",
+      "revision": "caa1feb0e54d415e2df31207e5f4e273e33509b1",
+      "n_layers": 32,
+      "d_model": 4096,
+      "n_params": 7248023552,
+      "dtype": "bfloat16",
+      "device": "cuda",
+      "bos_prefix": "",
+      "grid_layers": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16
+      ]
+    },
+    "recipient": {
+      "model_id": "meta-llama/Llama-3.1-8B",
+      "revision": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b",
+      "n_layers": 32,
+      "d_model": 4096,
+      "n_params": 8030261248,
+      "dtype": "bfloat16",
+      "device": "cuda",
+      "bos_prefix": "",
+      "grid_layers": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16
+      ]
+    }
+  },
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.1",
+    "cuda_build": "12.8",
+    "commit": "554b2f644e2240701ebe14774f010af60450de31",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "vram_gb": 31.4,
+    "capability": [
+      12,
+      0
+    ],
+    "gpu_ok": true
+  },
+  "data_tag": "d2d33119af16",
+  "n_facts": 12208,
+  "split_sizes": {
+    "fit": 6142,
+    "test": 4824,
+    "val": 1242
+  },
+  "best_layers": [
+    8,
+    6
+  ],
+  "best_layers_by_fit_set": {
+    "all": [
+      8,
+      6
+    ],
+    "both": [
+      8,
+      8
+    ]
+  },
+  "timings_s": {
+    "label_donor": 56.692845821380615,
+    "keys_donor": 9.9193434715271,
+    "label_recipient": 0.01605820655822754,
+    "keys_recipient": 0.0003960132598876953,
+    "sweep": 1372.3889858722687,
+    "transfer": 227.98348236083984,
+    "rescue": 300.0235023498535,
+    "sweep_fit-both": 2371.0578849315643,
+    "transfer_fit-both": 355.20762181282043,
+    "rescue_fit-both": 299.2729654312134
+  }
+}

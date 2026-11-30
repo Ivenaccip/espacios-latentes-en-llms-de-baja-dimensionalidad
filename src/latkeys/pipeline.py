@@ -660,12 +660,15 @@ class Experiment:
             f"[rescate] parche identidad (llave propia): {100 * same:.1f}% de {k} generaciones idénticas a la base"
             f" | misma corrida base en otros lotes: {100 * same_labels:.1f}%"
         )
-        if same < 1 and str(lm_b.dtype) == "torch.bfloat16":
-            # The keys are stored in float16. A bf16 value below 6e-5 loses bits
-            # there, and bf16 arithmetic amplifies that last-bit change enough to
-            # flip a late token now and then. In fp32 and fp16 the check is exact.
-            self.log("[rescate] (en bfloat16 no es exacto: las llaves se guardan en float16 y los valores "
-                     "muy chicos se redondean; es ruido numérico, no un fallo del parche)")
+        if same < 1:
+            # The own keys were read in other batches (other padding). In half
+            # precision the state at the subject depends slightly on the batch, so
+            # putting the stored key back is not a perfect no-op, and bf16 amplifies
+            # the difference enough to flip a late token now and then. Every key
+            # condition runs in these same batches, so comparisons between them
+            # are not affected. In fp32 the check is exact.
+            self.log("[rescate] (no es exacto en media precisión: las llaves se leyeron en otros lotes; "
+                     "es ruido numérico, no un fallo del parche)")
 
         cm = CostModel(
             self.model_info["donor"]["n_params"], self.model_info["recipient"]["n_params"],

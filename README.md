@@ -17,7 +17,7 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | H0 | Repo, datos, paquete y pruebas (sin GPU) | Listo |
 | H1 | Pipeline de juguete P0 | Listo: 12.6 min en una T4 (`results/h1/P0/`), repetido en CPU (`results/h1_cpu/P0/`) |
 | H2 | Reproducir el artículo en P1 | Listo: transferencia 36.7% y controles en 0.1–0.2%; cumple la guía para seguir |
-| H3 | Rescate con detector oráculo en P1–P4 y Ref | Código listo; falta correrlo en la GPU rentada |
+| H3 | Rescate con detector oráculo en P1–P4 y Ref | Listo: el rescate supera a todos los controles solo en P2 y Ref, y por menos de un punto |
 | H4–H5 | Detectores, reporte | Pendientes |
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
@@ -52,6 +52,78 @@ relaciones (36.7%); la otra es un análisis hecho después de ver los datos.
 
 Para el Hito 3: el receptor falla 4,183 de las 4,824 preguntas de `test`, y el donante sabe la respuesta
 en solo 184 de esos fallos.
+
+## Resultados del Hito 3 (rescate con detector oráculo)
+
+Cinco parejas en una RTX 5090 (bfloat16), los 12,208 hechos, 4,824 preguntas de `test` por pareja.
+Archivos en [`results/h3/`](results/h3/); los resultados por pregunta están en parquet
+(`per_question.parquet`). Cómputo: 199 min en total (P1 18, P3 18, P2 40, Ref 83, P4 40).
+
+En cada pregunta que el receptor falla se pone la llave mapeada del donante para el mismo sujeto. Los
+controles (rotación aleatoria, rotación barajada, ruido de igual norma) se repiten con 5 semillas. Las
+diferencias son pareadas por pregunta, con IC 95% remuestreando sujetos. Mapa con 4,000 hechos de `fit`.
+
+| Pareja | Donante → receptor | Transferencia | Fallos | Rescate, llave del donante | Rot. aleatoria | Rot. barajada | Ruido | Donante − ruido (puntos) |
+|---|---|---|---|---|---|---|---|---|
+| P1 | Qwen 1.5B → Qwen 7B | 36.7% | 4,183 | 1.8% (77) | 2.0% | 1.9% | 1.7% | +0.1 [−0.3, +0.5] |
+| P3 | Qwen 1.5B → Llama 8B | 41.2% | 3,716 | 1.9% (72) | 1.4% | 1.4% | 1.7% | +0.2 [−0.2, +0.6] |
+| P4 | Granite 2B → Gemma 9B | 24.6% | 3,931 | 1.8% (69) | 1.0% | 0.9% | 1.4% | +0.3 [−0.1, +0.7] |
+| P2 | Llama 3B → Llama 8B | 51.2% | 3,716 | 2.1% (78) | 1.4% | 1.5% | 1.6% | **+0.5** [+0.1, +1.0] |
+| Ref | Mistral 7B → Llama 8B | 38.0% | 3,716 | 2.7% (102) | 1.4% | 1.6% | 2.0% | **+0.7** [+0.2, +1.2] |
+
+![Ventaja de la llave del donante sobre el control de ruido, por pareja](results/h3/fig_advantage_over_noise.png)
+
+- **H1 (un donante chico rescata por encima de todos los controles): no se sostiene con los donantes de
+  1.5B y 2B.** La llave del donante supera a los tres controles solo en P2 (donante de 3B) y en Ref
+  (donante de 7B, el de referencia), y por menos de un punto. La ventaja crece con el tamaño del donante.
+- **El rescate es bajo en términos absolutos:** 2–3 de cada 100 fallos. Con el detector oráculo, que es
+  el techo de cualquier detector, la exactitud sube entre 1.4 y 2.1 puntos con un costo extra analítico de
+  22–33% (el receptor falla ~80% de las preguntas, así que casi siempre hay que recalcular).
+- **Intervenir siempre daña:** se pierden entre 25% y 49% de los aciertos del receptor.
+- **Transferencia:** P2 da 51.2% (el artículo, 45%) y los controles quedan en ≤ 0.8% en las cinco parejas.
+
+**Según si el donante sabe el hecho (H3).** El rescate se concentra donde el donante sí sabe la respuesta:
+
+| Pareja | Fallos donde el donante sabe | Llave del donante | Mejor rotación de control | Ruido | Fallos donde no sabe: llave del donante / ruido |
+|---|---|---|---|---|---|
+| P1 | 184 | 19.0% | 20.3% | 15.1% | 1.1% / 1.1% |
+| P3 | 150 | 27.3% | 17.7% | 10.5% | 0.9% / 1.4% |
+| P4 | 150 | 17.3% | 3.6% | 12.9% | 1.1% / 1.0% |
+| P2 | 111 | 23.4% | 8.8% | 16.0% | 1.4% / 1.1% |
+| Ref | 231 | 21.2% | 7.9% | 11.1% | 1.5% / 1.4% |
+
+Donde el donante no sabe el hecho, la llave del donante no supera al ruido en ninguna pareja con el mapa
+principal (diferencias entre −0.5 y +0.3 puntos). **H3 no se sostiene.** El artículo reporta que la llave
+rotada recupera el 10% de los fallos donde el donante acierta, con controles ≤ 1.1%; aquí la llave del
+donante recupera 17–27%, pero los controles también recuperan mucho.
+
+**Por qué los controles rescatan tanto ahí** (análisis posterior, no planeado). Los hechos que un modelo
+chico sabe suelen tener la respuesta por defecto de su relación ("United States of America" para país):
+una llave rota hace que el receptor conteste esa respuesta y acierte por tasa base. Quitando las preguntas
+cuya respuesta es una de las excluidas en `avoided_answers.csv`, las rotaciones de control bajan a 1–8%
+(salvo en P1) y la llave del donante queda en 16–35% en cuatro parejas:
+
+| Pareja | Fallos (donante sabe, respuesta no por defecto) | Llave del donante | Rot. aleatoria | Rot. barajada | Ruido |
+|---|---|---|---|---|---|
+| P1 | 87 | 12.6% | 16.6% | 15.6% | 11.7% |
+| P3 | 48 | 35.4% | 16.7% | 13.3% | 15.0% |
+| P4 | 105 | 16.2% | 1.3% | 1.1% | 10.1% |
+| P2 | 76 | 25.0% | 6.6% | 7.9% | 15.8% |
+| Ref | 167 | 23.4% | 4.3% | 4.3% | 11.0% |
+
+El control de ruido sigue rescatando 10–16%: sacudir la llave basta para destrabar parte de esos fallos,
+que son hechos que el receptor casi sabe.
+
+**Límites de esta corrida.**
+
+- El "parche identidad" no reproduce la corrida base al 100% en bfloat16 (87–96% de las generaciones
+  idénticas): las llaves propias se leyeron en otros lotes y la media precisión hace que el estado dependa
+  un poco del lote. Todas las condiciones corren en los mismos lotes, así que las diferencias entre ellas
+  no se ven afectadas, pero parte del 1–2% que "rescata" cualquier condición puede ser ese ruido. Falta un
+  control sin parche que lo mida.
+- En P1 no hay efecto ni donde el donante sabe el hecho; no sé por qué esta pareja se comporta distinto.
+- Las capas se eligieron por transferencia. El handoff permite reelegirlas por tasa de rescate en `val`;
+  no se hizo.
 
 ## Cambios acordados al handoff
 
@@ -187,7 +259,7 @@ incluye si se cumple la guía del Hito 2 (transferencia ≥ ~30%, controles ≤ 
 ## Cómo correr el Hito 3
 
 Rescate con detector oráculo en las cinco parejas, una tras otra. GPU con ≥ 24 GB de VRAM (RTX 5090 o
-RTX PRO 6000) y ~60 GB de disco. Hace falta haber aceptado en Hugging Face las licencias de
+RTX PRO 6000) y ~60 GB de disco libres (los pesos de Gemma-2-9B ocupan 37 GB: están en float32). Hace falta haber aceptado en Hugging Face las licencias de
 `meta-llama/Llama-3.2-3B`, `meta-llama/Llama-3.1-8B` y `google/gemma-2-9b`, y un token de lectura.
 
 El token se escribe una sola vez en la terminal de la instancia; este comando no lo muestra ni lo deja en

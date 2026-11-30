@@ -125,3 +125,31 @@ def plot_rescue(metrics: dict, path: Path, title: str, subtitle: str) -> Path:
     )
     _titles(fig, title, subtitle)
     return _finish(fig, path)
+
+
+def plot_advantage_by_pair(rows: list[dict], path: Path, title: str, subtitle: str, xlabel: str) -> Path:
+    """One dot per pair with its 95% CI: a paired difference in percentage points.
+
+    `rows`: [{"label", "estimate", "ci_low", "ci_high"}] in the order to draw.
+    Intervals that exclude zero are drawn in blue, the rest in gray.
+    """
+    fig, ax = plt.subplots(figsize=(7.4, 1.5 + 0.48 * len(rows)), dpi=150)
+    y = np.arange(len(rows))[::-1]
+    lo_all = min(0.0, min(100 * r["ci_low"] for r in rows))
+    hi_all = max(0.0, max(100 * r["ci_high"] for r in rows))
+    span = hi_all - lo_all
+    for yi, r in zip(y, rows):
+        est, lo, hi = (100 * r[k] for k in ("estimate", "ci_low", "ci_high"))
+        color = BLUE if lo > 0 or hi < 0 else GRAY
+        ax.hlines(yi, lo, hi, color=color, linewidth=2.2)
+        ax.plot([est], [yi], "o", color=color, markersize=6)
+        ax.text(hi + 0.025 * span, yi, f"{est:+.1f}", va="center", ha="left", fontsize=9.5, color=TEXT)
+    ax.axvline(0, color=TEXT_2, linewidth=0.9)
+    ax.set_yticks(y, [r["label"] for r in rows], fontsize=9.5, color=TEXT)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_xlim(lo_all - 0.05 * span, hi_all + 0.14 * span)
+    ax.set_xlabel(xlabel, fontsize=9.5, color=TEXT_2)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:+g}" if v else "0")
+    _style(ax)
+    _titles(fig, title, subtitle)
+    return _finish(fig, path)

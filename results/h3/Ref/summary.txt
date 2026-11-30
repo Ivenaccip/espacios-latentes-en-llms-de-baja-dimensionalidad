@@ -1,0 +1,48 @@
+=== Resumen Ref: mistralai/Mistral-7B-v0.3 -> meta-llama/Llama-3.1-8B ===
+hechos: 12208 | exactitud donante 20.5% | receptor 23.4%
+splits (hechos): fit 6142 | val 1242 | test 4824
+## Mapa ajustado con todos los hechos de fit: 4000 hechos | capas (l_A, l_B) = (8, 6) | transferencia en val 35.0% (500 swaps)
+-- Transferencia en test (728 swaps), IC 95% por sujeto --
+  rotation           38.0% [34.6, 41.8]
+  self_swap          56.7% [53.0, 60.5]
+  random_rotation    0.5% [0.2, 0.8] | media de 5 semillas, de 0.1% a 1.0%
+  shuffled_rotation  0.4% [0.2, 0.8] | media de 5 semillas, de 0.1% a 0.7%
+  retención vs self-swap: 67%
+-- Rescate en test (4824 preguntas, exactitud base 23.0%), detector oráculo --
+  parche identidad: 92.6% idéntico a la base | base repetida en otros lotes: 91.8% idéntica
+  donor_key          rescate 2.7% [2.2, 3.2] (102/3716) | si interviene siempre: daño 32.9% (364/1108), neto -262
+  random_rotation    rescate 1.4% [1.1, 1.7] (51.0/3716) | si interviene siempre: daño 75.0% (831.0/1108), neto -780 | 5 semillas, de 1.2% a 1.5%
+  shuffled_rotation  rescate 1.6% [1.3, 1.9] (58.6/3716) | si interviene siempre: daño 75.8% (840.0/1108), neto -781 | 5 semillas, de 1.5% a 1.9%
+  noise              rescate 2.0% [1.7, 2.3] (75.6/3716) | si interviene siempre: daño 23.5% (260.4/1108), neto -185 | 5 semillas, de 1.9% a 2.3%
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 21.2% [16.0, 26.6] (49/231) | no sabe: 1.5% [1.1, 2.0] (53/3485)
+    random_rotation    sabe: 7.7% [4.7, 10.6] (17.8/231) | no sabe: 1.0% [0.7, 1.2] (33.2/3485)
+    shuffled_rotation  sabe: 7.9% [4.9, 11.0] (18.2/231) | no sabe: 1.2% [0.9, 1.4] (40.4/3485)
+    noise              sabe: 11.1% [8.6, 13.7] (25.6/231) | no sabe: 1.4% [1.2, 1.7] (50.0/3485)
+  llave del donante menos cada control, en puntos (pareado por pregunta, IC 95% por sujeto):
+    vs random_rotation    todos: +1.4 [+0.8, +2.0] | donante sabe: +13.5 [+7.6, +19.6] | no sabe: +0.6 [+0.1, +1.1]
+    vs shuffled_rotation  todos: +1.2 [+0.6, +1.7] | donante sabe: +13.3 [+7.4, +19.4] | no sabe: +0.4 [-0.1, +0.8]
+    vs noise              todos: +0.7 [+0.2, +1.2] | donante sabe: +10.1 [+5.0, +15.2] | no sabe: +0.1 [-0.3, +0.5]
+## Mapa ajustado con hechos de fit que ambos saben: 1031 hechos | capas (l_A, l_B) = (8, 8) | transferencia en val 32.0% (500 swaps)
+-- Transferencia en test (728 swaps), IC 95% por sujeto --
+  rotation           33.2% [30.0, 36.7]
+  self_swap          54.5% [51.0, 58.0]
+  random_rotation    0.5% [0.2, 0.9] | media de 5 semillas, de 0.3% a 1.0%
+  shuffled_rotation  0.4% [0.1, 0.7] | media de 5 semillas, de 0.1% a 0.5%
+  retención vs self-swap: 61%
+-- Rescate en test (4824 preguntas, exactitud base 23.0%), detector oráculo --
+  parche identidad: 91.8% idéntico a la base | base repetida en otros lotes: 91.8% idéntica
+  donor_key          rescate 2.7% [2.1, 3.2] (99/3716) | si interviene siempre: daño 37.5% (416/1108), neto -317
+  random_rotation    rescate 1.5% [1.2, 1.9] (56.8/3716) | si interviene siempre: daño 71.1% (787.6/1108), neto -731 | 5 semillas, de 1.4% a 1.7%
+  shuffled_rotation  rescate 1.5% [1.2, 1.8] (54.8/3716) | si interviene siempre: daño 73.4% (812.8/1108), neto -758 | 5 semillas, de 1.3% a 1.6%
+  noise              rescate 1.6% [1.3, 1.8] (58.4/3716) | si interviene siempre: daño 14.8% (163.8/1108), neto -105 | 5 semillas, de 1.5% a 1.7%
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 17.7% [12.7, 23.0] (41/231) | no sabe: 1.7% [1.2, 2.1] (58/3485)
+    random_rotation    sabe: 7.5% [4.7, 10.4] (17.4/231) | no sabe: 1.1% [0.9, 1.4] (39.4/3485)
+    shuffled_rotation  sabe: 7.4% [4.7, 10.2] (17.2/231) | no sabe: 1.1% [0.8, 1.3] (37.6/3485)
+    noise              sabe: 8.4% [6.1, 10.7] (19.4/231) | no sabe: 1.1% [0.9, 1.4] (39.0/3485)
+  llave del donante menos cada control, en puntos (pareado por pregunta, IC 95% por sujeto):
+    vs random_rotation    todos: +1.1 [+0.6, +1.6] | donante sabe: +10.2 [+4.8, +15.5] | no sabe: +0.5 [+0.1, +1.0]
+    vs shuffled_rotation  todos: +1.2 [+0.6, +1.7] | donante sabe: +10.3 [+4.9, +15.4] | no sabe: +0.6 [+0.2, +1.0]
+    vs noise              todos: +1.1 [+0.5, +1.6] | donante sabe: +9.4 [+4.6, +14.3] | no sabe: +0.5 [+0.1, +0.9]
+entorno: NVIDIA GeForce RTX 5090 | torch 2.11.0+cu128 | transformers 5.24.1 | commit 554b2f644e | tiempo de cómputo 83.2 min

@@ -1,0 +1,48 @@
+=== Resumen P1: Qwen/Qwen2.5-1.5B -> Qwen/Qwen2.5-7B ===
+hechos: 12208 | exactitud donante 11.3% | receptor 13.5%
+splits (hechos): fit 6142 | val 1242 | test 4824
+## Mapa ajustado con todos los hechos de fit: 4000 hechos | capas (l_A, l_B) = (11, 9) | transferencia en val 42.4% (151 swaps)
+-- Transferencia en test (360 swaps), IC 95% por sujeto --
+  rotation           36.7% [32.2, 41.8]
+  self_swap          60.3% [55.8, 65.5]
+  random_rotation    0.1% [0.0, 0.3] | media de 5 semillas, de 0.0% a 0.6%
+  shuffled_rotation  0.2% [0.1, 0.4] | media de 5 semillas, de 0.0% a 0.6%
+  retención vs self-swap: 61%
+-- Rescate en test (4824 preguntas, exactitud base 13.3%), detector oráculo --
+  parche identidad: 87.5% idéntico a la base | base repetida en otros lotes: 87.5% idéntica
+  donor_key          rescate 1.8% [1.4, 2.3] (77/4183) | si interviene siempre: daño 34.6% (222/641), neto -145
+  random_rotation    rescate 2.0% [1.6, 2.3] (82.0/4183) | si interviene siempre: daño 63.3% (406.0/641), neto -324 | 5 semillas, de 1.6% a 2.3%
+  shuffled_rotation  rescate 1.9% [1.6, 2.3] (81.2/4183) | si interviene siempre: daño 64.8% (415.4/641), neto -334 | 5 semillas, de 1.7% a 2.1%
+  noise              rescate 1.7% [1.4, 2.0] (72.0/4183) | si interviene siempre: daño 21.5% (137.8/641), neto -66 | 5 semillas, de 1.4% a 2.0%
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 19.0% [13.5, 25.3] (35/184) | no sabe: 1.1% [0.8, 1.4] (42/3999)
+    random_rotation    sabe: 19.6% [15.6, 24.0] (36.0/184) | no sabe: 1.2% [0.9, 1.4] (46.0/3999)
+    shuffled_rotation  sabe: 20.3% [16.0, 24.7] (37.4/184) | no sabe: 1.1% [0.9, 1.4] (43.8/3999)
+    noise              sabe: 15.1% [11.3, 19.5] (27.8/184) | no sabe: 1.1% [0.9, 1.3] (44.2/3999)
+  llave del donante menos cada control, en puntos (pareado por pregunta, IC 95% por sujeto):
+    vs random_rotation    todos: -0.1 [-0.5, +0.2] | donante sabe: -0.5 [-6.4, +5.4] | no sabe: -0.1 [-0.4, +0.2]
+    vs shuffled_rotation  todos: -0.1 [-0.5, +0.3] | donante sabe: -1.3 [-7.3, +5.0] | no sabe: -0.0 [-0.4, +0.3]
+    vs noise              todos: +0.1 [-0.3, +0.5] | donante sabe: +3.9 [-1.7, +9.4] | no sabe: -0.1 [-0.4, +0.2]
+## Mapa ajustado con hechos de fit que ambos saben: 498 hechos | capas (l_A, l_B) = (9, 9) | transferencia en val 39.7% (151 swaps)
+-- Transferencia en test (360 swaps), IC 95% por sujeto --
+  rotation           30.0% [25.6, 35.1]
+  self_swap          60.3% [55.8, 65.5]
+  random_rotation    0.3% [0.0, 0.7] | media de 5 semillas, de 0.0% a 0.6%
+  shuffled_rotation  0.4% [0.1, 0.7] | media de 5 semillas, de 0.0% a 1.4%
+  retención vs self-swap: 50%
+-- Rescate en test (4824 preguntas, exactitud base 13.3%), detector oráculo --
+  parche identidad: 87.5% idéntico a la base | base repetida en otros lotes: 87.5% idéntica
+  donor_key          rescate 1.7% [1.3, 2.2] (72/4183) | si interviene siempre: daño 41.8% (268/641), neto -196
+  random_rotation    rescate 1.9% [1.6, 2.3] (80.8/4183) | si interviene siempre: daño 68.5% (438.8/641), neto -358 | 5 semillas, de 1.8% a 2.2%
+  shuffled_rotation  rescate 1.8% [1.5, 2.2] (76.0/4183) | si interviene siempre: daño 70.8% (454.0/641), neto -378 | 5 semillas, de 1.6% a 2.0%
+  noise              rescate 1.7% [1.4, 2.0] (70.2/4183) | si interviene siempre: daño 21.4% (137.2/641), neto -67 | 5 semillas, de 1.5% a 1.8%
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 19.0% [13.4, 25.0] (35/184) | no sabe: 0.9% [0.6, 1.3] (37/3999)
+    random_rotation    sabe: 16.8% [12.8, 21.2] (31.0/184) | no sabe: 1.2% [1.0, 1.5] (49.8/3999)
+    shuffled_rotation  sabe: 15.7% [11.7, 19.5] (28.8/184) | no sabe: 1.2% [1.0, 1.4] (47.2/3999)
+    noise              sabe: 14.3% [10.8, 18.4] (26.4/184) | no sabe: 1.1% [0.9, 1.3] (43.8/3999)
+  llave del donante menos cada control, en puntos (pareado por pregunta, IC 95% por sujeto):
+    vs random_rotation    todos: -0.2 [-0.6, +0.2] | donante sabe: +2.2 [-3.6, +8.9] | no sabe: -0.3 [-0.6, -0.0]
+    vs shuffled_rotation  todos: -0.1 [-0.5, +0.3] | donante sabe: +3.4 [-2.4, +9.7] | no sabe: -0.3 [-0.6, +0.0]
+    vs noise              todos: +0.0 [-0.3, +0.5] | donante sabe: +4.7 [-1.5, +10.7] | no sabe: -0.2 [-0.5, +0.2]
+entorno: NVIDIA GeForce RTX 5090 | torch 2.11.0+cu128 | transformers 5.24.1 | commit 554b2f644e | tiempo de cómputo 17.7 min
