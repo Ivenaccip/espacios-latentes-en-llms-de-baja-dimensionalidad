@@ -1,0 +1,313 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\setlist{itemsep=2pt, topsep=4pt}
+\newcommand{\pts}{\,pts}
+
+\title{Can a small model rescue the ``dark memories'' of a large one?\\[4pt]
+\large An independent replication and extension of \emph{Plato's Key}}
+\author{Guillermo Monta\~no}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\emph{Plato's Key} (Cheng, Liu, Yau and R\'e, Hazy Research) shows that a rotation plus one global scale
+lets one language model use another model's ``key'' (the hidden state at the last subject token) when
+recalling a fact, and that such a key recovers part of a recipient's dark memories. We test an application
+the article does not explore: a \emph{small} donor used as a cheap patch for a \emph{large} recipient.
+Across seven model pairs (1.5B to 14B, four families) the article's transfer result reproduces: the
+rotated key transfers in 25--51\% of swaps, with controls below 1\%. The application does not hold. With
+1.5B and 2B donors the donor key rescues 1.8--1.9\% of the recipient's failures, the same as adding
+matched-norm noise to the recipient's own key. With 3B--8B donors there is a real but small advantage over
+noise in three pairs ($+0.5$ to $+0.8$ points). Rescue happens almost only where the donor knows the
+fact, and re-asking the same recipient with a paraphrase or three in-context examples recovers 6--14\% of
+the failures with no second model. While replicating we found differences with the article that we could
+not reconcile, chiefly in the controls: the article reports that no control recovers more than 1.1\% of
+dark memories, whereas our noise control recovers 12--17\% of them. Without the article's code we cannot
+tell whether these differences come from our setup or from something substantive; we list them and the
+choices we had to make.
+\end{abstract}
+
+\section{The idea}
+
+The article establishes that factual recall behaves like a key--value lookup, that the key can be
+translated between models with $\hat z_B = \mu_B + s\,R\,(z_A - \mu_A)$, and that a translated key from
+a donor of comparable size recovers 18\% of a recipient's dark memories. The natural next step, for us,
+was the asymmetric case: if a much smaller model can supply the key, it could act as a cheap patch at
+answer time, costing a fraction of a forward pass of the large model.
+
+\section{Hypotheses}
+
+Fixed before running any experiment:
+\begin{description}[itemsep=1pt, leftmargin=2.2em]
+\item[H1.] A small donor rescues a fraction of the recipient's failures clearly above every control,
+including matched-norm noise.
+\item[H2.] Intervening only when a gate signals doubt, the net gain is positive and significant at an
+extra cost below 10\%.
+\item[H3.] Rescue happens even when the donor does not know the fact (the key matters, not the donor's
+knowledge).
+\end{description}
+
+\section{Setup}
+
+\paragraph{Data and grading.} 12,208 facts from PopQA (16 relations, 10,068 subjects), split by subject
+into \texttt{fit} (6,142), \texttt{val} (1,242) and \texttt{test} (4,824). One declarative template per
+relation (``The capital of \{subject\} is''). Greedy decoding of 8 tokens; an answer is correct if the
+normalized generation starts with the answer or an alias, at a word boundary.
+
+\paragraph{Key and map.} The key is the residual stream at the last subject token. $R$ is the orthogonal
+Procrustes solution and $s$ a global scale, fitted on up to 4,000 \texttt{fit} facts. Layers
+$(\ell_A,\ell_B)$ are chosen on a grid from 10\% to 50\% of depth, every two layers, by transfer accuracy
+on \texttt{val}.
+
+\paragraph{Two protocols.} \emph{Transfer} (the article's protocol): the recipient reads the prompt for
+subject $X$ with the donor's mapped key for another subject $Y$ of the same relation; success if it
+answers $Y$'s answer. \emph{Rescue}: on a question the recipient fails, it receives the donor's mapped key
+for the \emph{same} subject; success if it now answers correctly. Rescue uses an oracle gate that
+intervenes exactly on the true failures, which is the ceiling for any gate.
+
+\paragraph{Controls.} Each with five seeds: a random (Haar) rotation with the same scale; a rotation
+fitted on shuffled fact correspondences; and isotropic noise added to the recipient's own key, with the
+same norm per question as the change the donor key produces. A no-patch control repeats the base run in
+the same batches to measure numerical noise.
+
+\paragraph{Pairs.} Seven pairs of base models, ordered by donor size (Table~\ref{tab:transfer}). P1 is a
+pair used in the article; Ref has donor and recipient of the same size. P5 and P6 were run last, with a
+14B recipient and a donor about half its size.
+
+\paragraph{Statistics.} 95\% confidence intervals from a bootstrap over subjects (1,000 replicates).
+Differences between the donor key and a control are paired by question.
+
+\paragraph{Choices the article does not specify.} We had to fix the dataset and templates, the grading
+rule, the layer grid, the size of \texttt{val}, the fit set and the construction of the controls. Three
+choices changed results and are worth stating: (i) the map is fitted on all \texttt{fit} facts rather than
+only those both models know, which gave 1--7 points more transfer; (ii) in transfer, $Y$ never has a
+``default'' answer of its relation (the dataset's most frequent answer, or one the recipient gives on
+$\geq 5\%$ of the relation's questions), without which our controls scored 3--7\% by base rate;
+(iii) Mistral is v0.3 and Gemma-2 runs with eager attention.
+
+\section{Results}
+
+\subsection{Transfer reproduces}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/transfer.tex}}
+\caption{Transfer accuracy on \texttt{test}. ``Worst control'' is the higher of the random and shuffled
+rotations (mean of five seeds). Retention is the rotated key relative to the recipient's own key.}
+\label{tab:transfer}
+\end{table}
+
+The rotated donor key transfers in 25--51\% of swaps, against 57--67\% for the recipient's own key and
+at most 0.8\% for the controls (Figure~\ref{fig:transfer}). The article reports a median of 41\% (range
+34--46\%) and 55\% for the own key. For the shared pair P1 the article gives 43\% and 65\%; we obtain
+36.7\% and 60.3\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_transfer_by_pair_with_14b.png}
+\caption{Transfer by pair.}
+\label{fig:transfer}
+\end{figure}
+
+\subsection{Rescue is small, and absent with the smallest donors}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/rescue.tex}}
+\caption{Rescue rate with the oracle gate: share of the recipient's \texttt{test} failures that become
+correct. Controls are means of five seeds. The last column is the paired difference with its 95\% CI.}
+\label{tab:rescue}
+\end{table}
+
+\begin{itemize}
+\item \textbf{H1 does not hold for small donors.} With 1.5B and 2B donors the donor key rescues
+1.8--1.9\% of the failures and the noise control 1.4--1.7\% (Table~\ref{tab:rescue}).
+\item \textbf{With larger donors the advantage is real but under one point.} It is significant in three
+pairs: $+0.5$ (3B donor), $+0.7$ (7B) and $+0.8$ (8B donor, 14B recipient). That is 20 to 34 questions
+out of roughly 3,700--4,050 failures (Figure~\ref{fig:adv}).
+\item \textbf{Shaking the key already rescues 1.4--2.1\%.} This is not numerical noise: repeating the run
+with no patch recovers at most 0.35\% of the failures.
+\item \textbf{Always intervening hurts:} it breaks 25--49\% of the answers the recipient had right.
+\item \textbf{The two Qwen-to-Qwen pairs (P1, P5) show no advantage}, although transfer works in both. It
+is not a same-family effect, since P2 (Llama to Llama) does show one. We have no explanation.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_advantage_over_noise_with_14b.png}
+\caption{Donor key minus noise control, all failures of the recipient.}
+\label{fig:adv}
+\end{figure}
+
+\subsection{Rescue happens where the donor knows the fact}
+
+\begin{table}[H]
+\centering\footnotesize
+\resizebox{\textwidth}{!}{\input{tables/donor_knowledge.tex}}
+\caption{Rescue rate split by whether the donor answers the question correctly on its own.}
+\label{tab:knows}
+\end{table}
+
+\begin{itemize}
+\item \textbf{H3 does not hold.} Where the donor does not know the fact, its key is indistinguishable
+from noise in all seven pairs (differences between $-0.5$ and $+0.3$ points). What transfers is the
+donor's knowledge, not merely a well-formed key.
+\item \textbf{Where the donor knows, the key recovers 14--27\% of the failures}, but the noise control
+recovers 9--16\% of the same failures (Table~\ref{tab:knows}).
+\item \textbf{The binding constraint is coverage:} the donor knows only 3--6\% of the facts the recipient
+fails (12\% in P6, where the 8B donor happens to know more of this dataset than the 14B recipient).
+\end{itemize}
+
+\subsection{Dark memories}
+
+Following the article, a failure is a dark memory if it passes at least one of three tests: correct with
+three in-context examples, correct with a paraphrase, or the correct answer ranks first among up to 50
+candidates of the same relation by full-answer log-probability.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/recipients.tex}}
+\caption{Recipient-only probes on \texttt{test}. The three middle columns are shares of the failures that
+pass each test. ``No-patch flips'' are failures that become correct when the base run is merely repeated
+in other batches.}
+\label{tab:recipients}
+\end{table}
+
+Between 26\% and 34\% of each recipient's failures are dark memories (Table~\ref{tab:recipients}).
+Table~\ref{tab:dark} restricts to the set comparable to the article's: dark memories where the donor knows
+the fact.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/dark_donor_knows.tex}}
+\caption{Rescue on dark memories where the donor knows the fact.}
+\label{tab:dark}
+\end{table}
+
+On that set the donor key recovers 16--30\%, in line with the article's 18\%. The controls are where we
+differ: the noise control recovers 12--17\% and the rotations 3--21\% (Section~\ref{sec:diff}).
+
+\subsection{Donor-free competitors and cost}
+
+\begin{table}[H]
+\centering\small
+\resizebox{\textwidth}{!}{\input{tables/competitors.tex}}
+\caption{Share of the recipient's failures recovered by each method under the oracle gate, overlap of the
+donor key's rescues with the competitors, and the donor key's analytic extra cost.}
+\label{tab:comp}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Re-asking the same recipient recovers far more.} A paraphrase recovers 6--13\% of the
+failures and 3-shot 9--14\%; the better of the two recovers 4 to 8 times what the donor key does
+(Table~\ref{tab:comp}, Figure~\ref{fig:comp}).
+\item \textbf{Most of what the key rescues, the competitors rescue too} (56--75\% of its rescues).
+\item \textbf{The ceiling for H2 is outside the criterion.} With a perfect gate, accuracy rises 1.4--2.5
+points at 22--33\% extra cost, because the recipients fail about 80\% of the questions.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_rescue_vs_competitors_with_14b.png}
+\caption{Failures recovered by each method.}
+\label{fig:comp}
+\end{figure}
+
+\section{Outcome of the hypotheses}
+
+\begin{center}\small
+\begin{tabular}{lp{0.78\textwidth}}
+\toprule
+H1 & \textbf{Not supported for small donors.} No advantage over noise with 1.5B and 2B donors; an
+advantage under one point with 3B--8B donors in three of seven pairs.\\
+H2 & \textbf{Not supported.} Gates were not run because the oracle already bounds them: $+1.4$ to $+2.5$
+accuracy points at 22--33\% extra cost.\\
+H3 & \textbf{Not supported.} No rescue beyond noise where the donor does not know the fact.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two quantities explain the outcome: when the donor knows a fact its key rescues it roughly one time in
+five, and a smaller donor knows few of the facts the larger model fails. Their product is about 1\% of the
+failures, the same order as what random perturbation of the key recovers.
+
+\section{Differences we could not reconcile}
+\label{sec:diff}
+
+We list these as open differences, not as errors on either side.
+
+\begin{enumerate}
+\item \textbf{Controls on dark memories.} The article reports that no control exceeds 1.1\%. On the
+comparable set, our matched-norm noise control recovers 12--17\% and our rotation controls 3--21\%, while
+our donor key (16--30\%) matches the article's 18\%. If our noise control is right, part of the recovery
+could come from perturbing the key rather than from the donor's information.
+\item \textbf{Controls in transfer.} Our rotation controls scored 3--7\% on a toy pair until we excluded
+swap partners whose answer is a default answer of the relation; after that they are below 1\%. The article
+reports at most 2.2\% and does not describe such a restriction.
+\item \textbf{Share of dark memories.} The article finds 56\% among failures where the donor is correct.
+Among the corresponding failures here, 70--90\% pass at least one of the three tests.
+\item \textbf{The shared pair.} For Qwen2.5-1.5B to Qwen2.5-7B we obtain 36.7\% transfer and 60.3\%
+self-swap, against 43\% and 65\%. One relation (sport) contributes 55 swaps with 0\% transfer, because
+the subjects are teams whose names state the sport; without it we obtain 43.3\% (a post hoc analysis).
+\end{enumerate}
+
+We do not know where these differences come from. The article does not publish its code, templates,
+grading rule, control construction, or the pairs used in the dark-memory experiment, so we cannot separate
+differences in setup from substantive ones.
+
+\section{Questions for the authors}
+
+\begin{enumerate}
+\item How are the controls built in the dark-memory experiment? Is there one that perturbs the recipient's
+key without donor information, such as matched-norm noise?
+\item How is the swap partner $Y$ chosen in the transfer protocol, and is its answer restricted in any
+way?
+\item Which pairs were used for the dark-memory experiment, and were layers chosen by transfer or by
+recovery?
+\item What are the templates, the grading rule and the candidate set of the ranking test?
+\item Is a code or data release planned? We would gladly rerun our pipeline under the exact setup.
+\end{enumerate}
+
+\section{Limitations}
+
+\begin{itemize}
+\item Base accuracy is low (13--23\%): PopQA has many unpopular entities and name-valued relations these
+models barely know.
+\item One template per relation, one position (last subject token) and one layer per model.
+\item Layers were chosen by transfer, not by rescue; in P5 the chosen donor layer is the last of the grid.
+\item In bfloat16, putting the recipient's own key back does not reproduce the base run exactly (87--96\%
+of generations identical), because keys were read in other batches; the no-patch control shows the effect
+on correctness is at most 0.35\% of the failures.
+\item Post hoc analyses are marked as such: the sport relation in P1 and the overlap with the competitors.
+\end{itemize}
+
+\section{Reproducibility}
+
+Code, data and per-question results are public:
+\begin{center}\small
+\url{https://github.com/Ivenaccip/espacios-latentes-en-llms-de-baja-dimensionalidad}
+\end{center}
+All runs used
+torch~2.11 and transformers~5.24.1 in bfloat16, on an RTX~5090 (P1--P4, Ref and the probes of their
+recipients) and an L40S (P5, P6 and the 14B recipient), for about five GPU-hours of compute in total.
+Model revisions are pinned in \texttt{configs/pairs.yaml}; the tables and figures of this report are
+regenerated from the result files by \texttt{analysis/report\_tables.py} and
+\texttt{analysis/latex\_tables.py}.
+
+\paragraph{Acknowledgment.} The code, the experiments' implementation and the analysis were produced with
+the assistance of an AI coding assistant (Claude Code). The author directed the study and ran all the
+experiments.
+
+\end{document}

@@ -1,0 +1,13 @@
+\begin{tabular}{lcccccc}
+\toprule
+Pair & Donor key & Paraphrase & 3-shot & Donor-key rescues & also by a competitor & Extra cost (donor key) \\
+\midrule
+P1: Qwen 1.5B $\to$ Qwen 7B & 1.8\% & 9.1\% & 8.6\% & 77 & 53 & 23.9\% \\
+P3: Qwen 1.5B $\to$ Llama 8B & 1.9\% & 6.1\% & 13.8\% & 72 & 42 & 22.2\% \\
+P4: Granite 2B $\to$ Gemma 9B & 1.8\% & 13.0\% & 13.8\% & 69 & 52 & 27.6\% \\
+P2: Llama 3B $\to$ Llama 8B & 2.1\% & 6.1\% & 13.8\% & 78 & 44 & 25.5\% \\
+Ref: Mistral 7B $\to$ Llama 8B & 2.7\% & 6.1\% & 13.8\% & 102 & 62 & 33.0\% \\
+P5: Qwen 7B $\to$ Qwen 14B & 1.7\% & 10.8\% & 12.6\% & 67 & 48 & 32.4\% \\
+P6: Llama 8B $\to$ Qwen 14B & 3.0\% & 10.8\% & 12.6\% & 120 & 72 & 26.8\% \\
+\bottomrule
+\end{tabular}

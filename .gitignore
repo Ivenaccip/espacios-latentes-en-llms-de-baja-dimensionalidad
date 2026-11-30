@@ -34,3 +34,6 @@ venv/
 results/*_smoke/
 *.tar.gz
 *.tgz
+report/*.aux
+report/*.log
+report/*.out
