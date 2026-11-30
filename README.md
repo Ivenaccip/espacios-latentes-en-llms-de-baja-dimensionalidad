@@ -328,8 +328,13 @@ los demás siguen; repetir el comando retoma desde lo que quedó en disco.
 
 ## Cómo correr el Hito 6 (expansión a 14B)
 
-Aparte y después del cierre. GPU con ≥ 40 GB de VRAM (L40S o RTX PRO 6000: Qwen2.5-14B ocupa ~30 GB en
-bf16 y no cabe en 32 GB) y ~70 GB de disco libres.
+Aparte y después del cierre. El trabajo de este hito va en la rama `claude/h6-receptor-14b`. GPU con
+≥ 40 GB de VRAM (L40S o RTX PRO 6000: Qwen2.5-14B ocupa ~30 GB en bf16 y no cabe en 32 GB) y ~70 GB de
+disco libres. Hacen falta la licencia de Llama-3.1-8B y el `HF_TOKEN`.
+
+```bash
+git clone --branch claude/h6-receptor-14b https://github.com/Ivenaccip/espacios-latentes-en-llms-de-baja-dimensionalidad.git
+```
 
 ```bash
 HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_h5 --hito h6 --only Qwen2.5-14B P5 P6 --purge-models > h6.log 2>&1 &
