@@ -49,16 +49,44 @@ def check_access(model_id: str, revision: str | None) -> str | None:
         return f"no se pudo consultar Hugging Face: {type(e).__name__}"
 
 
+def _file_size(path: Path) -> int:
+    return sum(f.stat().st_size for f in path.rglob("*") if f.is_file() and not f.is_symlink())
+
+
 def purge_model(model_id: str) -> float:
-    """Delete a model's weights from the HF cache. Returns the GB freed."""
+    """Delete a model's weights from the HF cache. Returns the GB freed.
+
+    Two cache layouts exist. In the classic one each repo keeps its own
+    `models--org--name/blobs`. In the other (seen with Xet downloads) every
+    repo's files live in one shared `hub/blobs` and the repo folder only holds
+    links, so removing the folder frees nothing: the files that no remaining
+    repo links to must be removed too.
+    """
     from huggingface_hub.constants import HF_HUB_CACHE
 
-    path = Path(HF_HUB_CACHE) / ("models--" + model_id.replace("/", "--"))
+    hub = Path(HF_HUB_CACHE)
+    path = hub / ("models--" + model_id.replace("/", "--"))
     if not path.exists():
         return 0.0
-    size = sum(f.stat().st_size for f in path.rglob("*") if f.is_file() and not f.is_symlink())
+    freed = _file_size(path)
     shutil.rmtree(path, ignore_errors=True)
-    return size / 2**30
+
+    shared = hub / "blobs"
+    if shared.is_dir():
+        in_use = set()
+        for repo in hub.iterdir():
+            if repo.is_dir() and repo.name.startswith(("models--", "datasets--", "spaces--")):
+                for f in repo.rglob("*"):
+                    try:
+                        if f.is_file():  # follows links: the inode of the shared file
+                            in_use.add(f.stat().st_ino)
+                    except OSError:
+                        pass
+        for f in shared.rglob("*"):
+            if f.is_file() and not f.name.endswith(".incomplete") and f.stat().st_ino not in in_use:
+                freed += f.stat().st_size
+                f.unlink(missing_ok=True)
+    return freed / 2**30
 
 
 def free_gb(path: str | os.PathLike) -> float:

@@ -29,6 +29,25 @@ def test_purge_model_removes_only_that_model(tmp_path, monkeypatch):
     assert rp.purge_model("org/missing") == 0.0
 
 
+def test_purge_model_with_shared_blobs(tmp_path, monkeypatch):
+    """Layout seen on the rented GPU: one `hub/blobs` for every repo, links in the repo folders."""
+    import huggingface_hub.constants as hc
+
+    monkeypatch.setattr(hc, "HF_HUB_CACHE", str(tmp_path))
+    blobs = tmp_path / "blobs" / "ab"
+    blobs.mkdir(parents=True)
+    for name, size in (("big", 4096), ("other", 1024)):
+        (blobs / name).write_bytes(b"x" * size)
+        snap = tmp_path / f"models--org--{name}" / "snapshots" / "rev"
+        snap.mkdir(parents=True)
+        (snap / "model.safetensors").symlink_to(blobs / name)
+    (blobs / "download.incomplete").write_bytes(b"x" * 10)  # a download in progress is left alone
+    assert rp.purge_model("org/big") == pytest.approx(4096 / 2**30)
+    assert not (blobs / "big").exists() and not (tmp_path / "models--org--big").exists()
+    assert (blobs / "other").exists() and (blobs / "download.incomplete").exists()
+    assert (tmp_path / "models--org--other" / "snapshots" / "rev" / "model.safetensors").read_bytes() == b"x" * 1024
+
+
 def test_unknown_pair_is_rejected():
     with pytest.raises(SystemExit):
         rp.run_pairs(["P9"])
