@@ -9,7 +9,7 @@ donante **chico** puede servir de parche barato para que un receptor **grande** 
 guardados pero no logra decir.
 
 El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`](HANDOFF.md). **Los
-resultados y la conclusión están en [`REPORT.md`](REPORT.md).**
+resultados y la conclusión están en [`REPORT.md`](REPORT.md)** ([English version](REPORT.en.md)).
 
 ## Estado
 

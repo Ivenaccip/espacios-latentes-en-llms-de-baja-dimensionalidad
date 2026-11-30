@@ -205,29 +205,53 @@ def main() -> None:
         df.to_csv(OUT / f"{name}.csv", index=False)
         print(f"\n### {name}\n\n{md(df)}")
 
-    # ---- figures
-    plots.plot_advantage_by_pair(
-        fig_adv, OUT / "fig_advantage_over_noise.png", "Rescate: llave del donante menos el control de ruido",
-        "Detector oráculo, todos los fallos del receptor · parejas por tamaño del donante",
-        "Diferencia en la tasa de rescate, en puntos porcentuales\n(línea = IC 95%; azul = el intervalo excluye el 0)")
-    plots.plot_advantage_by_pair(
-        fig_adv_knows, OUT / "fig_advantage_over_noise_donor_knows.png", "Rescate: llave del donante menos el control de ruido",
-        "Detector oráculo, fallos donde el donante sabe el hecho · parejas por tamaño del donante",
-        "Diferencia en la tasa de rescate, en puntos porcentuales\n(línea = IC 95%; azul = el intervalo excluye el 0)")
-    plots.plot_dots_by_pair(
-        fig_comp, [("donor_key", "Llave del donante", "o", plots.BLUE), ("noise", "Control de ruido", "o", plots.GRAY),
-                   ("paraphrase", "Paráfrasis", "s", plots.TEXT), ("fewshot", "3-shot", "^", plots.TEXT)],
-        OUT / "fig_rescue_vs_competitors.png", "Fallos del receptor que recupera cada método",
-        "Cada método se aplica solo a las preguntas que el receptor falla (detector oráculo)",
-        "Tasa de rescate: fallo → acierto, % de los fallos del receptor")
-    plots.plot_dots_by_pair(
-        [{"label": r["label"], "rotation": r["rotation"]["estimate"], "self_swap": r["self_swap"], "control": r["control"]} for r in fig_transfer],
-        [("rotation", "Llave rotada del donante", "o", plots.BLUE), ("self_swap", "Llave propia del receptor (self-swap)", "s", plots.TEXT),
-         ("control", "Peor control de rotación", "o", plots.GRAY)],
-        OUT / "fig_transfer_by_pair.png", "Transferencia: la llave de otro sujeto cambia la respuesta",
-        "Exactitud de transferencia en test · el receptor contesta la respuesta del sujeto cuya llave recibió",
-        "% de swaps en que el receptor contesta la respuesta del otro sujeto")
+    # ---- figures, in Spanish (results/report) and in English (results/report/en)
+    for lang, out in (("es", OUT), ("en", OUT / "en")):
+        out.mkdir(parents=True, exist_ok=True)
+        t = FIG_TEXT[lang]
+        plots.plot_advantage_by_pair(fig_adv, out / "fig_advantage_over_noise.png", t["adv_title"], t["adv_sub_all"], t["adv_x"])
+        plots.plot_advantage_by_pair(fig_adv_knows, out / "fig_advantage_over_noise_donor_knows.png", t["adv_title"], t["adv_sub_knows"], t["adv_x"])
+        plots.plot_dots_by_pair(
+            fig_comp, [("donor_key", t["donor_key"], "o", plots.BLUE), ("noise", t["noise"], "o", plots.GRAY),
+                       ("paraphrase", t["paraphrase"], "s", plots.TEXT), ("fewshot", "3-shot", "^", plots.TEXT)],
+            out / "fig_rescue_vs_competitors.png", t["comp_title"], t["comp_sub"], t["comp_x"])
+        plots.plot_dots_by_pair(
+            [{"label": r["label"], "rotation": r["rotation"]["estimate"], "self_swap": r["self_swap"], "control": r["control"]} for r in fig_transfer],
+            [("rotation", t["rotation"], "o", plots.BLUE), ("self_swap", t["self_swap"], "s", plots.TEXT), ("control", t["control"], "o", plots.GRAY)],
+            out / "fig_transfer_by_pair.png", t["tr_title"], t["tr_sub"], t["tr_x"])
     print(f"\nfiguras y tablas en {OUT}")
+
+
+FIG_TEXT = {
+    "es": {
+        "adv_title": "Rescate: llave del donante menos el control de ruido",
+        "adv_sub_all": "Detector oráculo, todos los fallos del receptor · parejas por tamaño del donante",
+        "adv_sub_knows": "Detector oráculo, fallos donde el donante sabe el hecho · parejas por tamaño del donante",
+        "adv_x": "Diferencia en la tasa de rescate, en puntos porcentuales\n(línea = IC 95%; azul = el intervalo excluye el 0)",
+        "donor_key": "Llave del donante", "noise": "Control de ruido", "paraphrase": "Paráfrasis",
+        "comp_title": "Fallos del receptor que recupera cada método",
+        "comp_sub": "Cada método se aplica solo a las preguntas que el receptor falla (detector oráculo)",
+        "comp_x": "Tasa de rescate: fallo → acierto, % de los fallos del receptor",
+        "rotation": "Llave rotada del donante", "self_swap": "Llave propia del receptor (self-swap)", "control": "Peor control de rotación",
+        "tr_title": "Transferencia: la llave de otro sujeto cambia la respuesta",
+        "tr_sub": "Exactitud de transferencia en test · el receptor contesta la respuesta del sujeto cuya llave recibió",
+        "tr_x": "% de swaps en que el receptor contesta la respuesta del otro sujeto",
+    },
+    "en": {
+        "adv_title": "Rescue: donor key minus the noise control",
+        "adv_sub_all": "Oracle gate, all recipient failures · pairs ordered by donor size",
+        "adv_sub_knows": "Oracle gate, failures where the donor knows the fact · pairs ordered by donor size",
+        "adv_x": "Difference in rescue rate, percentage points\n(line = 95% CI; blue = the interval excludes 0)",
+        "donor_key": "Donor key", "noise": "Noise control", "paraphrase": "Paraphrase",
+        "comp_title": "Recipient failures recovered by each method",
+        "comp_sub": "Each method is applied only to the questions the recipient fails (oracle gate)",
+        "comp_x": "Rescue rate: failure → correct, % of the recipient's failures",
+        "rotation": "Rotated donor key", "self_swap": "Recipient's own key (self-swap)", "control": "Worst rotation control",
+        "tr_title": "Transfer: another subject's key changes the answer",
+        "tr_sub": "Transfer accuracy on test · the recipient gives the answer of the subject whose key it received",
+        "tr_x": "% of swaps where the recipient gives the other subject's answer",
+    },
+}
 
 
 if __name__ == "__main__":

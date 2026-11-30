@@ -1,6 +1,7 @@
 # ¿Puede un modelo chico rescatar las "memorias oscuras" de uno grande?
 
 **Reporte del Experimento 5 · Hitos 1 a 5 · 30 de noviembre de 2026**
+· [English version](REPORT.en.md)
 
 Este experimento parte de [*Plato's Key*](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)
 (Hazy Research, Stanford) y prueba una aplicación que el artículo no explora: usar un modelo **chico** como
