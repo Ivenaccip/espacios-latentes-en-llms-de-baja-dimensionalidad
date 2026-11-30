@@ -19,7 +19,8 @@ El plan completo, las decisiones y el criterio de éxito están en [`HANDOFF.md`
 | H2 | Reproducir el artículo en P1 | Listo: transferencia 36.7% y controles en 0.1–0.2%; cumple la guía para seguir |
 | H3 | Rescate con detector oráculo en P1–P4 y Ref | Listo: el rescate supera a todos los controles solo en P2 y Ref, y por menos de un punto |
 | H4 | Detectores y costo | No se corre: el detector oráculo del Hito 3 ya da su techo (+1.4 a +2.1 puntos con 22–33% de costo extra) |
-| H5 | Cierre: control sin parche, competidores, memorias oscuras y dos parejas con receptor de 14B | Código listo; falta correrlo en la GPU rentada |
+| H5 | Cierre: control sin parche, competidores (paráfrasis, 3-shot) y memorias oscuras en los receptores del Hito 3; reporte | Código listo; falta correrlo en la GPU rentada |
+| H6 | Expansión, después del cierre: dos parejas con receptor de 14B | Código listo; se corre aparte |
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
 
@@ -162,10 +163,11 @@ Después del Hito 3 se acordaron dos cambios más:
 
 4. **Se salta el Hito 4 (detectores).** Un detector solo decide cuándo intervenir, y el oráculo del Hito 3,
    que interviene exactamente en los fallos, ya marca el máximo alcanzable.
-5. **Se añaden dos parejas con receptor de 14B** (§4.1): P5 `Qwen2.5-7B → Qwen2.5-14B` y P6
-   `Llama-3.1-8B → Qwen2.5-14B`. El efecto del Hito 3 apareció con donantes de 3B y 7B; estas parejas
-   prueban si un donante de la mitad del tamaño rescata a un receptor más grande. Solo se corren con el
-   mapa principal (todos los hechos de `fit`).
+5. **Primero se cierra con un Hito 5 recortado** sobre las parejas ya corridas, y se escribe el reporte.
+6. **Después, como expansión aparte (Hito 6), se añaden dos parejas con receptor de 14B** (§4.1): P5
+   `Qwen2.5-7B → Qwen2.5-14B` y P6 `Llama-3.1-8B → Qwen2.5-14B`. El efecto del Hito 3 apareció con
+   donantes de 3B y 7B; estas parejas prueban si un donante de la mitad del tamaño rescata a un receptor
+   más grande. Solo se corren con el mapa principal (todos los hechos de `fit`).
 
 Además, en el barrido de capas cada hecho de `val` se usa con 3 sujetos Y distintos: con un solo Y había
 52 swaps en P0 y un swap decidía la capa ganadora. El criterio no cambia (transferencia en `val`, solo
@@ -300,31 +302,39 @@ También está como notebook: `notebooks/h3_rescue.ipynb`.
 Por pregunta de `test` se generan 16 respuestas con parche (la llave del donante y 3 controles × 5
 semillas) con cada uno de los dos mapas.
 
-## Cómo correr el Hito 5
+## Cómo correr el Hito 5 (cierre)
 
-GPU con ≥ 40 GB de VRAM (L40S o RTX PRO 6000: Qwen2.5-14B ocupa ~30 GB en bf16 y no cabe en 32 GB) y
-~70 GB de disco libres. Hacen falta las licencias de Llama-3.1-8B y Gemma-2-9B y el `HF_TOKEN`, igual que
-en el Hito 3. Desde la carpeta del repo:
+Sondas de los tres receptores del Hito 3, sin donante. GPU con ≥ 24 GB de VRAM (RTX 5090 o L40S) y
+~60 GB de disco libres. Hacen falta las licencias de Llama-3.1-8B y Gemma-2-9B y el `HF_TOKEN`. Desde la
+carpeta del repo:
 
 ```bash
-HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_h5 --purge-models > h5.log 2>&1 &
+HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_h5 --only gemma-2-9b Qwen2.5-7B Llama-3.1-8B --purge-models > h5.log 2>&1 &
 ```
 
 ```bash
 tail -f h5.log
 ```
 
-Pasos, en este orden (cada modelo se descarga una vez y nunca hay más de dos en disco):
+Para cada pregunta de `test` y cada receptor: la corrida base repetida sin parche (mide el ruido
+numérico), la paráfrasis, el 3-shot y la posición de la respuesta correcta entre ≤ 50 candidatas de la
+misma relación. Un fallo es **memoria oscura** si pasa al menos una de las tres últimas. Esos resultados
+se cruzan con el rescate del Hito 3 por `fact_id`.
 
-1. **Sondas** de los receptores del Hito 3 y del nuevo, sin donante: Gemma-2-9B, Qwen2.5-7B, Qwen2.5-14B y
-   Llama-3.1-8B. Para cada pregunta de `test`: la corrida base repetida sin parche (mide el ruido
-   numérico), la paráfrasis, el 3-shot y la posición de la respuesta correcta entre ≤ 50 candidatas de la
-   misma relación. Un fallo es **memoria oscura** si pasa al menos una de las tres últimas.
-2. **Parejas P5 y P6**, con el mismo pipeline del Hito 3 más el control sin parche.
+Al final escribe `results/h5/summary_all.txt` y el paquete `results/h5_probes.tar.gz`. Si un paso falla,
+los demás siguen; repetir el comando retoma desde lo que quedó en disco.
 
-Al final escribe `results/h5/summary_all.txt` y un paquete por paso (`results/h5_probes.tar.gz`,
-`results/h5_P5.tar.gz`, `results/h5_P6.tar.gz`), todos de pocos MB. Si un paso falla, los demás siguen;
-repetir el comando retoma desde lo que quedó en disco. Para repetir solo un paso: `--only P6`.
+## Cómo correr el Hito 6 (expansión a 14B)
+
+Aparte y después del cierre. GPU con ≥ 40 GB de VRAM (L40S o RTX PRO 6000: Qwen2.5-14B ocupa ~30 GB en
+bf16 y no cabe en 32 GB) y ~70 GB de disco libres.
+
+```bash
+HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_h5 --hito h6 --only Qwen2.5-14B P5 P6 --purge-models > h6.log 2>&1 &
+```
+
+Corre las sondas del receptor de 14B y las parejas P5 y P6 con el pipeline del Hito 3 más el control sin
+parche. Deja `results/h6_probes.tar.gz`, `results/h6_P5.tar.gz` y `results/h6_P6.tar.gz`.
 
 ## Pruebas
 
