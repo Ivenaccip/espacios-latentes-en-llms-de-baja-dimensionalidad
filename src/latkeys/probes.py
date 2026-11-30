@@ -141,8 +141,10 @@ def probe_recipient(model_id: str, hito: str = "h5", verbose: bool = True, **cfg
     def ranking() -> pd.DataFrame:
         cands = ranking_candidates(exp.facts, rows, seed=cfg.seed)
         prompts = [exp.prompts[i] for i in idx]
-        # No generation here, only short forward passes: a larger batch is safe and faster.
-        rank, lp_true, best = rank_of_answer(lm, prompts, cands, 4 * cfg.batch_size, verbose)
+        # Same batch as the generations. A larger one is not safe: the full logits are
+        # batch x tokens x vocabulary, and Gemma's vocabulary has 256k entries (a batch
+        # of 256 ran a 32 GB GPU out of memory).
+        rank, lp_true, best = rank_of_answer(lm, prompts, cands, cfg.batch_size, verbose)
         return pd.DataFrame({"rank": rank, "n_candidates": [len(c) for c in cands], "answer_logprob": lp_true, "best_candidate": best})
 
     parts = {
