@@ -1,0 +1,8 @@
+Pareja,Exactitud del donante,Exactitud del receptor,Fallos del receptor,…que el donante sabe,"Rescate ahí, llave del donante","Rescate ahí, ruido","Donante − ruido, todos los fallos (puntos)"
+P1 · Qwen 1.5B → Qwen 7B,11.3%,13.3%,4183,184 (4.4%),19.0%,15.1%,"+0.1 [-0.3, +0.5]"
+P3 · Qwen 1.5B → Llama 8B,11.3%,23.0%,3716,150 (4.0%),27.3%,10.5%,"+0.2 [-0.2, +0.6]"
+P4 · Granite 2B → Gemma 9B,11.8%,18.5%,3931,150 (3.8%),17.3%,12.9%,"+0.3 [-0.1, +0.7]"
+P2 · Llama 3B → Llama 8B,16.0%,23.0%,3716,111 (3.0%),23.4%,16.0%,"+0.5 [+0.1, +1.0]"
+Ref · Mistral 7B → Llama 8B,19.9%,23.0%,3716,231 (6.2%),21.2%,11.1%,"+0.7 [+0.2, +1.2]"
+P5 · Qwen 7B → Qwen 14B,13.4%,16.0%,4053,205 (5.1%),15.6%,13.4%,"-0.4 [-0.8, +0.0]"
+P6 · Llama 8B → Qwen 14B,22.8%,16.0%,4053,498 (12.3%),14.3%,9.2%,"+0.8 [+0.3, +1.4]"

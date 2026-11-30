@@ -1,0 +1,29 @@
+=== Resumen P5: Qwen/Qwen2.5-7B -> Qwen/Qwen2.5-14B ===
+hechos: 12208 | exactitud donante 13.6% | receptor 16.5%
+splits (hechos): fit 6142 | val 1242 | test 4824
+## Mapa ajustado con todos los hechos de fit: 4000 hechos | capas (l_A, l_B) = (13, 15) | transferencia en val 46.8% (265 swaps)
+-- Transferencia en test (439 swaps), IC 95% por sujeto --
+  rotation           39.4% [35.0, 43.9]
+  self_swap          67.2% [62.8, 71.5]
+  random_rotation    0.0% [0.0, 0.0] | media de 5 semillas, de 0.0% a 0.0%
+  shuffled_rotation  0.1% [0.0, 0.3] | media de 5 semillas, de 0.0% a 0.2%
+  retención vs self-swap: 59%
+-- Rescate en test (4824 preguntas, exactitud base 16.0%), detector oráculo --
+  parche identidad: 88.7% idéntico a la base | base repetida en otros lotes: 89.1% idéntica
+  donor_key          rescate 1.7% [1.2, 2.1] (67/4053) | si interviene siempre: daño 38.4% (296/771), neto -229
+  random_rotation    rescate 1.4% [1.1, 1.6] (55.0/4053) | si interviene siempre: daño 72.6% (559.8/771), neto -505 | 5 semillas, de 1.2% a 1.5%
+  shuffled_rotation  rescate 1.3% [1.1, 1.6] (53.2/4053) | si interviene siempre: daño 74.3% (573.0/771), neto -520 | 5 semillas, de 1.2% a 1.5%
+  noise              rescate 2.0% [1.7, 2.3] (81.6/4053) | si interviene siempre: daño 27.3% (210.8/771), neto -129 | 5 semillas, de 1.8% a 2.2%
+  no_patch           rescate 0.3% [0.2, 0.5] (14/4053) | si interviene siempre: daño 0.5% (4/771), neto +10
+  rescate según si el donante sabe el hecho (H3):
+    donor_key          sabe: 15.6% [10.4, 20.7] (32/205) | no sabe: 0.9% [0.6, 1.2] (35/3848)
+    random_rotation    sabe: 7.7% [5.2, 10.5] (15.8/205) | no sabe: 1.0% [0.8, 1.3] (39.2/3848)
+    shuffled_rotation  sabe: 9.1% [6.1, 12.3] (18.6/205) | no sabe: 0.9% [0.7, 1.2] (34.6/3848)
+    noise              sabe: 13.4% [10.1, 16.9] (27.4/205) | no sabe: 1.4% [1.2, 1.7] (54.2/3848)
+    no_patch           sabe: 2.0% [0.5, 4.1] (4/205) | no sabe: 0.3% [0.1, 0.4] (10/3848)
+  llave del donante menos cada control, en puntos (pareado por pregunta, IC 95% por sujeto):
+    vs random_rotation    todos: +0.3 [-0.1, +0.7] | donante sabe: +7.9 [+2.7, +12.8] | no sabe: -0.1 [-0.4, +0.2]
+    vs shuffled_rotation  todos: +0.3 [-0.1, +0.8] | donante sabe: +6.5 [+1.3, +11.4] | no sabe: +0.0 [-0.3, +0.3]
+    vs noise              todos: -0.4 [-0.8, +0.0] | donante sabe: +2.2 [-2.6, +6.8] | no sabe: -0.5 [-0.8, -0.2]
+    vs no_patch           todos: +1.3 [+0.9, +1.7] | donante sabe: +13.7 [+8.1, +18.9] | no sabe: +0.6 [+0.3, +1.0]
+entorno: NVIDIA L40S | torch 2.11.0+cu128 | transformers 5.24.1 | commit 6b3e1b7145 | tiempo de cómputo 24.8 min

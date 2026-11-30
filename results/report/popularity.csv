@@ -24,3 +24,13 @@ Ref · Mistral 7B → Llama 8B,2,860,2.0%,1.4%,9.4%
 Ref · Mistral 7B → Llama 8B,3,810,1.6%,1.7%,12.5%
 Ref · Mistral 7B → Llama 8B,4,727,3.7%,1.7%,17.1%
 Ref · Mistral 7B → Llama 8B,5,499,7.4%,5.9%,29.1%
+P5 · Qwen 7B → Qwen 14B,1,889,1.8%,2.4%,11.8%
+P5 · Qwen 7B → Qwen 14B,2,909,1.2%,1.5%,7.4%
+P5 · Qwen 7B → Qwen 14B,3,883,2.0%,1.1%,10.3%
+P5 · Qwen 7B → Qwen 14B,4,800,0.8%,1.7%,12.4%
+P5 · Qwen 7B → Qwen 14B,5,572,2.8%,4.2%,25.9%
+P6 · Llama 8B → Qwen 14B,1,889,2.5%,2.6%,11.8%
+P6 · Llama 8B → Qwen 14B,2,909,2.5%,1.5%,7.4%
+P6 · Llama 8B → Qwen 14B,3,883,3.2%,1.2%,10.3%
+P6 · Llama 8B → Qwen 14B,4,800,2.0%,1.7%,12.4%
+P6 · Llama 8B → Qwen 14B,5,572,5.4%,4.3%,25.9%

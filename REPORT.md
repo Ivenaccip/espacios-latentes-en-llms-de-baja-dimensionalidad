@@ -1,6 +1,6 @@
 # ¿Puede un modelo chico rescatar las "memorias oscuras" de uno grande?
 
-**Reporte del Experimento 5 · Hitos 1 a 5 · 30 de noviembre de 2026**
+**Reporte del Experimento 5 · Hitos 1 a 6 · 30 de noviembre de 2026**
 · [English version](REPORT.en.md)
 
 Este experimento parte de [*Plato's Key*](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)
@@ -21,6 +21,9 @@ parche barato para que uno **grande** recupere hechos que tiene guardados pero n
   fallos. Donde el donante no sabe, no se distingue del ruido en ninguna pareja.
 - **Preguntarle de otra forma al mismo receptor rescata mucho más.** Una paráfrasis recupera 6–13% de los
   fallos y tres ejemplos en contexto (3-shot), 9–14%, sin un segundo modelo.
+- **Con un receptor de 14B el cuadro no cambia** (sección 8). Con un donante de 8B de otra familia la
+  ventaja sobre el ruido es de +0.8 puntos [+0.3, +1.4], la mayor observada; con uno de 7B de la misma
+  familia no hay ventaja (−0.4 [−0.8, +0.0]).
 - **Conclusión.** La idea de un donante chico como parche barato no se sostiene en estas condiciones: el
   modelo chico sabe muy pocos de los hechos que el grande falla (3–6% de los fallos), y aun en esos la
   llave funciona una de cada cinco veces.
@@ -288,14 +291,65 @@ el tamaño; pero entonces deja de ser un parche barato.
 
 ## 7. Qué sigue
 
-- **Expansión a un receptor de 14B (preparada, sin correr).** Dos parejas con Qwen2.5-14B como receptor y
-  donantes de 7–8B: prueban si un donante de la mitad del tamaño rescata a un receptor más grande. Con lo
-  visto aquí, lo esperable es una ventaja de 0.5–1.5 puntos.
 - **Reelegir las capas por tasa de rescate** en `val`.
 - **Intervenir solo donde el donante está seguro.** El efecto vive donde el donante sabe el hecho; un
   detector del lado del donante atacaría el factor que más limita.
 
-## 8. Reproducibilidad
+## 8. Expansión: receptor de 14B
+
+Después del cierre se corrieron dos parejas con Qwen2.5-14B como receptor y un donante de cerca de la
+mitad de su tamaño, con el mismo protocolo (solo el mapa de 4,000 hechos) más el control sin parche.
+
+| Pareja | Transferencia | Self-swap | Fallos | Llave del donante | Rot. aleatoria | Rot. barajada | Ruido | Sin parche | Donante − ruido (puntos) |
+|---|---|---|---|---|---|---|---|---|---|
+| P5 · Qwen 7B → Qwen 14B | 39.4% [35.0, 43.9] | 67.2% | 4,053 | 1.7% (67) | 1.4% | 1.3% | 2.0% | 0.35% | −0.4 [−0.8, +0.0] |
+| P6 · Llama 8B → Qwen 14B | 33.4% [29.8, 37.3] | 61.9% | 4,053 | 3.0% (120) | 1.4% | 1.4% | 2.1% | 0.35% | **+0.8** [+0.3, +1.4] |
+
+![Ventaja sobre el ruido en las siete parejas](results/report/fig_advantage_over_noise_with_14b.png)
+
+| Pareja | El donante | Fallos | Llave del donante | Rot. aleatoria | Rot. barajada | Ruido | Donante − ruido (puntos) |
+|---|---|---|---|---|---|---|---|
+| P5 | sabe | 205 | 15.6% | 7.7% | 9.1% | 13.4% | +2.2 [−2.6, +6.8] |
+| P5 | no sabe | 3,848 | 0.9% | 1.0% | 0.9% | 1.4% | −0.5 [−0.8, −0.2] |
+| P6 | sabe | 498 | 14.3% | 5.1% | 4.9% | 9.2% | +5.1 [+1.9, +8.6] |
+| P6 | no sabe | 3,555 | 1.4% | 0.9% | 0.9% | 1.1% | +0.2 [−0.1, +0.6] |
+
+- **La transferencia también se reproduce con el receptor de 14B:** 33–39%, con controles ≤ 0.4%.
+- **P6 da la mayor ventaja observada, +0.8 puntos, y sigue siendo pequeña:** 120 rescates contra 86 del
+  ruido, de 4,053 fallos.
+- **P6 mejora porque su donante sabe más de lo que el receptor falla:** 498 de los fallos (12.3%), contra
+  3–6% en las demás parejas. Llama-3.1-8B tiene cerca de la mitad de parámetros que Qwen2.5-14B, pero
+  acierta más hechos de este conjunto (22.8% contra 16.0% en `test`).
+- **P5 no muestra ventaja**, ni siquiera donde el donante sabe el hecho. Es lo mismo que pasó en P1, la
+  otra pareja de Qwen a Qwen. No es un efecto general de "misma familia": P2, de Llama a Llama, sí muestra
+  ventaja. No tengo explicación.
+- **H3 sigue sin sostenerse:** donde el donante no sabe, su llave no supera al ruido.
+- **Donde el donante sabe, la llave recupera 14–16%,** menos que el 17–27% de las cinco primeras parejas.
+- **Los competidores siguen muy por delante:** en este receptor la paráfrasis recupera 10.8% de los fallos
+  y el 3-shot 12.6%. El 31.4% de sus fallos (1,271) son memorias oscuras.
+- **Costo con el detector perfecto:** +1.4 puntos de exactitud con 32.4% de costo extra en P5, y +2.5 con
+  26.8% en P6.
+
+Juntando las siete parejas, la ventaja no se ordena solo por el tamaño del donante ni solo por cuántos
+fallos conoce:
+
+| Pareja | Exactitud del donante | Exactitud del receptor | Fallos que el donante sabe | Rescate ahí: llave del donante / ruido | Donante − ruido, todos los fallos (puntos) |
+|---|---|---|---|---|---|
+| P1 · Qwen 1.5B → Qwen 7B | 11.3% | 13.3% | 184 (4.4%) | 19.0% / 15.1% | +0.1 [−0.3, +0.5] |
+| P3 · Qwen 1.5B → Llama 8B | 11.3% | 23.0% | 150 (4.0%) | 27.3% / 10.5% | +0.2 [−0.2, +0.6] |
+| P4 · Granite 2B → Gemma 9B | 11.8% | 18.5% | 150 (3.8%) | 17.3% / 12.9% | +0.3 [−0.1, +0.7] |
+| P2 · Llama 3B → Llama 8B | 16.0% | 23.0% | 111 (3.0%) | 23.4% / 16.0% | +0.5 [+0.1, +1.0] |
+| Ref · Mistral 7B → Llama 8B | 19.9% | 23.0% | 231 (6.2%) | 21.2% / 11.1% | +0.7 [+0.2, +1.2] |
+| P5 · Qwen 7B → Qwen 14B | 13.4% | 16.0% | 205 (5.1%) | 15.6% / 13.4% | −0.4 [−0.8, +0.0] |
+| P6 · Llama 8B → Qwen 14B | 22.8% | 16.0% | 498 (12.3%) | 14.3% / 9.2% | +0.8 [+0.3, +1.4] |
+
+La conclusión del reporte no cambia: aun en el mejor caso, la llave del donante añade menos de un punto
+sobre el ruido, y los competidores sin donante recuperan varias veces más.
+
+Un límite propio de esta corrida: en P5 la capa elegida para el donante (13 de 28) es la última de la
+rejilla, así que el óptimo podría estar más arriba.
+
+## 9. Reproducibilidad
 
 Código, datos y resultados por pregunta están en este repositorio.
 
@@ -305,6 +359,7 @@ Código, datos y resultados por pregunta están en este repositorio.
 | H2 | Transferencia en P1 | RTX 5090, bfloat16 | 9 min | `5bd972f` | `results/h2/` |
 | H3 | Rescate en cinco parejas | RTX 5090, bfloat16 | 199 min | `554b2f6` (P4: `fc01114`) | `results/h3/` |
 | H5 | Control sin parche, competidores, memorias oscuras | RTX 5090, bfloat16 | 22 min | `6c800e3` | `results/h5/` |
+| H6 | Receptor de 14B: sondas y parejas P5 y P6 | L40S, bfloat16 | 72 min | `6b3e1b7` | `results/h6/` |
 
 - **Versiones:** torch 2.11.0+cu128, transformers 5.24.1. Las revisiones de los modelos están fijadas en
   `configs/pairs.yaml`.

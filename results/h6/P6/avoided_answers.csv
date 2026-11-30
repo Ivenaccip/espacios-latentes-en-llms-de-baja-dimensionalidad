@@ -1,0 +1,31 @@
+relation,answer,most_frequent_in_dataset,recipient_share_in_fit
+author,Isaac Asimov,True,0.0
+capital,London,True,0.02
+capital,Winchester,False,0.064
+capital of,United States of America,True,0.0543
+color,black,False,0.0833
+color,red,True,0.4167
+composer,Ilaiyaraaja,True,0.0025
+country,United States of America,True,0.1122
+director,Kim Manners,True,0.0
+father,Zeus,True,0.0116
+genre,horror film,False,0.077
+genre,rock music,True,0.1797
+genre,science fiction,False,0.0703
+mother,Adela of Normandy,True,0.0
+occupation,actor,False,0.1255
+occupation,mathematician,False,0.051
+occupation,politician,True,0.2863
+place of birth,Manchester,False,0.066
+place of birth,New York City,False,0.0868
+place of birth,Paris,True,0.0104
+producer,Andy Warhol,True,0.0
+producer,BBC,False,0.1002
+religion,Catholic Church,True,0.0578
+religion,Islam,False,0.3584
+screenwriter,Charlie Chaplin,True,0.0
+sport,association football,True,0.2583
+sport,basketball,False,0.1033
+sport,cricket,False,0.1181
+sport,table tennis,False,0.0738
+sport,tennis,False,0.2214

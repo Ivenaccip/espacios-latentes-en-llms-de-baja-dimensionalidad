@@ -1,0 +1,12 @@
+=== Sondas Qwen/Qwen2.5-14B ===
+preguntas de test: 4824 | aciertos de base: 771 (16.0%) | fallos: 4053
+-- Corrida repetida sin parche (otros lotes) --
+  generaciones idénticas a las etiquetas: 92.7%
+  fallo -> acierto por ruido numérico: 0.3% (14/4053)
+  acierto -> fallo por ruido numérico: 0.5% (4/771)
+-- Competidores sin donante (una pasada extra del receptor) --
+  paráfrasis  exactitud 22.1% | rescata 10.8% (438/4053) de los fallos | daña 18.7% (144/771) de los aciertos
+  3-shot      exactitud 23.6% | rescata 12.6% (510/4053) de los fallos | daña 18.7% (144/771) de los aciertos
+-- Memorias oscuras entre los fallos (pasan al menos una prueba) --
+  3-shot: 12.6% (510/4053) | paráfrasis: 10.8% (438/4053) | primer lugar entre <= 50 candidatas: 24.1% (975/4053)
+  memorias oscuras: 31.4% (1271/4053)

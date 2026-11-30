@@ -1,0 +1,1154 @@
+{
+  "pair": "P5",
+  "hito": "h6",
+  "donor": "Qwen/Qwen2.5-7B",
+  "recipient": "Qwen/Qwen2.5-14B",
+  "n_facts": 12208,
+  "acc_donor": 0.13564875491480996,
+  "acc_recipient": 0.16472804718217562,
+  "fit_on": "all",
+  "n_fit_map": 4000,
+  "best_layers": [
+    13,
+    15
+  ],
+  "sweep_best_val": 0.4679245283018868,
+  "sweep_n_val": 265,
+  "transfer": {
+    "n_swaps": 439,
+    "layer_a": 13,
+    "layer_b": 15,
+    "fit_on": "all",
+    "n_fit": 4000,
+    "n_control_seeds": 5,
+    "avoided_answers": {
+      "author": [
+        "Isaac Asimov"
+      ],
+      "capital": [
+        "London",
+        "Winchester"
+      ],
+      "capital of": [
+        "United States of America"
+      ],
+      "color": [
+        "black",
+        "red"
+      ],
+      "composer": [
+        "Ilaiyaraaja"
+      ],
+      "country": [
+        "United States of America"
+      ],
+      "director": [
+        "Kim Manners"
+      ],
+      "father": [
+        "Zeus"
+      ],
+      "genre": [
+        "horror film",
+        "rock music",
+        "science fiction"
+      ],
+      "mother": [
+        "Adela of Normandy"
+      ],
+      "occupation": [
+        "actor",
+        "mathematician",
+        "politician"
+      ],
+      "place of birth": [
+        "Manchester",
+        "New York City",
+        "Paris"
+      ],
+      "producer": [
+        "Andy Warhol",
+        "BBC"
+      ],
+      "religion": [
+        "Catholic Church",
+        "Islam"
+      ],
+      "screenwriter": [
+        "Charlie Chaplin"
+      ],
+      "sport": [
+        "association football",
+        "basketball",
+        "cricket",
+        "table tennis",
+        "tennis"
+      ]
+    },
+    "rotation": {
+      "estimate": 0.3940774487471526,
+      "ci_low": 0.3499971783295711,
+      "ci_high": 0.4386433052241876,
+      "n_boot": 1000
+    },
+    "random_rotation": {
+      "estimate": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_boot": 1000,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "shuffled_rotation": {
+      "estimate": 0.001366742596810934,
+      "ci_low": 0.0,
+      "ci_high": 0.0031604496287141355,
+      "n_boot": 1000,
+      "per_seed": [
+        0.0,
+        0.002277904328018223,
+        0.002277904328018223,
+        0.002277904328018223,
+        0.0
+      ]
+    },
+    "self_swap": {
+      "estimate": 0.6719817767653758,
+      "ci_low": 0.6275783699059562,
+      "ci_high": 0.7152698005419663,
+      "n_boot": 1000
+    },
+    "retention_vs_self_swap": 0.5864406779661017
+  },
+  "rescue": {
+    "n_test": 4824,
+    "layer_a": 13,
+    "layer_b": 15,
+    "acc_base": 0.15982587064676618,
+    "fit_on": "all",
+    "n_fit": 4000,
+    "n_control_seeds": 5,
+    "identity_patch_agreement": 0.88671875,
+    "rebatch_agreement": 0.890625,
+    "donor_key": {
+      "n_seeds": 1,
+      "oracle": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 67,
+        "damaged": 0,
+        "net_gain": 67,
+        "rescue_rate": 0.016530964717493216,
+        "damage_rate": 0.0,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.17371475953565504,
+        "delta_acc_pp": 1.3888888888888866,
+        "rescue_rate_ci": {
+          "estimate": 0.016530964717493216,
+          "ci_low": 0.012484536699698416,
+          "ci_high": 0.020812810116525884,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.32439152838260377
+      },
+      "always": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 67,
+        "damaged": 296,
+        "net_gain": -229,
+        "rescue_rate": 0.016530964717493216,
+        "damage_rate": 0.383916990920882,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.11235489220563848,
+        "delta_acc_pp": -4.74709784411277,
+        "mcnemar": {
+          "miss_to_hit": 67,
+          "hit_to_miss": 296,
+          "p_value": 1.844476172731727e-35
+        },
+        "delta_acc_ci": {
+          "estimate": -0.047470978441127694,
+          "ci_low": -0.05480940360503798,
+          "ci_high": -0.03987562537320873,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.16073493329230154
+      },
+      "by_donor_knowledge": {
+        "donor_knows": {
+          "n_base_miss": 205,
+          "rescued": 32,
+          "rescue_rate_ci": {
+            "estimate": 0.15609756097560976,
+            "ci_low": 0.10438134270101483,
+            "ci_high": 0.2072182838576281,
+            "n_boot": 1000
+          }
+        },
+        "donor_does_not_know": {
+          "n_base_miss": 3848,
+          "rescued": 35,
+          "rescue_rate_ci": {
+            "estimate": 0.009095634095634096,
+            "ci_low": 0.006429958503919515,
+            "ci_high": 0.01215460035341145,
+            "n_boot": 1000
+          }
+        }
+      }
+    },
+    "random_rotation": {
+      "n_seeds": 5,
+      "oracle": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 55.0,
+        "damaged": 0.0,
+        "net_gain": 55.0,
+        "rescue_rate": 0.013570194917345176,
+        "damage_rate": 0.0,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.17122719734660033,
+        "delta_acc_pp": 1.1401326699834153,
+        "rescue_rate_ci": {
+          "estimate": 0.013570194917345176,
+          "ci_low": 0.010816138854527268,
+          "ci_high": 0.016394360851626488,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.32439152838260377,
+        "rescue_rate_per_seed": [
+          0.014803849000740192,
+          0.012583271650629163,
+          0.014803849000740192,
+          0.013323464100666173,
+          0.01233654083395016
+        ]
+      },
+      "always": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 55.0,
+        "damaged": 559.8,
+        "net_gain": -504.8,
+        "rescue_rate": 0.013570194917345176,
+        "damage_rate": 0.7260700389105058,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.05518242122719735,
+        "delta_acc_pp": -10.464344941956883,
+        "mcnemar": null,
+        "delta_acc_ci": {
+          "estimate": -0.10464344941956882,
+          "ci_low": -0.11381065894457057,
+          "ci_high": -0.09499268868711351,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.16073493329230154
+      },
+      "by_donor_knowledge": {
+        "donor_knows": {
+          "n_base_miss": 205,
+          "rescued": 15.8,
+          "rescue_rate_ci": {
+            "estimate": 0.07707317073170732,
+            "ci_low": 0.051604631927212576,
+            "ci_high": 0.10521359298029556,
+            "n_boot": 1000
+          }
+        },
+        "donor_does_not_know": {
+          "n_base_miss": 3848,
+          "rescued": 39.2,
+          "rescue_rate_ci": {
+            "estimate": 0.010187110187110188,
+            "ci_low": 0.007612226388983942,
+            "ci_high": 0.013002367465852833,
+            "n_boot": 1000
+          }
+        }
+      }
+    },
+    "shuffled_rotation": {
+      "n_seeds": 5,
+      "oracle": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 53.2,
+        "damaged": 0.0,
+        "net_gain": 53.2,
+        "rescue_rate": 0.013126079447322971,
+        "damage_rate": 0.0,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.17085406301824213,
+        "delta_acc_pp": 1.1028192371475953,
+        "rescue_rate_ci": {
+          "estimate": 0.013126079447322971,
+          "ci_low": 0.010585781698876815,
+          "ci_high": 0.01599332542012452,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.32439152838260377,
+        "rescue_rate_per_seed": [
+          0.012089810017271158,
+          0.015050579817419196,
+          0.012089810017271158,
+          0.014063656550703183,
+          0.01233654083395016
+        ]
+      },
+      "always": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 53.2,
+        "damaged": 573.0,
+        "net_gain": -519.8,
+        "rescue_rate": 0.013126079447322971,
+        "damage_rate": 0.7431906614785992,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.05207296849087894,
+        "delta_acc_pp": -10.775290215588724,
+        "mcnemar": null,
+        "delta_acc_ci": {
+          "estimate": -0.10775290215588723,
+          "ci_low": -0.11681271332188171,
+          "ci_high": -0.09860143994205307,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.16073493329230154
+      },
+      "by_donor_knowledge": {
+        "donor_knows": {
+          "n_base_miss": 205,
+          "rescued": 18.6,
+          "rescue_rate_ci": {
+            "estimate": 0.09073170731707317,
+            "ci_low": 0.06113165057669336,
+            "ci_high": 0.12329826295720941,
+            "n_boot": 1000
+          }
+        },
+        "donor_does_not_know": {
+          "n_base_miss": 3848,
+          "rescued": 34.6,
+          "rescue_rate_ci": {
+            "estimate": 0.008991683991683992,
+            "ci_low": 0.006744194901830175,
+            "ci_high": 0.011547711352066956,
+            "n_boot": 1000
+          }
+        }
+      }
+    },
+    "noise": {
+      "n_seeds": 5,
+      "oracle": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 81.6,
+        "damaged": 0.0,
+        "net_gain": 81.6,
+        "rescue_rate": 0.02013323464100666,
+        "damage_rate": 0.0,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.1767412935323383,
+        "delta_acc_pp": 1.691542288557213,
+        "rescue_rate_ci": {
+          "estimate": 0.02013323464100666,
+          "ci_low": 0.01708791637140593,
+          "ci_high": 0.023073170307720877,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.32439152838260377,
+        "rescue_rate_per_seed": [
+          0.018998272884283247,
+          0.019738465334320256,
+          0.021959042684431284,
+          0.018258080434246236,
+          0.02171231186775228
+        ]
+      },
+      "always": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 81.6,
+        "damaged": 210.8,
+        "net_gain": -129.2,
+        "rescue_rate": 0.02013323464100666,
+        "damage_rate": 0.27341115434500646,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.13304311774461028,
+        "delta_acc_pp": -2.67827529021559,
+        "mcnemar": null,
+        "delta_acc_ci": {
+          "estimate": -0.026782752902155888,
+          "ci_low": -0.03225433958707038,
+          "ci_high": -0.02111137141510674,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.16073493329230154
+      },
+      "by_donor_knowledge": {
+        "donor_knows": {
+          "n_base_miss": 205,
+          "rescued": 27.4,
+          "rescue_rate_ci": {
+            "estimate": 0.13365853658536586,
+            "ci_low": 0.10091643897996358,
+            "ci_high": 0.1688888888888889,
+            "n_boot": 1000
+          }
+        },
+        "donor_does_not_know": {
+          "n_base_miss": 3848,
+          "rescued": 54.2,
+          "rescue_rate_ci": {
+            "estimate": 0.014085239085239086,
+            "ci_low": 0.011550243077636344,
+            "ci_high": 0.016585265202029978,
+            "n_boot": 1000
+          }
+        }
+      }
+    },
+    "no_patch": {
+      "n_seeds": 1,
+      "oracle": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 14,
+        "damaged": 0,
+        "net_gain": 14,
+        "rescue_rate": 0.0034542314335060447,
+        "damage_rate": 0.0,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.16272802653399668,
+        "delta_acc_pp": 0.2902155887230501,
+        "rescue_rate_ci": {
+          "estimate": 0.0034542314335060447,
+          "ci_low": 0.001736111111111111,
+          "ci_high": 0.0054177527276928076,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.32439152838260377
+      },
+      "always": {
+        "n": 4824,
+        "n_base_miss": 4053,
+        "n_base_hit": 771,
+        "rescued": 14,
+        "damaged": 4,
+        "net_gain": 10,
+        "rescue_rate": 0.0034542314335060447,
+        "damage_rate": 0.005188067444876783,
+        "acc_base": 0.15982587064676618,
+        "acc_sys": 0.1618988391376451,
+        "delta_acc_pp": 0.20729684908789292,
+        "mcnemar": {
+          "miss_to_hit": 14,
+          "hit_to_miss": 4,
+          "p_value": 0.0308837890625
+        },
+        "delta_acc_ci": {
+          "estimate": 0.0020729684908789387,
+          "ci_low": 0.00041474848284218376,
+          "ci_high": 0.003919405351858867,
+          "n_boot": 1000
+        },
+        "extra_cost": 0.16073493329230154
+      },
+      "by_donor_knowledge": {
+        "donor_knows": {
+          "n_base_miss": 205,
+          "rescued": 4,
+          "rescue_rate_ci": {
+            "estimate": 0.01951219512195122,
+            "ci_low": 0.004524377318494966,
+            "ci_high": 0.0408233156276209,
+            "n_boot": 1000
+          }
+        },
+        "donor_does_not_know": {
+          "n_base_miss": 3848,
+          "rescued": 10,
+          "rescue_rate_ci": {
+            "estimate": 0.002598752598752599,
+            "ci_low": 0.0010422026971208657,
+            "ci_high": 0.004408770889543009,
+            "n_boot": 1000
+          }
+        }
+      }
+    },
+    "donor_minus_control": {
+      "random_rotation": {
+        "all": {
+          "estimate": 0.0029607698001480384,
+          "ci_low": -0.0010949749532726627,
+          "ci_high": 0.007252246509564522,
+          "n_boot": 1000
+        },
+        "donor_knows": {
+          "estimate": 0.07902439024390245,
+          "ci_low": 0.027396539293439076,
+          "ci_high": 0.12796396775479468,
+          "n_boot": 1000
+        },
+        "donor_does_not_know": {
+          "estimate": -0.0010914760914760913,
+          "ci_low": -0.00439463985934841,
+          "ci_high": 0.002450935902882374,
+          "n_boot": 1000
+        }
+      },
+      "shuffled_rotation": {
+        "all": {
+          "estimate": 0.003404885270170244,
+          "ci_low": -0.0005522924107052986,
+          "ci_high": 0.007630482960540725,
+          "n_boot": 1000
+        },
+        "donor_knows": {
+          "estimate": 0.06536585365853657,
+          "ci_low": 0.012796963079579502,
+          "ci_high": 0.11414482097186698,
+          "n_boot": 1000
+        },
+        "donor_does_not_know": {
+          "estimate": 0.0001039501039501039,
+          "ci_low": -0.0030073877555169292,
+          "ci_high": 0.0034413318612116373,
+          "n_boot": 1000
+        }
+      },
+      "noise": {
+        "all": {
+          "estimate": -0.003602269923513447,
+          "ci_low": -0.007534779633431356,
+          "ci_high": 0.00015124811964588642,
+          "n_boot": 1000
+        },
+        "donor_knows": {
+          "estimate": 0.022439024390243905,
+          "ci_low": -0.02626395534290272,
+          "ci_high": 0.06839083653263282,
+          "n_boot": 1000
+        },
+        "donor_does_not_know": {
+          "estimate": -0.004989604989604991,
+          "ci_low": -0.007981624015221851,
+          "ci_high": -0.001810586713025359,
+          "n_boot": 1000
+        }
+      },
+      "no_patch": {
+        "all": {
+          "estimate": 0.01307673328398717,
+          "ci_low": 0.008807559729800137,
+          "ci_high": 0.017307079380292117,
+          "n_boot": 1000
+        },
+        "donor_knows": {
+          "estimate": 0.13658536585365855,
+          "ci_low": 0.08093328840970351,
+          "ci_high": 0.1893267151336677,
+          "n_boot": 1000
+        },
+        "donor_does_not_know": {
+          "estimate": 0.006496881496881497,
+          "ci_low": 0.0033814780180602922,
+          "ci_high": 0.009544179567292295,
+          "n_boot": 1000
+        }
+      }
+    }
+  },
+  "variants": {
+    "all": {
+      "n_fit_map": 4000,
+      "best_layers": [
+        13,
+        15
+      ],
+      "sweep_best_val": 0.4679245283018868,
+      "sweep_n_val": 265,
+      "transfer": {
+        "n_swaps": 439,
+        "layer_a": 13,
+        "layer_b": 15,
+        "fit_on": "all",
+        "n_fit": 4000,
+        "n_control_seeds": 5,
+        "avoided_answers": {
+          "author": [
+            "Isaac Asimov"
+          ],
+          "capital": [
+            "London",
+            "Winchester"
+          ],
+          "capital of": [
+            "United States of America"
+          ],
+          "color": [
+            "black",
+            "red"
+          ],
+          "composer": [
+            "Ilaiyaraaja"
+          ],
+          "country": [
+            "United States of America"
+          ],
+          "director": [
+            "Kim Manners"
+          ],
+          "father": [
+            "Zeus"
+          ],
+          "genre": [
+            "horror film",
+            "rock music",
+            "science fiction"
+          ],
+          "mother": [
+            "Adela of Normandy"
+          ],
+          "occupation": [
+            "actor",
+            "mathematician",
+            "politician"
+          ],
+          "place of birth": [
+            "Manchester",
+            "New York City",
+            "Paris"
+          ],
+          "producer": [
+            "Andy Warhol",
+            "BBC"
+          ],
+          "religion": [
+            "Catholic Church",
+            "Islam"
+          ],
+          "screenwriter": [
+            "Charlie Chaplin"
+          ],
+          "sport": [
+            "association football",
+            "basketball",
+            "cricket",
+            "table tennis",
+            "tennis"
+          ]
+        },
+        "rotation": {
+          "estimate": 0.3940774487471526,
+          "ci_low": 0.3499971783295711,
+          "ci_high": 0.4386433052241876,
+          "n_boot": 1000
+        },
+        "random_rotation": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 1000,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "shuffled_rotation": {
+          "estimate": 0.001366742596810934,
+          "ci_low": 0.0,
+          "ci_high": 0.0031604496287141355,
+          "n_boot": 1000,
+          "per_seed": [
+            0.0,
+            0.002277904328018223,
+            0.002277904328018223,
+            0.002277904328018223,
+            0.0
+          ]
+        },
+        "self_swap": {
+          "estimate": 0.6719817767653758,
+          "ci_low": 0.6275783699059562,
+          "ci_high": 0.7152698005419663,
+          "n_boot": 1000
+        },
+        "retention_vs_self_swap": 0.5864406779661017
+      },
+      "rescue": {
+        "n_test": 4824,
+        "layer_a": 13,
+        "layer_b": 15,
+        "acc_base": 0.15982587064676618,
+        "fit_on": "all",
+        "n_fit": 4000,
+        "n_control_seeds": 5,
+        "identity_patch_agreement": 0.88671875,
+        "rebatch_agreement": 0.890625,
+        "donor_key": {
+          "n_seeds": 1,
+          "oracle": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 67,
+            "damaged": 0,
+            "net_gain": 67,
+            "rescue_rate": 0.016530964717493216,
+            "damage_rate": 0.0,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.17371475953565504,
+            "delta_acc_pp": 1.3888888888888866,
+            "rescue_rate_ci": {
+              "estimate": 0.016530964717493216,
+              "ci_low": 0.012484536699698416,
+              "ci_high": 0.020812810116525884,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.32439152838260377
+          },
+          "always": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 67,
+            "damaged": 296,
+            "net_gain": -229,
+            "rescue_rate": 0.016530964717493216,
+            "damage_rate": 0.383916990920882,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.11235489220563848,
+            "delta_acc_pp": -4.74709784411277,
+            "mcnemar": {
+              "miss_to_hit": 67,
+              "hit_to_miss": 296,
+              "p_value": 1.844476172731727e-35
+            },
+            "delta_acc_ci": {
+              "estimate": -0.047470978441127694,
+              "ci_low": -0.05480940360503798,
+              "ci_high": -0.03987562537320873,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.16073493329230154
+          },
+          "by_donor_knowledge": {
+            "donor_knows": {
+              "n_base_miss": 205,
+              "rescued": 32,
+              "rescue_rate_ci": {
+                "estimate": 0.15609756097560976,
+                "ci_low": 0.10438134270101483,
+                "ci_high": 0.2072182838576281,
+                "n_boot": 1000
+              }
+            },
+            "donor_does_not_know": {
+              "n_base_miss": 3848,
+              "rescued": 35,
+              "rescue_rate_ci": {
+                "estimate": 0.009095634095634096,
+                "ci_low": 0.006429958503919515,
+                "ci_high": 0.01215460035341145,
+                "n_boot": 1000
+              }
+            }
+          }
+        },
+        "random_rotation": {
+          "n_seeds": 5,
+          "oracle": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 55.0,
+            "damaged": 0.0,
+            "net_gain": 55.0,
+            "rescue_rate": 0.013570194917345176,
+            "damage_rate": 0.0,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.17122719734660033,
+            "delta_acc_pp": 1.1401326699834153,
+            "rescue_rate_ci": {
+              "estimate": 0.013570194917345176,
+              "ci_low": 0.010816138854527268,
+              "ci_high": 0.016394360851626488,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.32439152838260377,
+            "rescue_rate_per_seed": [
+              0.014803849000740192,
+              0.012583271650629163,
+              0.014803849000740192,
+              0.013323464100666173,
+              0.01233654083395016
+            ]
+          },
+          "always": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 55.0,
+            "damaged": 559.8,
+            "net_gain": -504.8,
+            "rescue_rate": 0.013570194917345176,
+            "damage_rate": 0.7260700389105058,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.05518242122719735,
+            "delta_acc_pp": -10.464344941956883,
+            "mcnemar": null,
+            "delta_acc_ci": {
+              "estimate": -0.10464344941956882,
+              "ci_low": -0.11381065894457057,
+              "ci_high": -0.09499268868711351,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.16073493329230154
+          },
+          "by_donor_knowledge": {
+            "donor_knows": {
+              "n_base_miss": 205,
+              "rescued": 15.8,
+              "rescue_rate_ci": {
+                "estimate": 0.07707317073170732,
+                "ci_low": 0.051604631927212576,
+                "ci_high": 0.10521359298029556,
+                "n_boot": 1000
+              }
+            },
+            "donor_does_not_know": {
+              "n_base_miss": 3848,
+              "rescued": 39.2,
+              "rescue_rate_ci": {
+                "estimate": 0.010187110187110188,
+                "ci_low": 0.007612226388983942,
+                "ci_high": 0.013002367465852833,
+                "n_boot": 1000
+              }
+            }
+          }
+        },
+        "shuffled_rotation": {
+          "n_seeds": 5,
+          "oracle": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 53.2,
+            "damaged": 0.0,
+            "net_gain": 53.2,
+            "rescue_rate": 0.013126079447322971,
+            "damage_rate": 0.0,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.17085406301824213,
+            "delta_acc_pp": 1.1028192371475953,
+            "rescue_rate_ci": {
+              "estimate": 0.013126079447322971,
+              "ci_low": 0.010585781698876815,
+              "ci_high": 0.01599332542012452,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.32439152838260377,
+            "rescue_rate_per_seed": [
+              0.012089810017271158,
+              0.015050579817419196,
+              0.012089810017271158,
+              0.014063656550703183,
+              0.01233654083395016
+            ]
+          },
+          "always": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 53.2,
+            "damaged": 573.0,
+            "net_gain": -519.8,
+            "rescue_rate": 0.013126079447322971,
+            "damage_rate": 0.7431906614785992,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.05207296849087894,
+            "delta_acc_pp": -10.775290215588724,
+            "mcnemar": null,
+            "delta_acc_ci": {
+              "estimate": -0.10775290215588723,
+              "ci_low": -0.11681271332188171,
+              "ci_high": -0.09860143994205307,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.16073493329230154
+          },
+          "by_donor_knowledge": {
+            "donor_knows": {
+              "n_base_miss": 205,
+              "rescued": 18.6,
+              "rescue_rate_ci": {
+                "estimate": 0.09073170731707317,
+                "ci_low": 0.06113165057669336,
+                "ci_high": 0.12329826295720941,
+                "n_boot": 1000
+              }
+            },
+            "donor_does_not_know": {
+              "n_base_miss": 3848,
+              "rescued": 34.6,
+              "rescue_rate_ci": {
+                "estimate": 0.008991683991683992,
+                "ci_low": 0.006744194901830175,
+                "ci_high": 0.011547711352066956,
+                "n_boot": 1000
+              }
+            }
+          }
+        },
+        "noise": {
+          "n_seeds": 5,
+          "oracle": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 81.6,
+            "damaged": 0.0,
+            "net_gain": 81.6,
+            "rescue_rate": 0.02013323464100666,
+            "damage_rate": 0.0,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.1767412935323383,
+            "delta_acc_pp": 1.691542288557213,
+            "rescue_rate_ci": {
+              "estimate": 0.02013323464100666,
+              "ci_low": 0.01708791637140593,
+              "ci_high": 0.023073170307720877,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.32439152838260377,
+            "rescue_rate_per_seed": [
+              0.018998272884283247,
+              0.019738465334320256,
+              0.021959042684431284,
+              0.018258080434246236,
+              0.02171231186775228
+            ]
+          },
+          "always": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 81.6,
+            "damaged": 210.8,
+            "net_gain": -129.2,
+            "rescue_rate": 0.02013323464100666,
+            "damage_rate": 0.27341115434500646,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.13304311774461028,
+            "delta_acc_pp": -2.67827529021559,
+            "mcnemar": null,
+            "delta_acc_ci": {
+              "estimate": -0.026782752902155888,
+              "ci_low": -0.03225433958707038,
+              "ci_high": -0.02111137141510674,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.16073493329230154
+          },
+          "by_donor_knowledge": {
+            "donor_knows": {
+              "n_base_miss": 205,
+              "rescued": 27.4,
+              "rescue_rate_ci": {
+                "estimate": 0.13365853658536586,
+                "ci_low": 0.10091643897996358,
+                "ci_high": 0.1688888888888889,
+                "n_boot": 1000
+              }
+            },
+            "donor_does_not_know": {
+              "n_base_miss": 3848,
+              "rescued": 54.2,
+              "rescue_rate_ci": {
+                "estimate": 0.014085239085239086,
+                "ci_low": 0.011550243077636344,
+                "ci_high": 0.016585265202029978,
+                "n_boot": 1000
+              }
+            }
+          }
+        },
+        "no_patch": {
+          "n_seeds": 1,
+          "oracle": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 14,
+            "damaged": 0,
+            "net_gain": 14,
+            "rescue_rate": 0.0034542314335060447,
+            "damage_rate": 0.0,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.16272802653399668,
+            "delta_acc_pp": 0.2902155887230501,
+            "rescue_rate_ci": {
+              "estimate": 0.0034542314335060447,
+              "ci_low": 0.001736111111111111,
+              "ci_high": 0.0054177527276928076,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.32439152838260377
+          },
+          "always": {
+            "n": 4824,
+            "n_base_miss": 4053,
+            "n_base_hit": 771,
+            "rescued": 14,
+            "damaged": 4,
+            "net_gain": 10,
+            "rescue_rate": 0.0034542314335060447,
+            "damage_rate": 0.005188067444876783,
+            "acc_base": 0.15982587064676618,
+            "acc_sys": 0.1618988391376451,
+            "delta_acc_pp": 0.20729684908789292,
+            "mcnemar": {
+              "miss_to_hit": 14,
+              "hit_to_miss": 4,
+              "p_value": 0.0308837890625
+            },
+            "delta_acc_ci": {
+              "estimate": 0.0020729684908789387,
+              "ci_low": 0.00041474848284218376,
+              "ci_high": 0.003919405351858867,
+              "n_boot": 1000
+            },
+            "extra_cost": 0.16073493329230154
+          },
+          "by_donor_knowledge": {
+            "donor_knows": {
+              "n_base_miss": 205,
+              "rescued": 4,
+              "rescue_rate_ci": {
+                "estimate": 0.01951219512195122,
+                "ci_low": 0.004524377318494966,
+                "ci_high": 0.0408233156276209,
+                "n_boot": 1000
+              }
+            },
+            "donor_does_not_know": {
+              "n_base_miss": 3848,
+              "rescued": 10,
+              "rescue_rate_ci": {
+                "estimate": 0.002598752598752599,
+                "ci_low": 0.0010422026971208657,
+                "ci_high": 0.004408770889543009,
+                "n_boot": 1000
+              }
+            }
+          }
+        },
+        "donor_minus_control": {
+          "random_rotation": {
+            "all": {
+              "estimate": 0.0029607698001480384,
+              "ci_low": -0.0010949749532726627,
+              "ci_high": 0.007252246509564522,
+              "n_boot": 1000
+            },
+            "donor_knows": {
+              "estimate": 0.07902439024390245,
+              "ci_low": 0.027396539293439076,
+              "ci_high": 0.12796396775479468,
+              "n_boot": 1000
+            },
+            "donor_does_not_know": {
+              "estimate": -0.0010914760914760913,
+              "ci_low": -0.00439463985934841,
+              "ci_high": 0.002450935902882374,
+              "n_boot": 1000
+            }
+          },
+          "shuffled_rotation": {
+            "all": {
+              "estimate": 0.003404885270170244,
+              "ci_low": -0.0005522924107052986,
+              "ci_high": 0.007630482960540725,
+              "n_boot": 1000
+            },
+            "donor_knows": {
+              "estimate": 0.06536585365853657,
+              "ci_low": 0.012796963079579502,
+              "ci_high": 0.11414482097186698,
+              "n_boot": 1000
+            },
+            "donor_does_not_know": {
+              "estimate": 0.0001039501039501039,
+              "ci_low": -0.0030073877555169292,
+              "ci_high": 0.0034413318612116373,
+              "n_boot": 1000
+            }
+          },
+          "noise": {
+            "all": {
+              "estimate": -0.003602269923513447,
+              "ci_low": -0.007534779633431356,
+              "ci_high": 0.00015124811964588642,
+              "n_boot": 1000
+            },
+            "donor_knows": {
+              "estimate": 0.022439024390243905,
+              "ci_low": -0.02626395534290272,
+              "ci_high": 0.06839083653263282,
+              "n_boot": 1000
+            },
+            "donor_does_not_know": {
+              "estimate": -0.004989604989604991,
+              "ci_low": -0.007981624015221851,
+              "ci_high": -0.001810586713025359,
+              "n_boot": 1000
+            }
+          },
+          "no_patch": {
+            "all": {
+              "estimate": 0.01307673328398717,
+              "ci_low": 0.008807559729800137,
+              "ci_high": 0.017307079380292117,
+              "n_boot": 1000
+            },
+            "donor_knows": {
+              "estimate": 0.13658536585365855,
+              "ci_low": 0.08093328840970351,
+              "ci_high": 0.1893267151336677,
+              "n_boot": 1000
+            },
+            "donor_does_not_know": {
+              "estimate": 0.006496881496881497,
+              "ci_low": 0.0033814780180602922,
+              "ci_high": 0.009544179567292295,
+              "n_boot": 1000
+            }
+          }
+        }
+      }
+    }
+  }
+}

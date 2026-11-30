@@ -1,0 +1,122 @@
+{
+  "pair": "P6",
+  "spec": {
+    "donor": "meta-llama/Llama-3.1-8B",
+    "recipient": "Qwen/Qwen2.5-14B",
+    "kind": "cross_family",
+    "purpose": "Receptor de 14B, cruzada."
+  },
+  "config": {
+    "pair": "P6",
+    "hito": "h6",
+    "max_facts": null,
+    "batch_size": 64,
+    "dtype": "auto",
+    "device": "auto",
+    "grid_lo": 0.1,
+    "grid_hi": 0.5,
+    "grid_step": 2,
+    "max_fit": 4000,
+    "fit_on": "all",
+    "extra_fit_on": [],
+    "max_sweep_val": 500,
+    "sweep_partners": 3,
+    "n_control_seeds": 5,
+    "avoid_default_answers": true,
+    "default_answer_share": 0.05,
+    "rescue": true,
+    "no_patch_control": true,
+    "per_question_parquet": true,
+    "max_new_tokens": 8,
+    "seed": 0,
+    "cache_dir": "/home/ubuntu/espacios-latentes-en-llms-de-baja-dimensionalidad/cache",
+    "results_root": "/home/ubuntu/espacios-latentes-en-llms-de-baja-dimensionalidad/results",
+    "svd_device": "auto",
+    "results_subdir": null,
+    "relations": null,
+    "donor": null,
+    "recipient": null
+  },
+  "models": {
+    "donor": {
+      "model_id": "meta-llama/Llama-3.1-8B",
+      "revision": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b",
+      "n_layers": 32,
+      "d_model": 4096,
+      "n_params": 8030261248,
+      "dtype": "bfloat16",
+      "device": "cuda",
+      "bos_prefix": "",
+      "grid_layers": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16
+      ]
+    },
+    "recipient": {
+      "model_id": "Qwen/Qwen2.5-14B",
+      "revision": "97e1e76335b7017d8f67c08a19d103c0504298c9",
+      "n_layers": 48,
+      "d_model": 5120,
+      "n_params": 14770033664,
+      "dtype": "bfloat16",
+      "device": "cuda",
+      "bos_prefix": "<|endoftext|>",
+      "grid_layers": [
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ]
+    }
+  },
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.1",
+    "cuda_build": "12.8",
+    "commit": "6b3e1b71458e74e1255af817febbf14f01802f51",
+    "gpu": "NVIDIA L40S",
+    "vram_gb": 44.4,
+    "capability": [
+      8,
+      9
+    ],
+    "gpu_ok": true
+  },
+  "data_tag": "d2d33119af16",
+  "n_facts": 12208,
+  "split_sizes": {
+    "fit": 6142,
+    "test": 4824,
+    "val": 1242
+  },
+  "best_layers": [
+    8,
+    15
+  ],
+  "best_layers_by_fit_set": {
+    "all": [
+      8,
+      15
+    ]
+  },
+  "timings_s": {
+    "label_donor": 86.29487705230713,
+    "keys_donor": 11.770031929016113,
+    "label_recipient": 0.02327442169189453,
+    "keys_recipient": 0.0008175373077392578,
+    "sweep": 665.2483687400818,
+    "transfer": 158.2104527950287,
+    "rescue": 826.3178253173828
+  }
+}

@@ -1,6 +1,6 @@
 # Can a small model rescue the "dark memories" of a large one?
 
-**Report on Experiment 5 · Milestones 1 to 5 · November 30, 2026**
+**Report on Experiment 5 · Milestones 1 to 6 · November 30, 2026**
 · [Versión en español](REPORT.md)
 
 This experiment builds on [*Plato's Key*](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key)
@@ -20,6 +20,9 @@ a cheap patch so that a **large** one recovers facts it has stored but fails to 
   failures. Where the donor does not know it, the key is indistinguishable from noise in every pair.
 - **Asking the same recipient in a different way rescues far more.** A paraphrase recovers 6–13% of the
   failures and three in-context examples (3-shot) recover 9–14%, with no second model.
+- **A 14B recipient does not change the picture** (section 8). With an 8B donor from another family the
+  advantage over noise is +0.8 points [+0.3, +1.4], the largest observed; with a 7B donor from the same
+  family there is no advantage (−0.4 [−0.8, +0.0]).
 - **Conclusion.** The idea of a small donor as a cheap patch does not hold under these conditions: the
   small model knows very few of the facts the large one fails (3–6% of the failures), and even on those
   the key works about one time in five.
@@ -286,14 +289,64 @@ advantage grows with size; but then it stops being a cheap patch.
 
 ## 7. What comes next
 
-- **Expansion to a 14B recipient (prepared, not run).** Two pairs with Qwen2.5-14B as recipient and 7–8B
-  donors: they test whether a donor half the size rescues a larger recipient. Given what was seen here,
-  the expected advantage is 0.5–1.5 points.
 - **Re-choosing layers by rescue rate** on `val`.
 - **Intervening only where the donor is confident.** The effect lives where the donor knows the fact; a
   donor-side gate would target the factor that limits it most.
 
-## 8. Reproducibility
+## 8. Expansion: a 14B recipient
+
+After the main report, two pairs were run with Qwen2.5-14B as recipient and a donor about half its size,
+under the same protocol (only the 4,000-fact map) plus the no-patch control.
+
+| Pair | Transfer | Self-swap | Failures | Donor key | Random rot. | Shuffled rot. | Noise | No patch | Donor − noise (points) |
+|---|---|---|---|---|---|---|---|---|---|
+| P5 · Qwen 7B → Qwen 14B | 39.4% [35.0, 43.9] | 67.2% | 4,053 | 1.7% (67) | 1.4% | 1.3% | 2.0% | 0.35% | −0.4 [−0.8, +0.0] |
+| P6 · Llama 8B → Qwen 14B | 33.4% [29.8, 37.3] | 61.9% | 4,053 | 3.0% (120) | 1.4% | 1.4% | 2.1% | 0.35% | **+0.8** [+0.3, +1.4] |
+
+![Advantage over noise in the seven pairs](results/report/en/fig_advantage_over_noise_with_14b.png)
+
+| Pair | The donor | Failures | Donor key | Random rot. | Shuffled rot. | Noise | Donor − noise (points) |
+|---|---|---|---|---|---|---|---|
+| P5 | knows | 205 | 15.6% | 7.7% | 9.1% | 13.4% | +2.2 [−2.6, +6.8] |
+| P5 | does not know | 3,848 | 0.9% | 1.0% | 0.9% | 1.4% | −0.5 [−0.8, −0.2] |
+| P6 | knows | 498 | 14.3% | 5.1% | 4.9% | 9.2% | +5.1 [+1.9, +8.6] |
+| P6 | does not know | 3,555 | 1.4% | 0.9% | 0.9% | 1.1% | +0.2 [−0.1, +0.6] |
+
+- **Transfer also reproduces with the 14B recipient:** 33–39%, with controls ≤ 0.4%.
+- **P6 gives the largest advantage observed, +0.8 points, and it is still small:** 120 rescues versus 86
+  for noise, out of 4,053 failures.
+- **P6 improves because its donor knows more of what the recipient fails:** 498 of the failures (12.3%),
+  versus 3–6% in the other pairs. Llama-3.1-8B has about half the parameters of Qwen2.5-14B, but gets
+  more facts of this set right (22.8% versus 16.0% on `test`).
+- **P5 shows no advantage**, not even where the donor knows the fact. The same happened in P1, the other
+  Qwen-to-Qwen pair. It is not a general "same family" effect: P2, Llama to Llama, does show an advantage.
+  I have no explanation.
+- **H3 still does not hold:** where the donor does not know, its key does not beat noise.
+- **Where the donor knows, the key recovers 14–16%,** less than the 17–27% of the first five pairs.
+- **The competitors remain far ahead:** on this recipient the paraphrase recovers 10.8% of the failures
+  and 3-shot 12.6%. 31.4% of its failures (1,271) are dark memories.
+- **Cost with a perfect gate:** +1.4 accuracy points at 32.4% extra cost in P5, and +2.5 at 26.8% in P6.
+
+Putting the seven pairs together, the advantage is not ordered by donor size alone, nor by how many
+failures the donor knows alone:
+
+| Pair | Donor accuracy | Recipient accuracy | Failures the donor knows | Rescue there: donor key / noise | Donor − noise, all failures (points) |
+|---|---|---|---|---|---|
+| P1 · Qwen 1.5B → Qwen 7B | 11.3% | 13.3% | 184 (4.4%) | 19.0% / 15.1% | +0.1 [−0.3, +0.5] |
+| P3 · Qwen 1.5B → Llama 8B | 11.3% | 23.0% | 150 (4.0%) | 27.3% / 10.5% | +0.2 [−0.2, +0.6] |
+| P4 · Granite 2B → Gemma 9B | 11.8% | 18.5% | 150 (3.8%) | 17.3% / 12.9% | +0.3 [−0.1, +0.7] |
+| P2 · Llama 3B → Llama 8B | 16.0% | 23.0% | 111 (3.0%) | 23.4% / 16.0% | +0.5 [+0.1, +1.0] |
+| Ref · Mistral 7B → Llama 8B | 19.9% | 23.0% | 231 (6.2%) | 21.2% / 11.1% | +0.7 [+0.2, +1.2] |
+| P5 · Qwen 7B → Qwen 14B | 13.4% | 16.0% | 205 (5.1%) | 15.6% / 13.4% | −0.4 [−0.8, +0.0] |
+| P6 · Llama 8B → Qwen 14B | 22.8% | 16.0% | 498 (12.3%) | 14.3% / 9.2% | +0.8 [+0.3, +1.4] |
+
+The report's conclusion does not change: even in the best case, the donor key adds less than one point
+over noise, and the donor-free competitors recover several times more.
+
+A limitation specific to this run: in P5 the layer chosen for the donor (13 of 28) is the last one in the
+grid, so the optimum could lie higher.
+
+## 9. Reproducibility
 
 Code, data and per-question results are in this repository. The code comments are in English; the README
 and the run logs are in Spanish.
@@ -304,6 +357,7 @@ and the run logs are in Spanish.
 | H2 | Transfer on P1 | RTX 5090, bfloat16 | 9 min | `5bd972f` | `results/h2/` |
 | H3 | Rescue on five pairs | RTX 5090, bfloat16 | 199 min | `554b2f6` (P4: `fc01114`) | `results/h3/` |
 | H5 | No-patch control, competitors, dark memories | RTX 5090, bfloat16 | 22 min | `6c800e3` | `results/h5/` |
+| H6 | 14B recipient: probes and pairs P5 and P6 | L40S, bfloat16 | 72 min | `6b3e1b7` | `results/h6/` |
 
 - **Versions:** torch 2.11.0+cu128, transformers 5.24.1. Model revisions are pinned in
   `configs/pairs.yaml`.

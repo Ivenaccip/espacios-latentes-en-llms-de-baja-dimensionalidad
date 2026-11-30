@@ -21,12 +21,19 @@ from latkeys.scoring import answers_overlap
 
 RES = REPO_ROOT / "results"
 OUT = RES / "report"
-PAIRS = ["P1", "P3", "P4", "P2", "Ref"]  # by donor size
+BASE_PAIRS = ["P1", "P3", "P4", "P2", "Ref"]  # Hito 3, by donor size
+NEW_PAIRS = ["P5", "P6"]  # Hito 6: 14B recipient
+PAIRS = BASE_PAIRS + NEW_PAIRS
 LABEL = {
     "P1": "P1 · Qwen 1.5B → Qwen 7B", "P3": "P3 · Qwen 1.5B → Llama 8B", "P4": "P4 · Granite 2B → Gemma 9B",
     "P2": "P2 · Llama 3B → Llama 8B", "Ref": "Ref · Mistral 7B → Llama 8B",
+    "P5": "P5 · Qwen 7B → Qwen 14B", "P6": "P6 · Llama 8B → Qwen 14B",
 }
-RECIPIENT = {"P1": "Qwen2.5-7B", "P3": "Llama-3.1-8B", "P2": "Llama-3.1-8B", "Ref": "Llama-3.1-8B", "P4": "gemma-2-9b"}
+RECIPIENT = {"P1": "Qwen2.5-7B", "P3": "Llama-3.1-8B", "P2": "Llama-3.1-8B", "Ref": "Llama-3.1-8B", "P4": "gemma-2-9b",
+             "P5": "Qwen2.5-14B", "P6": "Qwen2.5-14B"}
+# where each pair's rescue run and its recipient's probes live
+PAIR_DIR = {**{p: "h3" for p in BASE_PAIRS}, **{p: "h6" for p in NEW_PAIRS}}
+PROBE_DIR = {**{p: "h5" for p in BASE_PAIRS}, **{p: "h6" for p in NEW_PAIRS}}
 CONTROLS = ("random_rotation", "shuffled_rotation", "noise")
 
 
@@ -47,10 +54,11 @@ def md(df: pd.DataFrame) -> str:
 
 
 def load_pair(pair: str):
-    metrics = json.loads((RES / "h3" / pair / "metrics.json").read_text())
-    config = json.loads((RES / "h3" / pair / "config.json").read_text())
-    pq = pd.read_parquet(RES / "h3" / pair / "per_question.parquet")
-    probes = pd.read_parquet(RES / "h5" / "probes" / RECIPIENT[pair] / "probes.parquet").set_index("fact_id")
+    d = RES / PAIR_DIR[pair] / pair
+    metrics = json.loads((d / "metrics.json").read_text())
+    config = json.loads((d / "config.json").read_text())
+    pq = pd.read_parquet(d / "per_question.parquet")
+    probes = pd.read_parquet(RES / PROBE_DIR[pair] / "probes" / RECIPIENT[pair] / "probes.parquet").set_index("fact_id")
     return metrics, config, pq, probes
 
 
@@ -66,7 +74,7 @@ def joined(pq: pd.DataFrame, probes: pd.DataFrame) -> tuple[pd.DataFrame, dict[s
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     facts = load_facts().set_index("fact_id")
-    t_transfer, t_rescue, t_knows, t_default, t_dark, t_comp, t_cost, t_pop = [], [], [], [], [], [], [], []
+    t_transfer, t_rescue, t_knows, t_default, t_dark, t_comp, t_cost, t_pop, t_share = [], [], [], [], [], [], [], [], []
     fig_adv, fig_adv_knows, fig_comp, fig_transfer = [], [], [], []
 
     for pair in PAIRS:
@@ -92,7 +100,7 @@ def main() -> None:
             "Rot. aleatoria": pct(tr["random_rotation"]["estimate"]), "Rot. barajada": pct(tr["shuffled_rotation"]["estimate"]),
             "Retención": f"{100 * tr['retention_vs_self_swap']:.0f}%",
         })
-        fig_transfer.append({"label": LABEL[pair], "rotation": tr["rotation"], "self_swap": tr["self_swap"]["estimate"],
+        fig_transfer.append({"pair": pair, "label": LABEL[pair], "rotation": tr["rotation"], "self_swap": tr["self_swap"]["estimate"],
                              "control": max(tr["random_rotation"]["estimate"], tr["shuffled_rotation"]["estimate"])})
 
         # ---- rescue, all failures
@@ -105,8 +113,15 @@ def main() -> None:
             "Donante − ruido (puntos)": ci(rs["donor_minus_control"]["noise"]["all"], signed=True),
             "Daño si interviene siempre": pct(rs["donor_key"]["always"]["damage_rate"]),
         })
-        fig_adv.append({"label": LABEL[pair], **rs["donor_minus_control"]["noise"]["all"]})
-        fig_adv_knows.append({"label": LABEL[pair], **rs["donor_minus_control"]["noise"]["donor_knows"]})
+        fig_adv.append({"pair": pair, "label": LABEL[pair], **rs["donor_minus_control"]["noise"]["all"]})
+        fig_adv_knows.append({"pair": pair, "label": LABEL[pair], **rs["donor_minus_control"]["noise"]["donor_knows"]})
+        t_share.append({
+            "Pareja": LABEL[pair], "Exactitud del donante": pct(float(j["donor_correct"].mean())),
+            "Exactitud del receptor": pct(float(j["base_correct"].mean())), "Fallos del receptor": int(miss.sum()),
+            "…que el donante sabe": f"{int((miss & knows).sum())} ({pct((miss & knows).sum() / miss.sum())})",
+            "Rescate ahí, llave del donante": pct(rate(got, miss & knows)), "Rescate ahí, ruido": pct(rate(ctrl["noise"], miss & knows)),
+            "Donante − ruido, todos los fallos (puntos)": ci(rs["donor_minus_control"]["noise"]["all"], signed=True),
+        })
 
         # ---- by donor knowledge
         for label, mask in (("sabe", miss & knows), ("no sabe", miss & ~knows)):
@@ -117,7 +132,7 @@ def main() -> None:
             })
 
         # ---- default answers removed (post hoc)
-        av = pd.read_csv(RES / "h3" / pair / "avoided_answers.csv")
+        av = pd.read_csv(RES / PAIR_DIR[pair] / pair / "avoided_answers.csv")
         forms = {}
         for rel, answers in av.groupby("relation")["answer"]:
             rows = facts[(facts["relation"] == rel) & facts["answer"].isin(list(answers))]
@@ -149,7 +164,7 @@ def main() -> None:
             "…que también logra paráfrasis o 3-shot": int((rescued & (para | shot)).sum()),
             "…que son memorias oscuras": int((rescued & dark).sum()),
         })
-        fig_comp.append({"label": LABEL[pair], "donor_key": rate(got, miss), "noise": rate(ctrl["noise"], miss),
+        fig_comp.append({"pair": pair, "label": LABEL[pair], "donor_key": rate(got, miss), "noise": rate(ctrl["noise"], miss),
                          "paraphrase": rate(para, miss), "fewshot": rate(shot, miss)})
         t_cost.append({
             "Pareja": LABEL[pair], "Fracción intervenida": pct(miss.mean()),
@@ -168,8 +183,9 @@ def main() -> None:
 
     # ---- recipients: dark memories and noise floor
     t_recip = []
-    for name, label in (("Qwen2.5-7B", "Qwen2.5-7B"), ("Llama-3.1-8B", "Llama-3.1-8B"), ("gemma-2-9b", "Gemma-2-9B")):
-        p = pd.read_parquet(RES / "h5" / "probes" / name / "probes.parquet")
+    for hito, name, label in (("h5", "Qwen2.5-7B", "Qwen2.5-7B"), ("h5", "Llama-3.1-8B", "Llama-3.1-8B"),
+                              ("h5", "gemma-2-9b", "Gemma-2-9B"), ("h6", "Qwen2.5-14B", "Qwen2.5-14B")):
+        p = pd.read_parquet(RES / hito / "probes" / name / "probes.parquet")
         miss, hit = ~p["base_correct"], p["base_correct"]
         t_recip.append({
             "Receptor": label, "Exactitud": pct(hit.mean()), "Fallos": int(miss.sum()),
@@ -199,26 +215,29 @@ def main() -> None:
         "transfer": pd.DataFrame(t_transfer), "rescue": pd.DataFrame(t_rescue), "by_donor_knowledge": pd.DataFrame(t_knows),
         "donor_knows_non_default": pd.DataFrame(t_default), "dark_memories_rescue": pd.DataFrame(t_dark),
         "recipients": pd.DataFrame(t_recip), "competitors": pd.DataFrame(t_comp), "cost": pd.DataFrame(t_cost),
-        "popularity": pd.DataFrame(t_pop), "prompt_lengths": t_len,
+        "popularity": pd.DataFrame(t_pop), "prompt_lengths": t_len, "donor_coverage": pd.DataFrame(t_share),
     }
     for name, df in tables.items():
         df.to_csv(OUT / f"{name}.csv", index=False)
         print(f"\n### {name}\n\n{md(df)}")
 
-    # ---- figures, in Spanish (results/report) and in English (results/report/en)
+    # ---- figures, in Spanish (results/report) and in English (results/report/en).
+    # The plain names hold the five pairs of Hito 3; "_with_14b" adds the two pairs of Hito 6.
     for lang, out in (("es", OUT), ("en", OUT / "en")):
         out.mkdir(parents=True, exist_ok=True)
         t = FIG_TEXT[lang]
-        plots.plot_advantage_by_pair(fig_adv, out / "fig_advantage_over_noise.png", t["adv_title"], t["adv_sub_all"], t["adv_x"])
-        plots.plot_advantage_by_pair(fig_adv_knows, out / "fig_advantage_over_noise_donor_knows.png", t["adv_title"], t["adv_sub_knows"], t["adv_x"])
-        plots.plot_dots_by_pair(
-            fig_comp, [("donor_key", t["donor_key"], "o", plots.BLUE), ("noise", t["noise"], "o", plots.GRAY),
-                       ("paraphrase", t["paraphrase"], "s", plots.TEXT), ("fewshot", "3-shot", "^", plots.TEXT)],
-            out / "fig_rescue_vs_competitors.png", t["comp_title"], t["comp_sub"], t["comp_x"])
-        plots.plot_dots_by_pair(
-            [{"label": r["label"], "rotation": r["rotation"]["estimate"], "self_swap": r["self_swap"], "control": r["control"]} for r in fig_transfer],
-            [("rotation", t["rotation"], "o", plots.BLUE), ("self_swap", t["self_swap"], "s", plots.TEXT), ("control", t["control"], "o", plots.GRAY)],
-            out / "fig_transfer_by_pair.png", t["tr_title"], t["tr_sub"], t["tr_x"])
+        for suffix, keep in (("", BASE_PAIRS), ("_with_14b", PAIRS)):
+            pick = lambda rows: [r for r in rows if r["pair"] in keep]
+            plots.plot_advantage_by_pair(pick(fig_adv), out / f"fig_advantage_over_noise{suffix}.png", t["adv_title"], t["adv_sub_all"], t["adv_x"])
+            plots.plot_advantage_by_pair(pick(fig_adv_knows), out / f"fig_advantage_over_noise_donor_knows{suffix}.png", t["adv_title"], t["adv_sub_knows"], t["adv_x"])
+            plots.plot_dots_by_pair(
+                pick(fig_comp), [("donor_key", t["donor_key"], "o", plots.BLUE), ("noise", t["noise"], "o", plots.GRAY),
+                                 ("paraphrase", t["paraphrase"], "s", plots.TEXT), ("fewshot", "3-shot", "^", plots.TEXT)],
+                out / f"fig_rescue_vs_competitors{suffix}.png", t["comp_title"], t["comp_sub"], t["comp_x"])
+            plots.plot_dots_by_pair(
+                [{"label": r["label"], "rotation": r["rotation"]["estimate"], "self_swap": r["self_swap"], "control": r["control"]} for r in pick(fig_transfer)],
+                [("rotation", t["rotation"], "o", plots.BLUE), ("self_swap", t["self_swap"], "s", plots.TEXT), ("control", t["control"], "o", plots.GRAY)],
+                out / f"fig_transfer_by_pair{suffix}.png", t["tr_title"], t["tr_sub"], t["tr_x"])
     print(f"\nfiguras y tablas en {OUT}")
 
 

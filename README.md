@@ -21,7 +21,7 @@ resultados y la conclusión están en [`REPORT.md`](REPORT.md)** ([English versi
 | H3 | Rescate con detector oráculo en P1–P4 y Ref | Listo: el rescate supera a todos los controles solo en P2 y Ref, y por menos de un punto |
 | H4 | Detectores y costo | No se corre: el detector oráculo del Hito 3 ya da su techo (+1.4 a +2.1 puntos con 22–33% de costo extra) |
 | H5 | Cierre: control sin parche, competidores (paráfrasis, 3-shot) y memorias oscuras en los receptores del Hito 3; reporte | Listo: ver [`REPORT.md`](REPORT.md) |
-| H6 | Expansión, después del cierre: dos parejas con receptor de 14B | Código listo; se corre aparte |
+| H6 | Expansión, después del cierre: dos parejas con receptor de 14B | Listo: +0.8 puntos sobre el ruido con donante Llama-8B, sin ventaja con donante Qwen-7B (sección 8 del reporte) |
 
 ## Resultados del Hito 2 (P1: Qwen2.5-1.5B → Qwen2.5-7B)
 
