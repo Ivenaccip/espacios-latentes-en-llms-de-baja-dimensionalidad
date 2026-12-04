@@ -109,7 +109,8 @@ between the donor key and a control are paired by question.
 
 The article reports a median of 41% (range 34–46%), 55% with the recipient's own key, and controls
 ≤ 2.2%. Four of the five pairs fall in that range or above; P4 falls below. For P1 the article gives 43%
-transfer and 65% self-swap; here, 36.7% and 60.3%.
+transfer and 65% self-swap; here, 36.7% and 60.3%. P2 and P5 are also in the article: for P2 it gives 45%
+and 53% (here, 51.2% and 57.4%) and for P5, 45% and 65% (here, 39.4% and 67.2%; section 8).
 
 In P1 the sport relation contributes 55 swaps with 0% transfer and 1.8% self-swap: the subjects are teams
 whose name already states the sport ("Birmingham City F.C."), and the model reads it from the name. Without

@@ -111,7 +111,8 @@ comparaciones entre la llave del donante y un control son pareadas por pregunta.
 
 El artículo reporta una mediana de 41% (rango 34–46%), 55% con la llave propia del receptor y controles
 ≤ 2.2%. Cuatro de las cinco parejas caen en ese rango o por encima; P4 queda por debajo. Para P1 el
-artículo da 43% de transferencia y 65% de self-swap; aquí, 36.7% y 60.3%.
+artículo da 43% de transferencia y 65% de self-swap; aquí, 36.7% y 60.3%. P2 y P5 también están en el
+artículo: para P2 da 45% y 53% (aquí, 51.2% y 57.4%) y para P5, 45% y 65% (aquí, 39.4% y 67.2%; sección 8).
 
 En P1 la relación de deporte aporta 55 swaps con 0% de transferencia y 1.8% de self-swap: los sujetos son
 equipos cuyo nombre ya dice el deporte ("Birmingham City F.C."), y el modelo lo lee del nombre. Sin esa

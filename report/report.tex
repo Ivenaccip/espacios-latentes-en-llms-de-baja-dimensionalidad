@@ -82,8 +82,8 @@ fitted on shuffled fact correspondences; and isotropic noise added to the recipi
 same norm per question as the change the donor key produces. A no-patch control repeats the base run in
 the same batches to measure numerical noise.
 
-\paragraph{Pairs.} Seven pairs of base models, ordered by donor size (Table~\ref{tab:transfer}). P1 is a
-pair used in the article; Ref has donor and recipient of the same size. P5 and P6 were run last, with a
+\paragraph{Pairs.} Seven pairs of base models, ordered by donor size (Table~\ref{tab:transfer}). P1, P2 and P5
+are pairs used in the article; Ref has donor and recipient of the same size. P5 and P6 were run last, with a
 14B recipient and a donor about half its size.
 
 \paragraph{Statistics.} 95\% confidence intervals from a bootstrap over subjects (1,000 replicates).
@@ -111,8 +111,9 @@ rotations (mean of five seeds). Retention is the rotated key relative to the rec
 
 The rotated donor key transfers in 25--51\% of swaps, against 57--67\% for the recipient's own key and
 at most 0.8\% for the controls (Figure~\ref{fig:transfer}). The article reports a median of 41\% (range
-34--46\%) and 55\% for the own key. For the shared pair P1 the article gives 43\% and 65\%; we obtain
-36.7\% and 60.3\%.
+34--46\%) and 55\% for the own key. Three of our pairs are in the article (rotated key and own
+key): P1, 43\% and 65\% there against 36.7\% and 60.3\% here; P2, 45\% and 53\% against 51.2\% and
+57.4\%; P5, 45\% and 65\% against 39.4\% and 67.2\%.
 
 \begin{figure}[H]
 \centering
@@ -258,9 +259,11 @@ swap partners whose answer is a default answer of the relation; after that they 
 reports at most 2.2\% and does not describe such a restriction.
 \item \textbf{Share of dark memories.} The article finds 56\% among failures where the donor is correct.
 Among the corresponding failures here, 70--90\% pass at least one of the three tests.
-\item \textbf{The shared pair.} For Qwen2.5-1.5B to Qwen2.5-7B we obtain 36.7\% transfer and 60.3\%
-self-swap, against 43\% and 65\%. One relation (sport) contributes 55 swaps with 0\% transfer, because
-the subjects are teams whose names state the sport; without it we obtain 43.3\% (a post hoc analysis).
+\item \textbf{The shared pairs.} Three pairs are in both studies. In transfer we are about six points
+below the article in the two Qwen pairs (P1: 36.7\% against 43\%; P5: 39.4\% against 45\%) and six above in
+the Llama pair (P2: 51.2\% against 45\%), so the difference has no single direction. In P1, one relation
+(sport) contributes 55 swaps with 0\% transfer, because the subjects are teams whose names state the
+sport; without it we obtain 43.3\% (a post hoc analysis).
 \end{enumerate}
 
 We do not know where these differences come from. The article does not publish its code, templates,
