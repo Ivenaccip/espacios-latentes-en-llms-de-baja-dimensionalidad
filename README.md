@@ -363,7 +363,7 @@ reanudable. Deja en `results/capas/<hito>/<pareja>/`:
 | `layers_val.csv` | Cada celda en `val`: mapa reajustado, giro congelado y mapa de referencia completo |
 | `layers_per_question.csv` | Cada swap de `test` en las celdas útiles, por condición y semilla |
 | `selfswap_val.csv` | Self-swap del receptor en cada capa (sin mapa) |
-| `fig_layers.png` | Los dos mapas de calor de `val` |
+| `fig_layers.png` | Tres mapas de calor de `test`: mapa reajustado, giro congelado y retención |
 
 ## Pruebas
 

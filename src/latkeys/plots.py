@@ -192,21 +192,31 @@ def plot_dots_by_pair(rows: list[dict], series: list[tuple[str, str, str, str]],
     return _finish(fig, path)
 
 
-def plot_layers(val: pd.DataFrame, ref: tuple[int, int], depth_a: int, depth_b: int, path: Path, title: str, subtitle: str) -> Path:
-    """Two heatmaps over the layer grid on one color scale: the map refitted at
-    each cell, and the rotation frozen at the reference cell (outlined)."""
-    panels = [("refit", "Mapa reajustado en cada celda"), ("frozen_rotation", "Giro congelado de la celda de referencia")]
-    grids = [val.pivot(index="layer_a", columns="layer_b", values=c).sort_index(ascending=False) for c, _ in panels]
-    n_a, n_b = grids[0].shape
-    top = 100 * max(float(np.nanmax(g.to_numpy())) for g in grids)
-    fig, axes = plt.subplots(1, 2, figsize=(max(9.6, 3.6 + 1.24 * n_b), 2.3 + 0.5 * n_a), dpi=150, sharey=True)
-    cmap = LinearSegmentedColormap.from_list("seq_blue", SEQ_BLUE)
-    for ax, grid, (_, name) in zip(axes, grids, panels):
-        v = 100 * grid.to_numpy()
-        im = ax.imshow(v, cmap=cmap, aspect="auto", vmin=0, vmax=top)
+def plot_layers(cells: pd.DataFrame, ref: tuple[int, int], la_grid: list[int], lb_grid: list[int],
+                depth_a: int, depth_b: int, path: Path, title: str, subtitle: str) -> Path:
+    """Three heatmaps over the layer grid, measured on test: the map refitted at
+    each cell, the rotation frozen at the reference cell (outlined), and the
+    share of the refit hits that the frozen rotation keeps. `cells` has one row
+    per measured cell (layer_a, layer_b, refit, frozen_rotation, retention, as
+    fractions); the cells left out of the test stage stay blank."""
+    panels = [("refit", "Mapa reajustado en cada celda"), ("frozen_rotation", "Giro congelado de la referencia"),
+              ("retention", "Retención: congelado / reajustado")]
+    rows, cols = sorted(la_grid, reverse=True), sorted(lb_grid)
+    grids = [100 * cells.pivot(index="layer_a", columns="layer_b", values=c).reindex(index=rows, columns=cols).to_numpy()
+             for c, _ in panels]
+    n_a, n_b = len(rows), len(cols)
+    top = max(float(np.nanmax(g)) for g in grids[:2])
+    height = 2.9 + 0.5 * n_a
+    fig, axes = plt.subplots(1, 3, figsize=(max(12.5, 3.2 + 3 * 0.9 * n_b), height), dpi=150, sharey=True)
+    blue = LinearSegmentedColormap.from_list("seq_blue", SEQ_BLUE).with_extremes(bad="#f7f7f7")
+    gray = LinearSegmentedColormap.from_list("seq_gray", ["#ededed", "#5c5c5c"]).with_extremes(bad="#f7f7f7")
+    for k, (ax, v, (_, name)) in enumerate(zip(axes, grids, panels)):
+        ratio = k == 2
+        lo, hi = (50.0, 100.0) if ratio else (0.0, top)
+        ax.imshow(np.ma.masked_invalid(v), cmap=gray if ratio else blue, aspect="auto", vmin=lo, vmax=hi)
         ax.set_title(name, fontsize=9.5, color=TEXT, loc="left", pad=8)
-        ax.set_xticks(range(n_b), [f"{l}\n{100 * l / depth_b:.0f}%" for l in grid.columns], fontsize=8.5)
-        ax.set_yticks(range(n_a), [f"{l}  ({100 * l / depth_a:.0f}%)" for l in grid.index], fontsize=8.5)
+        ax.set_xticks(range(n_b), [f"{l}\n{100 * l / depth_b:.0f}%" for l in cols], fontsize=8.5)
+        ax.set_yticks(range(n_a), [f"{l}  ({100 * l / depth_a:.0f}%)" for l in rows], fontsize=8.5)
         ax.set_xlabel("Capa del receptor  l_B  (y % de profundidad)", fontsize=9.5, color=TEXT_2)
         ax.tick_params(colors=TEXT_2, length=0)
         for s in ax.spines.values():
@@ -218,16 +228,18 @@ def plot_layers(val: pd.DataFrame, ref: tuple[int, int], depth_a: int, depth_b: 
         for r in range(n_a):
             for c in range(n_b):
                 if np.isfinite(v[r, c]):
+                    dark = (v[r, c] - lo) > 0.55 * (hi - lo)
                     ax.text(c, r, f"{v[r, c]:.0f}", ha="center", va="center", fontsize=8.5,
-                            color="white" if v[r, c] > 0.55 * top else TEXT)
-        r0, c0 = list(grid.index).index(ref[0]), list(grid.columns).index(ref[1])
-        ax.add_patch(plt.Rectangle((c0 - 0.5, r0 - 0.5), 1, 1, fill=False, edgecolor=TEXT, linewidth=1.8))
+                            color="white" if dark else TEXT)
+        r0, c0 = rows.index(ref[0]), cols.index(ref[1])
+        for color, width in ((TEXT, 3.4), ("white", 1.4)):  # readable on light and dark cells
+            ax.add_patch(plt.Rectangle((c0 - 0.5, r0 - 0.5), 1, 1, fill=False, edgecolor=color, linewidth=width))
     axes[0].set_ylabel("Capa del donante  l_A", fontsize=9.5, color=TEXT_2)
-    cb = fig.colorbar(im, ax=axes, pad=0.02, fraction=0.04)
-    cb.outline.set_visible(False)
-    cb.ax.tick_params(colors=TEXT_2, length=0, labelsize=8.5)
-    cb.ax.yaxis.set_major_formatter(lambda x, _: f"{x:g}%")
+    fig.text(0.012, 0.012, "Números: % de swaps de test que aciertan (azul) y % de esos aciertos que conserva el giro "
+             "congelado (gris). Recuadro: celda de referencia. En blanco: celdas que no se midieron en test.",
+             ha="left", va="bottom", fontsize=8, color=TEXT_2)
     _titles(fig, title, subtitle)
-    fig.savefig(path, facecolor="white", bbox_inches="tight")
+    fig.tight_layout(rect=(0, 0.35 / height, 1, 1 - 0.6 / height), w_pad=1.5)
+    fig.savefig(path, facecolor="white")
     plt.close(fig)
     return path

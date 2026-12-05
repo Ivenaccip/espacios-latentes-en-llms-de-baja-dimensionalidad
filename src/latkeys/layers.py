@@ -426,6 +426,23 @@ def layers_summary(m: dict) -> str:
     return "\n".join(L)
 
 
+def layers_figure(m: dict, path: Path) -> Path:
+    """The figure of one pair, drawn from its saved metrics (no model needed)."""
+    from . import plots
+
+    cells = pd.DataFrame([
+        {"layer_a": c["layer_a"], "layer_b": c["layer_b"], "refit": c["refit"]["estimate"],
+         "frozen_rotation": c["frozen_rotation"]["estimate"], "retention": c["retention"]["estimate"]}
+        for c in m["per_cell"]
+    ])
+    return plots.plot_layers(
+        cells, tuple(m["reference"]), m["la_grid"], m["lb_grid"], m["depth_donor"], m["depth_recipient"], path,
+        "Transferencia en test: mapa reajustado en cada celda, giro congelado y retención",
+        f"{m['pair']}: {m['donor'].split('/')[-1]} -> {m['recipient'].split('/')[-1]} · giro ajustado en "
+        f"(l_A, l_B) = {tuple(m['reference'])} · {m['n_swaps_test']} swaps por celda",
+    )
+
+
 def run_layers(cfg: RunConfig, useful_frac: float = 0.5, verbose: bool = True) -> dict:
     """Standard stages for one pair, then the layer study. One model in memory at a time."""
     if cfg.results_subdir is None:
@@ -454,16 +471,10 @@ def run_layers(cfg: RunConfig, useful_frac: float = 0.5, verbose: bool = True) -
     (exp.out_dir / "summary.txt").write_text(summary_text(base, config) + "\n")
     m = study.metrics(val, selfswap, per_question)
     m["transfer_at_reference"] = transfer["rotation"]
-    write_json(exp.out_dir / "layers_metrics.json", m)
-    from . import plots
-
     a, b = exp.model_info["donor"], exp.model_info["recipient"]
-    plots.plot_layers(
-        val, study.ref, a["n_layers"], b["n_layers"], exp.out_dir / "fig_layers.png",
-        "Transferencia en validación: mapa reajustado en cada celda y giro congelado",
-        f"{cfg.pair}: {exp.donor_id.split('/')[-1]} -> {exp.recipient_id.split('/')[-1]} · "
-        f"giro ajustado en (l_A, l_B) = {study.ref} · {int(val['n'].iloc[0])} swaps",
-    )
+    m["depth_donor"], m["depth_recipient"] = a["n_layers"], b["n_layers"]
+    write_json(exp.out_dir / "layers_metrics.json", m)
+    layers_figure(m, exp.out_dir / "fig_layers.png")
     text = layers_summary(m)
     (exp.out_dir / "layers_summary.txt").write_text(text + "\n")
     exp.save_config()

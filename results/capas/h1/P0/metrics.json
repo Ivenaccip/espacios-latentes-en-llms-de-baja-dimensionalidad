@@ -1,0 +1,250 @@
+{
+  "pair": "P0",
+  "hito": "h1",
+  "donor": "Qwen/Qwen2.5-0.5B",
+  "recipient": "Qwen/Qwen2.5-1.5B",
+  "n_facts": 12208,
+  "acc_donor": 0.07658912188728703,
+  "acc_recipient": 0.11304062909567497,
+  "fit_on": "all",
+  "n_fit_map": 4000,
+  "best_layers": [
+    7,
+    7
+  ],
+  "sweep_best_val": 0.2260869565217391,
+  "sweep_n_val": 115,
+  "transfer": {
+    "n_swaps": 218,
+    "layer_a": 7,
+    "layer_b": 7,
+    "fit_on": "all",
+    "n_fit": 4000,
+    "n_control_seeds": 5,
+    "avoided_answers": {
+      "author": [
+        "Isaac Asimov"
+      ],
+      "capital": [
+        "London"
+      ],
+      "capital of": [
+        "United States of America"
+      ],
+      "color": [
+        "black",
+        "red"
+      ],
+      "composer": [
+        "Ilaiyaraaja"
+      ],
+      "country": [
+        "United States of America"
+      ],
+      "director": [
+        "Kim Manners"
+      ],
+      "father": [
+        "Howard Marks",
+        "Zeus"
+      ],
+      "genre": [
+        "comedy film",
+        "comedy-drama",
+        "horror film",
+        "rock music"
+      ],
+      "mother": [
+        "Adela of Normandy"
+      ],
+      "occupation": [
+        "actor",
+        "politician"
+      ],
+      "place of birth": [
+        "New York City",
+        "Paris"
+      ],
+      "producer": [
+        "Andy Warhol",
+        "BBC"
+      ],
+      "religion": [
+        "Catholic Church",
+        "Islam",
+        "The Church of Jesus Christ of Latter-day Saints"
+      ],
+      "screenwriter": [
+        "Charlie Chaplin"
+      ],
+      "sport": [
+        "association football",
+        "baseball",
+        "cricket",
+        "tennis"
+      ]
+    },
+    "rotation": {
+      "estimate": 0.38990825688073394,
+      "ci_low": 0.3271889400921659,
+      "ci_high": 0.4541284403669725,
+      "n_boot": 1000
+    },
+    "random_rotation": {
+      "estimate": 0.001834862385321101,
+      "ci_low": 0.0,
+      "ci_high": 0.005454545454545455,
+      "n_boot": 1000,
+      "per_seed": [
+        0.0,
+        0.009174311926605505,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "shuffled_rotation": {
+      "estimate": 0.0009174311926605505,
+      "ci_low": 0.0,
+      "ci_high": 0.0027649769585253456,
+      "n_boot": 1000,
+      "per_seed": [
+        0.0,
+        0.0,
+        0.0045871559633027525,
+        0.0,
+        0.0
+      ]
+    },
+    "self_swap": {
+      "estimate": 0.7155963302752294,
+      "ci_low": 0.6559236671880945,
+      "ci_high": 0.7742194436223735,
+      "n_boot": 1000
+    },
+    "retention_vs_self_swap": 0.5448717948717948
+  },
+  "rescue": null,
+  "variants": {
+    "all": {
+      "n_fit_map": 4000,
+      "best_layers": [
+        7,
+        7
+      ],
+      "sweep_best_val": 0.2260869565217391,
+      "sweep_n_val": 115,
+      "transfer": {
+        "n_swaps": 218,
+        "layer_a": 7,
+        "layer_b": 7,
+        "fit_on": "all",
+        "n_fit": 4000,
+        "n_control_seeds": 5,
+        "avoided_answers": {
+          "author": [
+            "Isaac Asimov"
+          ],
+          "capital": [
+            "London"
+          ],
+          "capital of": [
+            "United States of America"
+          ],
+          "color": [
+            "black",
+            "red"
+          ],
+          "composer": [
+            "Ilaiyaraaja"
+          ],
+          "country": [
+            "United States of America"
+          ],
+          "director": [
+            "Kim Manners"
+          ],
+          "father": [
+            "Howard Marks",
+            "Zeus"
+          ],
+          "genre": [
+            "comedy film",
+            "comedy-drama",
+            "horror film",
+            "rock music"
+          ],
+          "mother": [
+            "Adela of Normandy"
+          ],
+          "occupation": [
+            "actor",
+            "politician"
+          ],
+          "place of birth": [
+            "New York City",
+            "Paris"
+          ],
+          "producer": [
+            "Andy Warhol",
+            "BBC"
+          ],
+          "religion": [
+            "Catholic Church",
+            "Islam",
+            "The Church of Jesus Christ of Latter-day Saints"
+          ],
+          "screenwriter": [
+            "Charlie Chaplin"
+          ],
+          "sport": [
+            "association football",
+            "baseball",
+            "cricket",
+            "tennis"
+          ]
+        },
+        "rotation": {
+          "estimate": 0.38990825688073394,
+          "ci_low": 0.3271889400921659,
+          "ci_high": 0.4541284403669725,
+          "n_boot": 1000
+        },
+        "random_rotation": {
+          "estimate": 0.001834862385321101,
+          "ci_low": 0.0,
+          "ci_high": 0.005454545454545455,
+          "n_boot": 1000,
+          "per_seed": [
+            0.0,
+            0.009174311926605505,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "shuffled_rotation": {
+          "estimate": 0.0009174311926605505,
+          "ci_low": 0.0,
+          "ci_high": 0.0027649769585253456,
+          "n_boot": 1000,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.0045871559633027525,
+            0.0,
+            0.0
+          ]
+        },
+        "self_swap": {
+          "estimate": 0.7155963302752294,
+          "ci_low": 0.6559236671880945,
+          "ci_high": 0.7742194436223735,
+          "n_boot": 1000
+        },
+        "retention_vs_self_swap": 0.5448717948717948
+      },
+      "rescue": null
+    }
+  }
+}

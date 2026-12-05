@@ -13,6 +13,7 @@ from latkeys.layers import (
     frozen_map,
     grid_distance,
     layer_moments,
+    layers_figure,
     layers_summary,
     neighbor_cells,
     retention,
@@ -124,6 +125,18 @@ def test_wide_table_and_retention():
     assert both["estimate"] == pytest.approx(3 / 4) and both["n_cells"] == 2
     assert both["frozen"] == pytest.approx(3 / 8) and both["refit"] == pytest.approx(4 / 8)
     assert retention(wide, [])["n_cells"] == 0
+
+
+def test_figure_from_saved_metrics(tmp_path):
+    cell = lambda a, b, refit, frozen: {
+        "layer_a": a, "layer_b": b, "refit": {"estimate": refit}, "frozen_rotation": {"estimate": frozen},
+        "retention": {"estimate": frozen / refit},
+    }
+    m = {"pair": "P0", "donor": "org/a", "recipient": "org/b", "reference": [5, 4], "la_grid": [3, 5, 7],
+         "lb_grid": [4, 6], "depth_donor": 24, "depth_recipient": 28, "n_swaps_test": 10,
+         # (3, 6) and (7, 6) were not useful cells: they stay blank.
+         "per_cell": [cell(5, 4, 0.4, 0.4), cell(5, 6, 0.3, 0.2), cell(3, 4, 0.2, 0.22), cell(7, 4, 0.4, 0.1)]}
+    assert layers_figure(m, tmp_path / "fig.png").stat().st_size > 10_000
 
 
 @pytest.mark.hub

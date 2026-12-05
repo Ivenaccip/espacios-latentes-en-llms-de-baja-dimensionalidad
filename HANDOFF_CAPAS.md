@@ -142,4 +142,57 @@ PYTHONPATH=src python -m latkeys.run_layers --pair P2 --hito h3
 
 ## 8. Registro de cambios al protocolo
 
-Vacío al escribir el handoff. Se llena después de cada hito.
+### Hito 1 — P0 en CPU (2026-12-05)
+
+**Puerta: se cumple.** La celda de referencia (7, 7) da 39.0% [32.7, 45.4] en test, igual que la corrida
+anterior de P0, y coincide con ella swap por swap. La repetición en esa celda coincide al 100%.
+
+**Resultado del juguete** (28 celdas útiles de 30, 218 swaps de test por celda; salidas en
+`results/capas/h1/P0/`):
+
+| Grupo de celdas | Retención | Celdas |
+|---|---|---|
+| Vecinas a la referencia (K1) | 94.8% [90.7, 99.4] | 4 |
+| Todas las útiles (K2) | 84.5% [80.5, 88.3] | 27 |
+| Solo cambia la capa del receptor | 93.2% [88.5, 98.5] | 5 |
+| Solo cambia la capa del donante | 88.5% [81.7, 95.1] | 3 |
+
+K3 se cumple en las 28 celdas: la menor ventaja del giro congelado sobre la rotación aleatoria es de +15.5
+puntos [+11.1, +20.6], en la celda (3, 13).
+
+**Cambios y correcciones:**
+
+1. *Empate en el umbral de celdas útiles (error corregido).* Una celda con exactamente la mitad de la mejor
+   transferencia (13 aciertos contra 26) quedaba dentro al calcularla y fuera al releer `sweep.csv`, por el
+   último dígito del decimal. Ahora queda dentro en los dos casos; hay una prueba que lo cubre. La regla
+   ("al menos 50% de la mejor") no cambió y las 28 celdas son las de la corrida original.
+2. *La figura pasó de `val` a `test`.* Con 115 swaps, `val` es demasiado ruidoso para leer la retención. La
+   figura muestra ahora el mapa reajustado, el giro congelado y la retención en test, y se dibuja desde
+   `layers_metrics.json`.
+3. *La corrida se interrumpió y se reanudó.* Llegó al límite de 2 horas de la sesión a media etapa de test
+   y se reanudó desde la última celda guardada, con los mismos swaps (el archivo guarda una huella de los
+   swaps y descarta filas que no coincidan).
+4. *Tiempo en CPU mal estimado.* La etapa de test tomó cerca de 2 horas, no la hora que se había
+   anticipado para toda la corrida: 7 corridas por celda en 28 celdas son 42,728 generaciones a ~6 por
+   segundo. Solo afecta al juguete; el presupuesto de GPU del bloque 7 se calculó por número de
+   generaciones y no cambia.
+
+**Dos puntos por decidir antes del Hito 2** (no se cambió nada):
+
+- *K1 y K2 no dicen si el umbral aplica al conjunto o a cada celda.* El código junta los aciertos de todas
+  las celdas del grupo. Así, el juguete cumple K2 (84.5%). Celda por celda no: 8 de 27 quedan debajo de
+  80%, y en 2 el intervalo completo queda debajo — (5, 11) con 66.0% [54.9, 77.0] y (5, 13) con 59.6%
+  [50.0, 69.6]. En K1 pasa lo mismo: el conjunto da 94.8%, pero la vecina (5, 7) sola da 79.3%
+  [69.2, 89.4].
+- *Los umbrales de 90% y 80% siguen siendo propuesta.*
+
+**Observaciones** (del juguete; no deciden nada):
+
+- La pérdida se concentra en la capa 5 del donante: retención media de 72% en esa fila, contra 86–94% en
+  las demás. Subir la capa del donante (9, 11) cuesta menos que bajarla.
+- El parecido entre el giro de cada celda y el de referencia no predice la retención (correlación de
+  rangos 0.18). Giros que como matrices solo se parecen 20–40% conservan 77–98% de la transferencia.
+- En la celda (7, 5) el giro congelado rinde más que el mapa reajustado: 45.4% contra 41.3%, retención
+  110% [101, 122].
+- En `val`, el mapa de referencia completo (sin recalcular medias ni escala) conserva 84% y el giro
+  congelado 90%. Con 115 swaps la diferencia no es concluyente.
