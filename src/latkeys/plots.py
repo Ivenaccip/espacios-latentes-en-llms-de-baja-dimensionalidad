@@ -190,3 +190,44 @@ def plot_dots_by_pair(rows: list[dict], series: list[tuple[str, str, str, str]],
         t.set_color(TEXT_2)
     _titles(fig, title, subtitle)
     return _finish(fig, path)
+
+
+def plot_layers(val: pd.DataFrame, ref: tuple[int, int], depth_a: int, depth_b: int, path: Path, title: str, subtitle: str) -> Path:
+    """Two heatmaps over the layer grid on one color scale: the map refitted at
+    each cell, and the rotation frozen at the reference cell (outlined)."""
+    panels = [("refit", "Mapa reajustado en cada celda"), ("frozen_rotation", "Giro congelado de la celda de referencia")]
+    grids = [val.pivot(index="layer_a", columns="layer_b", values=c).sort_index(ascending=False) for c, _ in panels]
+    n_a, n_b = grids[0].shape
+    top = 100 * max(float(np.nanmax(g.to_numpy())) for g in grids)
+    fig, axes = plt.subplots(1, 2, figsize=(max(9.6, 3.6 + 1.24 * n_b), 2.3 + 0.5 * n_a), dpi=150, sharey=True)
+    cmap = LinearSegmentedColormap.from_list("seq_blue", SEQ_BLUE)
+    for ax, grid, (_, name) in zip(axes, grids, panels):
+        v = 100 * grid.to_numpy()
+        im = ax.imshow(v, cmap=cmap, aspect="auto", vmin=0, vmax=top)
+        ax.set_title(name, fontsize=9.5, color=TEXT, loc="left", pad=8)
+        ax.set_xticks(range(n_b), [f"{l}\n{100 * l / depth_b:.0f}%" for l in grid.columns], fontsize=8.5)
+        ax.set_yticks(range(n_a), [f"{l}  ({100 * l / depth_a:.0f}%)" for l in grid.index], fontsize=8.5)
+        ax.set_xlabel("Capa del receptor  l_B  (y % de profundidad)", fontsize=9.5, color=TEXT_2)
+        ax.tick_params(colors=TEXT_2, length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_xticks(np.arange(-0.5, n_b), minor=True)
+        ax.set_yticks(np.arange(-0.5, n_a), minor=True)
+        ax.grid(which="minor", color="white", linewidth=2)
+        ax.tick_params(which="minor", length=0)
+        for r in range(n_a):
+            for c in range(n_b):
+                if np.isfinite(v[r, c]):
+                    ax.text(c, r, f"{v[r, c]:.0f}", ha="center", va="center", fontsize=8.5,
+                            color="white" if v[r, c] > 0.55 * top else TEXT)
+        r0, c0 = list(grid.index).index(ref[0]), list(grid.columns).index(ref[1])
+        ax.add_patch(plt.Rectangle((c0 - 0.5, r0 - 0.5), 1, 1, fill=False, edgecolor=TEXT, linewidth=1.8))
+    axes[0].set_ylabel("Capa del donante  l_A", fontsize=9.5, color=TEXT_2)
+    cb = fig.colorbar(im, ax=axes, pad=0.02, fraction=0.04)
+    cb.outline.set_visible(False)
+    cb.ax.tick_params(colors=TEXT_2, length=0, labelsize=8.5)
+    cb.ax.yaxis.set_major_formatter(lambda x, _: f"{x:g}%")
+    _titles(fig, title, subtitle)
+    fig.savefig(path, facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+    return path

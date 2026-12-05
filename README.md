@@ -343,6 +343,28 @@ HF_HOME=$HOME/hf_home PYTHONPATH=src nohup python -u -m latkeys.run_h5 --hito h6
 Corre las sondas del receptor de 14B y las parejas P5 y P6 con el pipeline del Hito 3 más el control sin
 parche. Deja `results/h6_probes.tar.gz`, `results/h6_P5.tar.gz` y `results/h6_P6.tar.gz`.
 
+## Estudio de capas (segundo experimento)
+
+Pregunta: ¿el giro ajustado en un par de capas de una pareja de modelos sirve en los demás pares de capas,
+sin reajustarlo? El plan, las hipótesis y el criterio de éxito están en [`HANDOFF_CAPAS.md`](HANDOFF_CAPAS.md).
+
+```bash
+PYTHONPATH=src python -m latkeys.run_layers --pair P0 --hito h1 --dtype fp32 --batch-size 32
+```
+
+Corre la pareja con el pipeline estándar (etiquetas, llaves, barrido de capas y transferencia) y después,
+con el giro de la celda de mayor transferencia en `val`, mide cada celda de la rejilla sin reajustar. Es
+reanudable. Deja en `results/capas/<hito>/<pareja>/`:
+
+| Archivo | Contenido |
+|---|---|
+| `layers_summary.txt` | Retención del giro congelado, por grupo de celdas y por celda |
+| `layers_metrics.json` | Lo mismo con intervalos, más las medidas sin generación |
+| `layers_val.csv` | Cada celda en `val`: mapa reajustado, giro congelado y mapa de referencia completo |
+| `layers_per_question.csv` | Cada swap de `test` en las celdas útiles, por condición y semilla |
+| `selfswap_val.csv` | Self-swap del receptor en cada capa (sin mapa) |
+| `fig_layers.png` | Los dos mapas de calor de `val` |
+
 ## Pruebas
 
 ```bash
@@ -361,6 +383,8 @@ se saltan solas si no hay red ni caché. Para saltar las lentas: `LATKEYS_SKIP_S
   un prompt con su propia llave reproduce la corrida base, y si el sujeto es el último token, parchar X con
   la llave de Y da exactamente la predicción de Y.
 - Pipeline completo con la pareja "un modelo consigo mismo" (donde el mapa correcto es la identidad).
+- Estudio de capas: giro congelado en llaves sintéticas (exacto si las capas comparten base, falla si
+  cada capa tiene su giro) y la corrida completa con la pareja "un modelo consigo mismo".
 
 ## Datos
 
@@ -440,6 +464,8 @@ src/latkeys/
   run_pairs.py  varias parejas seguidas, con chequeo de licencias y limpieza de disco
   probes.py     sondas del receptor: control sin parche, paráfrasis, 3-shot, ranking, memorias oscuras
   run_h5.py     el Hito 5 completo en un comando
+  layers.py     estudio de capas: giro congelado en la celda de referencia contra el mapa reajustado
+  run_layers.py línea de comandos del estudio de capas (una pareja)
 analysis/report_tables.py   tablas y figuras de REPORT.md, a partir de results/
 notebooks/h1_toy_pipeline.ipynb
 notebooks/h2_replicate_p1.ipynb
