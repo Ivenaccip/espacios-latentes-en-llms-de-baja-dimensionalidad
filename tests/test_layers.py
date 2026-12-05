@@ -93,6 +93,11 @@ def test_cells_of_the_grid():
     })
     assert useful_cells(sweep, 0.5) == [(5, 4), (5, 6), (7, 4)]
     assert useful_cells(sweep, 1.0) == [(5, 4)]
+    # A cell exactly on the threshold stays in after a round trip through a CSV file,
+    # which can move the last digit of a rate (13/115 against half of 26/115).
+    tie = pd.DataFrame({"layer_a": [1, 2], "layer_b": [1, 1],
+                        "transfer_acc": [0.1130434782608695, 0.2260869565217391]})
+    assert useful_cells(tie, 0.5) == [(1, 1), (2, 1)]
     la, lb = [3, 5, 7], [4, 6]
     assert grid_distance((7, 6), (5, 4), la, lb) == (1, 1)
     assert grid_distance((3, 4), (5, 4), la, lb) == (-1, 0)

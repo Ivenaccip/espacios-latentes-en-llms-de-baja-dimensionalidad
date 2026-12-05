@@ -90,7 +90,9 @@ def useful_cells(sweep: pd.DataFrame, frac: float) -> list[Cell]:
     nothing; those cells are left out of the test stage.
     """
     best = float(sweep["transfer_acc"].max())
-    keep = sweep[sweep["transfer_acc"] >= frac * best] if best > 0 else sweep.iloc[:0]
+    # The tolerance keeps a cell that sits exactly on the threshold (13 hits against 26)
+    # on the same side whether the rates were just computed or read back from sweep.csv.
+    keep = sweep[sweep["transfer_acc"] >= frac * best - 1e-9] if best > 0 else sweep.iloc[:0]
     return sorted((int(a), int(b)) for a, b in zip(keep["layer_a"], keep["layer_b"]))
 
 
